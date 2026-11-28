@@ -43,7 +43,7 @@ export function logSummary(kind: LogKind, d: Record<string, unknown>): string {
 
 export function toUiLog(log: ApiDiveLog): DiveLog {
   const layout = (log.sticker_layout ?? []).filter(
-    (it) => it.type === "sticker" || isCritterKind(it.kind),
+    (it) => it.type === "brush" || it.type === "sticker" || isCritterKind(it.kind),
   ) as PlacedSticker[];
   const critters = Array.from(
     new Set([

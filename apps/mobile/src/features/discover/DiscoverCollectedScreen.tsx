@@ -17,7 +17,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { Critter } from "../../components/Critter";
-import { ChevronRight, CloseIcon, GlobeIcon, ShareIcon } from "../../components/icons";
+import { CloseIcon, GlobeIcon, ShareIcon } from "../../components/icons";
 import { NameTag } from "../../components/ui/NameTag";
 import { Txt } from "../../components/ui/Txt";
 import { isCritterKind } from "../../data/illustrations";
@@ -163,12 +163,6 @@ export function DiscoverCollectedScreen() {
             {got} / {goal}
           </Txt>
         </View>
-        <Pressable accessibilityRole="link" onPress={() => leave(() => router.navigate("/sea"))} style={styles.seaLink}>
-          <Txt size={14} weight="extraBold" style={{ flex: 1 }}>
-            나의 바다에 새 친구가 헤엄쳐 들어왔어요
-          </Txt>
-          <ChevronRight />
-        </Pressable>
       </Animated.View>
 
       <View style={styles.bottom}>
@@ -235,7 +229,6 @@ const styles = StyleSheet.create({
   questBadge: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderStyle: "dashed", borderColor: colors.navy, backgroundColor: colors.sunny, alignItems: "center", justifyContent: "center" },
   qTrack: { height: 6, borderRadius: 3, marginTop: 6, backgroundColor: "#F3DE95", overflow: "hidden" },
   qFill: { height: 6, borderRadius: 3, backgroundColor: colors.navy },
-  seaLink: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white },
   bottom: { marginTop: "auto", marginHorizontal: 20, marginBottom: 16, gap: 10 },
   primary: { height: 54, borderRadius: 10, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
   secondary: { flex: 1, height: 50, borderRadius: 10, borderWidth: 1.5, borderColor: colors.lineStrong, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },

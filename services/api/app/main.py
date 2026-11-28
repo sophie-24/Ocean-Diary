@@ -26,6 +26,7 @@ from app.media import router as media_router
 from app.identification import router as identification_router
 from app.models import ApiRateLimitEvent
 from app.observations import router as observations_router
+from app.reports import router as reports_router
 from app.species import router as species_router
 from app.settings import EXTERNAL_AI_DISCLOSURE_VERSION, settings
 from app.storage import request_host, storage_client
@@ -49,6 +50,7 @@ app.include_router(media_router)
 app.include_router(identification_router)
 app.include_router(observations_router)
 app.include_router(dive_logs_router)
+app.include_router(reports_router)
 app.include_router(admin_router)
 logger = logging.getLogger("ocean_diary.api")
 REQUIRED_DB_SCHEMA_REVISION = "0014_enable_rls"

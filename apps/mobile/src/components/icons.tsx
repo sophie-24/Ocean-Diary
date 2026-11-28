@@ -160,6 +160,14 @@ export const StampBookIcon = ({ size = 20, color = colors.navy, strokeWidth = 1.
   </Svg>
 );
 
+export const DownloadIcon = ({ size = 20, color = colors.navy, strokeWidth = 2 }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" {...base(color, strokeWidth)} />
+    <Path d="M7 10l5 5 5-5" {...base(color, strokeWidth)} />
+    <Path d="M12 15V3" {...base(color, strokeWidth)} />
+  </Svg>
+);
+
 export const CameraIcon = ({ size = 20, color = colors.white, strokeWidth = 2 }: P) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
     <Rect x={3} y={7} width={18} height={13} rx={3} {...base(color, strokeWidth)} />

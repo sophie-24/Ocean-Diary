@@ -106,7 +106,7 @@ def identify_with_configured_provider(
                             "location or metadata. Catalog:\n" + json.dumps(labels, ensure_ascii=False)
                         ),
                     },
-                    {"type": "input_image", "image_url": image_data_url, "detail": "auto"},
+                    {"type": "input_image", "image_url": image_data_url, "detail": "low"},
                 ],
             }
         ],

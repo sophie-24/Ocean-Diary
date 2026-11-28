@@ -1,22 +1,22 @@
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import Svg, { Circle, Path } from "react-native-svg";
-import { ChevronDown, ChevronRight } from "../../components/icons";
+import { ChevronRight, CloseIcon, SearchIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { SPECIES, SPECIES_GROUPS, TOTAL_SPECIES, type SpeciesEntry } from "../../data/species";
 import { SITES, SITE_CATEGORIES, type SiteEntry } from "../../data/sites";
 import { useCollection, useSiteStamps } from "../../api/queries";
 import { StateView } from "../../components/ui/StateView";
-import { colors } from "../../theme/tokens";
+import { colors, fonts } from "../../theme/tokens";
 import { MapBookTabs, type MapBookTab } from "./MapBookTabs";
 import { SpeciesCard } from "./SpeciesCard";
 import { SiteStampCard } from "./SiteStampCard";
 
 type Book = "species" | "sites";
 const ALL = "전체";
-const MILESTONE_STEP = 10;
+// TODO: 10종 기념 카드 기능 — 나중에 다시 활성화
+// const MILESTONE_STEP = 10;
 
 type DogamScreenProps = { mapBookTab?: { active: MapBookTab; onChange: (tab: MapBookTab) => void } };
 
@@ -25,7 +25,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
   const [book, setBook] = useState<Book>("species");
   const [group, setGroup] = useState(ALL);
   const [siteCat, setSiteCat] = useState(ALL);
-  
+  const [searchQ, setSearchQ] = useState("");
 
   const collectionQuery = useCollection();
   const stampsQuery = useSiteStamps();
@@ -52,37 +52,40 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
     [sites],
   );
 
+  // Search filtering for species & sites
+  const trimmedQ = searchQ.trim().toLowerCase();
   const speciesItems = useMemo(
-    () => SPECIES.filter((s) => group === ALL || s.group === group),
-    [group],
+    () =>
+      SPECIES.filter(
+        (s) =>
+          (group === ALL || s.group === group) &&
+          (!trimmedQ ||
+            s.nameKo.toLowerCase().includes(trimmedQ) ||
+            s.nameEn.toLowerCase().includes(trimmedQ) ||
+            s.sciName.toLowerCase().includes(trimmedQ)),
+      ),
+    [group, trimmedQ],
   );
-  const siteItems = useMemo(() => sites.filter((s) => siteCat === ALL || s.category === siteCat), [siteCat, sites]);
+  const siteItems = useMemo(
+    () =>
+      sites.filter(
+        (s) =>
+          (siteCat === ALL || s.category === siteCat) &&
+          (!trimmedQ ||
+            s.nameKo.toLowerCase().includes(trimmedQ) ||
+            (s.nameEn?.toLowerCase().includes(trimmedQ) ?? false) ||
+            s.country.toLowerCase().includes(trimmedQ)),
+      ),
+    [siteCat, sites, trimmedQ],
+  );
 
-  const nextMilestone = Math.ceil((gotCount + 1) / MILESTONE_STEP) * MILESTONE_STEP;
-  const pct = Math.round((gotCount / TOTAL_SPECIES) * 100);
+  // TODO: 10종 기념 카드 기능 — 나중에 다시 활성화
+  // const nextMilestone = Math.ceil((gotCount + 1) / MILESTONE_STEP) * MILESTONE_STEP;
+  // const pct = Math.round((gotCount / TOTAL_SPECIES) * 100);
 
   const header = (
     <View>
-      <View style={styles.titleRow}>
-        <Txt accessibilityRole="header" size={26} weight="bold" tracking={-0.02}>
-          도감
-        </Txt>
-        <View style={styles.actions}>
-          <Pressable accessibilityRole="button" accessibilityLabel={book === "species" ? "생물 검색" : "명소 검색"} style={styles.iconBtn} hitSlop={4}>
-            <Svg width={20} height={20} viewBox="0 0 24 24">
-              <Circle cx={11} cy={11} r={6.5} fill="none" stroke={colors.navy} strokeWidth={2} />
-              <Path d="M16 16 L20.5 20.5" stroke={colors.navy} strokeWidth={2} strokeLinecap="round" />
-            </Svg>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="배지 모음" style={styles.iconBtn} hitSlop={4}>
-            <Svg width={20} height={20} viewBox="0 0 24 24">
-              <Circle cx={12} cy={9} r={5.5} fill="none" stroke={colors.navy} strokeWidth={1.9} />
-              <Path d="M8.5 13.5 L7 21 L12 18.5 L17 21 L15.5 13.5" fill="none" stroke={colors.navy} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-          </Pressable>
-        </View>
-      </View>
-
+      {/* MapBookTabs (지도/도감 토글) — 지도 탭과 동일하게 상단 타이틀 없음 */}
       {mapBookTab ? (
         <View style={styles.mapBookWrap}>
           <MapBookTabs active={mapBookTab.active} onChange={mapBookTab.onChange} />
@@ -116,6 +119,32 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
         })}
       </View>
 
+      {/* Search bar — 바다 생물 / 명소 스탬프 아래 */}
+      <View style={styles.searchBar}>
+        <SearchIcon size={18} color={colors.ink2} />
+        <TextInput
+          value={searchQ}
+          onChangeText={setSearchQ}
+          placeholder={book === "species" ? "이름, 영문명, 학명으로 검색" : "명소 이름, 나라로 검색"}
+          placeholderTextColor={colors.ink3}
+          accessibilityLabel={book === "species" ? "생물 검색" : "명소 검색"}
+          style={styles.searchInput}
+          returnKeyType="search"
+        />
+        {searchQ ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="검색어 지우기" onPress={() => setSearchQ("")} hitSlop={8}>
+            <CloseIcon size={16} color={colors.ink2} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      {book === "species" ? null : (
+        <Txt size={13} color={colors.ink2} style={styles.sitesIntro}>
+          난파선, 수중 조각, 동굴처럼 생물이 아닌 이유로 찾아가는 다이빙 명소예요. 로그에 포인트를 적으면 스탬프가 찍혀요.
+        </Txt>
+      )}
+
+      {/* TODO: 10종 기념 카드 — 나중에 활성화
       {book === "species" ? (
         <>
           <View style={styles.progressRow}>
@@ -140,30 +169,26 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
             <View style={[styles.fill, { width: `${pct}%` }]} />
           </View>
         </>
-      ) : (
-        <Txt size={13} color={colors.ink2} style={styles.sitesIntro}>
-          난파선, 수중 조각, 동굴처럼 생물이 아닌 이유로 찾아가는 다이빙 명소예요. 로그에 포인트를 적으면 스탬프가 찍혀요.
-        </Txt>
-      )}
+      ) : null}
+      */}
 
+      {/* 제보하기 배너 — 도감에 없는 생물/명소 제보 */}
       {mapBookTab ? (
         <Pressable
-          // `/discover/autogen` is a new route — expo-router typed routes regenerate
-          // on the next `pnpm expo start`. Cast narrows the gap until then.
-          onPress={() => router.navigate("/discover/autogen" as never)}
+          onPress={() => router.navigate("/discover/report" as never)}
           accessibilityRole="button"
-          accessibilityLabel="자동 생성 1건 검증 대기, 관리자가 일주일 안에 확인해요"
-          style={styles.pendingBanner}
+          accessibilityLabel="도감에 없는 생물이나 명소를 제보하세요"
+          style={styles.reportBanner}
         >
-          <View style={styles.pendingBadge}>
-            <Txt size={14} style={{ lineHeight: 18 }}>✨</Txt>
+          <View style={styles.reportBadge}>
+            <Txt size={14} style={{ lineHeight: 18 }}>📝</Txt>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt size={12} weight="bold" color={colors.navy} style={{ lineHeight: 17 }}>
-              자동 생성 1건 검증 대기
+              도감에 없는 생물이 있나요?
             </Txt>
             <Txt size={12} color={colors.ink2} style={{ lineHeight: 17 }}>
-              관리자가 일주일 안에 확인해요
+              학명을 알려주시면 추가할게요
             </Txt>
           </View>
           <ChevronRight size={12} color={colors.ink3} strokeWidth={2.5} />
@@ -193,19 +218,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
         })}
       </ScrollView>
 
-      {book === "species" ? (
-        <View style={styles.sortRow}>
-          <View style={styles.sortBtn}>
-            <Txt size={13} weight="bold">
-              도감 번호순
-            </Txt>
-            <ChevronDown size={14} color={colors.navy} />
-          </View>
-
-        </View>
-      ) : (
-        <View style={{ height: 12 }} />
-      )}
+      <View style={{ height: 8 }} />
     </View>
   );
 
@@ -239,7 +252,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
           }}
         />
       ) : (
-        <FlatList<SiteEntry>
+        <FlatList<SiteEntry & { collectedOn: string | null }>
           key="sites"
           data={siteItems}
           keyExtractor={(s) => s.no}
@@ -247,7 +260,12 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
           ListHeaderComponent={header}
           columnWrapperStyle={styles.columns}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => <SiteStampCard site={item} />}
+          renderItem={({ item }) => (
+            <SiteStampCard
+              site={item}
+              onPress={() => router.push({ pathname: "/site/[no]", params: { no: item.no } })}
+            />
+          )}
           ListFooterComponent={<StateView error={stampsQuery.error} onRetry={() => void stampsQuery.refetch()} />}
         />
       )}
@@ -259,33 +277,43 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
   list: { paddingTop: 12, paddingBottom: 32, gap: 10 },
   columns: { gap: 10, paddingHorizontal: 20 },
-  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 8 },
-  actions: { flexDirection: "row", gap: 4 },
-  iconBtn: { width: 40, height: 40, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   mapBookWrap: { marginTop: 14, paddingHorizontal: 20 },
   segment: { flexDirection: "row", marginTop: 8, marginHorizontal: 20, padding: 3, borderRadius: 10, backgroundColor: "#EDF2F9" },
   segItem: { flex: 1, height: 34, borderRadius: 7, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   segOn: { backgroundColor: colors.white },
-  progressRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 16, marginHorizontal: 20 },
-  track: { height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: "hidden", marginTop: 8, marginHorizontal: 20 },
-  fill: { height: 4, borderRadius: 2, backgroundColor: colors.oceanBlue },
-  pendingBanner: {
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 10,
+    marginHorizontal: 20,
+    height: 42,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  searchInput: { flex: 1, fontFamily: fonts.medium, fontSize: 14, color: colors.navy, paddingVertical: 0 },
+  // TODO: 10종 기념 카드 — 나중에 활성화
+  // progressRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 16, marginHorizontal: 20 },
+  // track: { height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: "hidden", marginTop: 8, marginHorizontal: 20 },
+  // fill: { height: 4, borderRadius: 2, backgroundColor: colors.oceanBlue },
+  reportBanner: {
     marginHorizontal: 20,
     marginTop: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 10,
-    backgroundColor: "#FFFBEB",
+    backgroundColor: colors.ghostBg,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
-  pendingBadge: { width: 28, height: 28, borderRadius: 8, backgroundColor: "#FDE68A", alignItems: "center", justifyContent: "center" },
+  reportBadge: { width: 28, height: 28, borderRadius: 8, backgroundColor: "#D6E4F5", alignItems: "center", justifyContent: "center" },
   sitesIntro: { marginTop: 12, marginHorizontal: 20 },
   chips: { gap: 6, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 2 },
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 8, justifyContent: "center" },
   chipOn: { backgroundColor: colors.navy },
   chipOff: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  sortRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 6, paddingBottom: 8 },
-  sortBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 8 },
 });

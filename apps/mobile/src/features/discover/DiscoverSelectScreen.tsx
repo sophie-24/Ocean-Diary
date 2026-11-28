@@ -129,7 +129,7 @@ export function DiscoverSelectScreen() {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => router.navigate("/")} style={styles.hit}>
+        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => router.back()} style={styles.hit}>
           <CloseIcon />
         </Pressable>
         <Txt accessibilityRole="header" size={17} weight="black">
@@ -225,7 +225,7 @@ export function DiscoverSelectScreen() {
                 {selected.length}개 선택됨
               </Txt>
               <Txt size={12} color={error ? colors.coral : colors.ink2}>
-                {error ?? "영상은 한 개당 최대 60초까지 분석해요"}
+                {error ?? "JPEG 또는 PNG, 15MB 이하"}
               </Txt>
             </View>
             <Pressable accessibilityRole="button" onPress={() => discoverStore.set({ selected: [] })} hitSlop={8} style={{ height: 44, justifyContent: "center" }}>

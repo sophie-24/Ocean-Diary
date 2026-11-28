@@ -1,9 +1,9 @@
-import { Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import { Critter } from "../../components/Critter";
-import { ChevronLeft, ChevronRight, ShareIcon } from "../../components/icons";
+import { ChevronLeft, ChevronRight } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { SPECIES_BY_NO } from "../../data/species";
 import { SPECIES_FACTS, REGULAR_BADGE_GOAL } from "../../data/facts";
@@ -62,14 +62,8 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
               <Txt size={12} weight="bold" color={colors.ink3}>
                 No.{species.no}
               </Txt>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="도감 카드 공유"
-                style={styles.backBtn}
-                onPress={() => void Share.share({ message: `Mola 도감 No.${species.no} ${species.nameKo} (${species.nameEn})` })}
-              >
-                <ShareIcon size={20} />
-              </Pressable>
+              {/* 공유 버튼 제거됨 */}
+              <View style={styles.backBtn} />
             </View>
           </SafeAreaView>
           <View style={styles.heroArt}>

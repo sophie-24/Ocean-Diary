@@ -1,21 +1,24 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import * as Sharing from "expo-sharing";
+import * as MediaLibrary from "expo-media-library";
 import { captureRef } from "react-native-view-shot";
+import { Canvas as SkiaCanvas, Path as SkiaPath } from "@shopify/react-native-skia";
+import Svg, { Path as SvgPath } from "react-native-svg";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { GestureDetector, usePanGesture, usePinchGesture, useRotationGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import { Critter } from "../../components/Critter";
-import { ChevronLeft, CloseIcon, ShareIcon } from "../../components/icons";
+import { ChevronLeft, CloseIcon, DownloadIcon, ShareIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import type { CritterKind } from "../../data/illustrations";
 import { SPECIES_BY_NO } from "../../data/species";
 import { STICKER_ART, STICKER_CATEGORIES, STICKER_NAMES, type StickerKind } from "../../data/stickers";
 import { colors, fonts } from "../../theme/tokens";
-import type { DiveLog, PlacedSticker } from "../log/logStore";
+import type { BrushStroke, DiveLog, PlacedSticker } from "../log/logStore";
 import { useCollection, useDiveLog, useUpdateDiveLog } from "../../api/queries";
 import { errorMessage } from "../../api/client";
 import { StateView } from "../../components/ui/StateView";
@@ -23,6 +26,13 @@ import { DRAW_H, DRAW_W, StickerArt, itemSize } from "./DiaryCanvas";
 import { Manuscript } from "./Manuscript";
 
 const INK = "#3B4C86";
+/** Polyfill for Array.findLastIndex (not available in all Hermes versions). */
+function findLastIndex<T>(arr: T[], pred: (item: T) => boolean): number {
+  for (let i = arr.length - 1; i >= 0; i--) if (pred(arr[i])) return i;
+  return -1;
+}
+const BRUSH_COLORS = [INK, "#2563EB", "#DC2626", "#D97706", "#16A34A", "#1C1C1E", "#FFFFFF"];
+const BRUSH_SIZES = [2, 4, 8];
 
 function PlacedItem({
   item,
@@ -142,6 +152,11 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
   const [layout, setLayout] = useState<PlacedSticker[]>(log?.layout ?? []);
   const [selected, setSelected] = useState<string | null>(null);
   const [cat, setCat] = useState<string>("mine");
+  const [tool, setTool] = useState<"sticker" | "brush">("sticker");
+  const [brushColor, setBrushColor] = useState(INK);
+  const [brushWidth, setBrushWidth] = useState(3);
+  const [activePath, setActivePath] = useState<string | null>(null);
+  const pathParts = useRef<string[]>([]);
   // Host element ref for react-native-view-shot.
   const pageRef = useRef<ComponentRef<typeof View>>(null);
 
@@ -172,6 +187,49 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
     });
   };
 
+  /* ── Brush drawing ── */
+  const startBrush = useCallback(
+    (bx: number, by: number) => {
+      setSelected(null);
+      pathParts.current = [`M${bx.toFixed(1)} ${by.toFixed(1)}`];
+      setActivePath(pathParts.current.join(" "));
+    },
+    [],
+  );
+  const extendBrush = useCallback((bx: number, by: number) => {
+    pathParts.current.push(`L${bx.toFixed(1)} ${by.toFixed(1)}`);
+    if (pathParts.current.length % 3 === 0) setActivePath(pathParts.current.join(" "));
+  }, []);
+  const finishBrush = useCallback(() => {
+    const d = pathParts.current.join(" ");
+    if (pathParts.current.length > 2) {
+      const id = `brush_${Date.now()}`;
+      setLayout((l) => [...l, { id, type: "brush" as const, path: d, color: brushColor, strokeWidth: brushWidth, x: 0, y: 0, scale: 1, rot: 0 }]);
+    }
+    pathParts.current = [];
+    setActivePath(null);
+  }, [brushColor, brushWidth]);
+  const undoBrush = () => {
+    setLayout((l) => {
+      const idx = findLastIndex(l, (it) => it.type === "brush");
+      return idx < 0 ? l : [...l.slice(0, idx), ...l.slice(idx + 1)];
+    });
+  };
+  const brushPan = usePanGesture({
+    onBegin: (e: { x: number; y: number }) => {
+      "worklet";
+      runOnJS(startBrush)(e.x, e.y);
+    },
+    onUpdate: (e: { x: number; y: number }) => {
+      "worklet";
+      runOnJS(extendBrush)(e.x, e.y);
+    },
+    onDeactivate: () => {
+      "worklet";
+      runOnJS(finishBrush)();
+    },
+  });
+
   const done = () => {
     if (update.isPending) return;
     update.mutate(
@@ -180,14 +238,34 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
     );
   };
 
-  const share = async () => {
+  const [saved, setSaved] = useState(false);
+
+  const captureImage = async () => {
     setSelected(null);
+    await new Promise((r) => setTimeout(r, 50));
+    return captureRef(pageRef as never, { format: "png", quality: 1 });
+  };
+
+  const share = async () => {
     try {
-      await new Promise((r) => setTimeout(r, 50));
-      const uri = await captureRef(pageRef as never, { format: "png", quality: 1 });
+      const uri = await captureImage();
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: "image/png", dialogTitle: "그림일기 공유" });
     } catch {
       // Capture is not available in every runtime (e.g. web preview); sharing is best-effort.
+    }
+  };
+
+  const saveToGallery = async () => {
+    try {
+      const { status } = await MediaLibrary.requestPermissionsAsync();
+      if (status !== "granted") return;
+      const uri = await captureImage();
+      await MediaLibrary.saveToLibraryAsync(uri);
+      setSaved(true);
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      setTimeout(() => setSaved(false), 2000);
+    } catch {
+      // Best-effort on platforms that don't support media library.
     }
   };
 
@@ -221,7 +299,10 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           </Pressable>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="이미지로 저장하거나 공유하기" onPress={share} style={styles.hit}>
+          <Pressable accessibilityRole="button" accessibilityLabel="갤러리에 저장" onPress={saveToGallery} style={styles.hit}>
+            {saved ? <Txt size={11} weight="bold" color={colors.success}>저장됨</Txt> : <DownloadIcon />}
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="이미지로 공유하기" onPress={share} style={styles.hit}>
             <ShareIcon />
           </Pressable>
           <Pressable accessibilityRole="button" onPress={done} style={[styles.hit, { width: 52 }]}>
@@ -260,24 +341,46 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           <View style={[styles.drawing, { height: DRAW_H * drawScale + 4 }]}>
             <View style={{ width: DRAW_W, height: DRAW_H, transform: [{ scale: drawScale }], transformOrigin: "top left" }}>
               <Pressable accessible={false} onPress={() => setSelected(null)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-              {layout.map((it) => (
-                <PlacedItem
-                  key={it.id}
-                  item={it}
-                  selected={selected === it.id}
-                  onSelect={select(it.id)}
-                  onChange={change(it.id)}
-                  onDelete={() => {
-                    setLayout((l) => l.filter((x) => x.id !== it.id));
-                    setSelected(null);
-                  }}
-                />
-              ))}
+              {layout
+                .filter((it) => it.type !== "brush")
+                .map((it) => (
+                  <PlacedItem
+                    key={it.id}
+                    item={it}
+                    selected={selected === it.id}
+                    onSelect={select(it.id)}
+                    onChange={change(it.id)}
+                    onDelete={() => {
+                      setLayout((l) => l.filter((x) => x.id !== it.id));
+                      setSelected(null);
+                    }}
+                  />
+                ))}
+              {/* Completed brush strokes rendered as SVG (view-shot compatible) */}
+              {layout.some((it) => it.type === "brush") && (
+                <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${DRAW_W} ${DRAW_H}`} pointerEvents="none">
+                  {layout
+                    .filter((it): it is BrushStroke => it.type === "brush")
+                    .map((it) => (
+                      <SvgPath key={it.id} d={it.path} stroke={it.color} strokeWidth={it.strokeWidth} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    ))}
+                </Svg>
+              )}
+              {/* Active brush stroke (Skia canvas for smooth drawing) */}
+              {tool === "brush" && (
+                <GestureDetector gesture={brushPan}>
+                  <View style={[StyleSheet.absoluteFill, { zIndex: 10 }]}>
+                    <SkiaCanvas style={{ flex: 1 }}>
+                      {activePath ? <SkiaPath path={activePath} color={brushColor} style="stroke" strokeWidth={brushWidth} strokeCap="round" strokeJoin="round" /> : null}
+                    </SkiaCanvas>
+                  </View>
+                </GestureDetector>
+              )}
             </View>
             {layout.length === 0 ? (
               <View pointerEvents="none" style={styles.emptyHint}>
                 <Txt size={13} weight="bold" color={colors.ink3}>
-                  아래에서 스티커를 눌러 붙여 보세요
+                  {tool === "brush" ? "손가락으로 그림을 그려 보세요" : "아래에서 스티커를 눌러 붙여 보세요"}
                 </Txt>
               </View>
             ) : null}
@@ -294,11 +397,16 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
       <View style={[styles.tray, { paddingBottom: 12 + insets.bottom }]}>
         <View style={styles.grabber} />
         <View accessibilityRole="tablist" accessibilityLabel="꾸미기 도구" style={styles.tools}>
-          <View accessibilityRole="tab" accessibilityState={{ selected: true }} style={[styles.tool, styles.toolOn]}>
-            <Txt size={14} weight="black">
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: tool === "sticker" }} onPress={() => setTool("sticker")} style={[styles.tool, tool === "sticker" && styles.toolOn]}>
+            <Txt size={14} weight={tool === "sticker" ? "black" : "bold"} color={tool === "sticker" ? colors.navy : colors.ink3}>
               스티커
             </Txt>
-          </View>
+          </Pressable>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: tool === "brush" }} onPress={() => setTool("brush")} style={[styles.tool, tool === "brush" && styles.toolOn]}>
+            <Txt size={14} weight={tool === "brush" ? "black" : "bold"} color={tool === "brush" ? colors.navy : colors.ink3}>
+              붓
+            </Txt>
+          </Pressable>
           <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected: false }}
@@ -310,38 +418,85 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
             </Txt>
           </Pressable>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cats} accessibilityRole="tablist">
-          {[{ key: "mine", label: `내 생물 ${mine.length}` }, ...STICKER_CATEGORIES].map((c) => {
-            const on = cat === c.key;
-            return (
-              <Pressable key={c.key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setCat(c.key)} style={[styles.cat, on ? styles.catOn : styles.catOff]}>
-                <Txt size={13} weight={on ? "extraBold" : "medium"} color={on ? colors.white : colors.navy}>
-                  {c.label}
-                </Txt>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.items}>
-          {trayItems.map((t) => (
-            <Pressable
-              key={t.key}
-              accessibilityRole="button"
-              accessibilityLabel={`${t.type === "sticker" ? STICKER_NAMES[t.kind as StickerKind] : "내 생물"} 스티커 붙이기`}
-              onPress={() => add(t.type === "sticker" ? { type: "sticker", kind: t.kind as StickerKind } : { type: "critter", kind: t.kind as CritterKind })}
-              style={styles.item}
-            >
-              {t.type === "sticker" ? (
-                <Image source={STICKER_ART[t.kind as StickerKind]} style={{ width: 56, height: 56 }} contentFit="contain" />
-              ) : (
-                <Critter kind={t.kind as CritterKind} width={60} height={44} />
-              )}
-              <Txt size={10} weight="bold" numberOfLines={1}>
-                {t.type === "sticker" ? STICKER_NAMES[t.kind as StickerKind] : (Object.values(SPECIES_BY_NO).find((s) => s.art === t.kind)?.nameKo ?? "")}
+        {tool === "sticker" ? (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cats} accessibilityRole="tablist">
+              {[{ key: "mine", label: `내 생물 ${mine.length}` }, ...STICKER_CATEGORIES].map((c) => {
+                const on = cat === c.key;
+                return (
+                  <Pressable key={c.key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setCat(c.key)} style={[styles.cat, on ? styles.catOn : styles.catOff]}>
+                    <Txt size={13} weight={on ? "extraBold" : "medium"} color={on ? colors.white : colors.navy}>
+                      {c.label}
+                    </Txt>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.items}>
+              {trayItems.map((t) => (
+                <Pressable
+                  key={t.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t.type === "sticker" ? STICKER_NAMES[t.kind as StickerKind] : "내 생물"} 스티커 붙이기`}
+                  onPress={() => add(t.type === "sticker" ? { type: "sticker", kind: t.kind as StickerKind } : { type: "critter", kind: t.kind as CritterKind })}
+                  style={styles.item}
+                >
+                  {t.type === "sticker" ? (
+                    <Image source={STICKER_ART[t.kind as StickerKind]} style={{ width: 56, height: 56 }} contentFit="contain" />
+                  ) : (
+                    <Critter kind={t.kind as CritterKind} width={60} height={44} />
+                  )}
+                  <Txt size={10} weight="bold" numberOfLines={1}>
+                    {t.type === "sticker" ? STICKER_NAMES[t.kind as StickerKind] : (Object.values(SPECIES_BY_NO).find((s) => s.art === t.kind)?.nameKo ?? "")}
+                  </Txt>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </>
+        ) : (
+          <View style={styles.brushTray}>
+            <View style={styles.brushSection}>
+              <Txt size={12} weight="bold" color={colors.ink2} style={{ marginBottom: 8 }}>
+                색상
               </Txt>
-            </Pressable>
-          ))}
-        </ScrollView>
+              <View style={styles.brushRow}>
+                {BRUSH_COLORS.map((c) => (
+                  <Pressable
+                    key={c}
+                    accessibilityRole="button"
+                    accessibilityLabel={`붓 색상 ${c}`}
+                    onPress={() => setBrushColor(c)}
+                    style={[styles.colorDot, { backgroundColor: c, borderColor: c === "#FFFFFF" ? colors.line : c }, brushColor === c && styles.colorDotOn]}
+                  />
+                ))}
+              </View>
+            </View>
+            <View style={styles.brushSection}>
+              <Txt size={12} weight="bold" color={colors.ink2} style={{ marginBottom: 8 }}>
+                굵기
+              </Txt>
+              <View style={styles.brushRow}>
+                {BRUSH_SIZES.map((s) => (
+                  <Pressable
+                    key={s}
+                    accessibilityRole="button"
+                    accessibilityLabel={`붓 굵기 ${s}`}
+                    onPress={() => setBrushWidth(s)}
+                    style={[styles.sizeDot, brushWidth === s && styles.sizeDotOn]}
+                  >
+                    <View style={{ width: s * 2.5 + 4, height: s * 2.5 + 4, borderRadius: 99, backgroundColor: brushColor === "#FFFFFF" ? colors.ink3 : brushColor }} />
+                  </Pressable>
+                ))}
+                <View style={{ flex: 1 }} />
+                <Pressable accessibilityRole="button" accessibilityLabel="붓 되돌리기" onPress={undoBrush} style={styles.undoBtn}>
+                  <Txt size={13} weight="bold" color={colors.oceanBlue}>
+                    되돌리기
+                  </Txt>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -372,4 +527,12 @@ const styles = StyleSheet.create({
   catOff: { backgroundColor: colors.white, borderColor: colors.line },
   items: { gap: 10, paddingHorizontal: 20, paddingTop: 10 },
   item: { width: 76, height: 92, borderRadius: 12, borderWidth: 1, borderColor: "#E8E2CF", backgroundColor: "#FFFEF8", alignItems: "center", justifyContent: "center", gap: 4 },
+  brushTray: { paddingHorizontal: 20, paddingTop: 12, gap: 12 },
+  brushSection: {},
+  brushRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  colorDot: { width: 32, height: 32, borderRadius: 16, borderWidth: 2 },
+  colorDotOn: { borderWidth: 3, borderColor: colors.oceanBlue, transform: [{ scale: 1.15 }] },
+  sizeDot: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  sizeDotOn: { borderColor: colors.oceanBlue, backgroundColor: colors.ghostBg },
+  undoBtn: { paddingHorizontal: 14, height: 36, borderRadius: 8, borderWidth: 1.5, borderColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
 });

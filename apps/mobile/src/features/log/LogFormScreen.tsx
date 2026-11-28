@@ -165,7 +165,7 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
             {kind === "snorkel" ? "새 스노클링 기록" : "새 다이빙 기록"}
           </Txt>
           <Txt size={11} color={colors.ink3}>
-            {kind === "snorkel" ? "30초면 끝, 그다음 그림일기" : "1단계 로그, 2단계 그림일기"}
+            {kind === "snorkel" ? "30초면 끝, 그다음 그림일기" : "로그를 먼저 작성하고, 그림일기로 넘어가요"}
           </Txt>
         </View>
         <Pressable
@@ -463,7 +463,7 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 },
   headerBtn: { width: 72, height: 44, justifyContent: "center", paddingHorizontal: 8 },
   progress: { flexDirection: "row", gap: 6, paddingTop: 8, paddingHorizontal: 16 },
   progressBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line },

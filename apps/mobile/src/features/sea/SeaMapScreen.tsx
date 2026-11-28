@@ -208,9 +208,8 @@ export function SeaMapScreen({ mapBookTab }: SeaMapScreenProps = {}) {
     setQ("");
     setFocus(false);
     setSearchContinent("all");
-    if (country.iso === "PH") go("ph");
-    else if (country.iso === "AU") go("au");
-    else router.push({ pathname: "/sea/country/[iso]", params: { iso: country.iso } });
+    // Always navigate to country detail — no more zoom-only for PH/AU
+    router.push({ pathname: "/sea/country/[iso]", params: { iso: country.iso } });
   };
   const pins = mode === "world" ? [] : regions.filter((r) => r.mode === mode);
 
@@ -328,40 +327,7 @@ export function SeaMapScreen({ mapBookTab }: SeaMapScreenProps = {}) {
         </View>
       ) : null}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.presets}
-      >
-        {(["all", ...CONTINENTS] as const).map((c) => {
-          const active = c === "all" ? mode === "world" && !focus : searchContinent === c && focus;
-          const label = c === "all" ? "전체" : c;
-          return (
-            <Pressable
-              key={c}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => {
-                if (c === "all") {
-                  setFocus(false);
-                  setSearchContinent("all");
-                  go("world");
-                } else {
-                  // Opens the search overlay pre-filtered to that continent so the diver
-                  // sees every listed country instead of just two presets.
-                  setSearchContinent(c);
-                  setFocus(true);
-                }
-              }}
-              style={[styles.preset, active ? styles.presetOn : styles.presetOff]}
-            >
-              <Txt size={13} weight="extraBold" color={active ? colors.white : colors.navy}>
-                {label}
-              </Txt>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {/* Removed duplicate continent preset chips — continent filter is in search overlay */}
 
       <GestureDetector gesture={gesture}>
         <View
@@ -378,21 +344,31 @@ export function SeaMapScreen({ mapBookTab }: SeaMapScreenProps = {}) {
           </Svg>
 
           {mode === "world"
-            ? (
-                [
-                  ["필리핀", "16종", mapData.P.malapascua, "ph"],
-                  ["호주", "6종", mapData.P.lizard, "au"],
-                ] as const
-              ).map(([name, n, at, m]) => {
-                const [x, y] = toScreen(at);
+            ? /* Dynamic badges for every visited country, derived from user data */
+              [...collectedByIso.entries()].map(([iso, count]) => {
+                const c = findCountry(iso);
+                if (!c) return null;
+                // Try to find the first region for this country to get a map coordinate
+                const firstRegion = regions.find(
+                  (r) => (r.mode === "ph" && iso === "PH") || (r.mode === "au" && iso === "AU"),
+                );
+                const coord = firstRegion ? mapData.P[firstRegion.k] : null;
+                if (!coord) return null;
+                const [x, y] = toScreen(coord);
                 return (
-                  <Pressable key={name} accessibilityRole="button" accessibilityLabel={`${name} · 생물 ${n}, 눌러서 확대`} onPress={() => go(m)} style={[styles.badge, { left: x + 8, top: y - 14 }]}>
+                  <Pressable
+                    key={iso}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${c.nameKo} ${count}종`}
+                    onPress={() => router.push({ pathname: "/sea/country/[iso]", params: { iso } })}
+                    style={[styles.badge, { left: x + 8, top: y - 14 }]}
+                  >
                     <View style={styles.badgeDot} />
                     <Txt size={12} weight="extraBold">
-                      {name}
+                      {c.nameKo}
                     </Txt>
                     <Txt size={11} color={colors.ink2}>
-                      {n}
+                      {count}종
                     </Txt>
                   </Pressable>
                 );

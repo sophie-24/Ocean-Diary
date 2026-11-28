@@ -39,8 +39,11 @@ export type ApiLoggedSpecies = { species_id: string; catalog_no: string | null; 
 
 export type ApiStickerItem = {
   id: string;
-  type: "sticker" | "critter";
-  kind: string;
+  type: "sticker" | "critter" | "brush";
+  kind?: string;
+  path?: string;
+  color?: string;
+  strokeWidth?: number;
   x: number;
   y: number;
   scale: number;

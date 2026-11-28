@@ -1,10 +1,14 @@
 import type { CritterKind } from "../../data/illustrations";
 import type { StickerKind } from "../../data/stickers";
 
-/** A sticker placed on the picture-diary drawing area (coordinates in the 338×218 drawing space). */
+/** A brush stroke drawn on the picture-diary (coordinates in the 338×218 drawing space). */
+export type BrushStroke = { id: string; type: "brush"; path: string; color: string; strokeWidth: number; x: number; y: number; scale: number; rot: number };
+
+/** A sticker or brush stroke placed on the picture-diary drawing area (coordinates in the 338×218 drawing space). */
 export type PlacedSticker =
   | { id: string; type: "sticker"; kind: StickerKind; x: number; y: number; scale: number; rot: number }
-  | { id: string; type: "critter"; kind: CritterKind; x: number; y: number; scale: number; rot: number; flip?: boolean };
+  | { id: string; type: "critter"; kind: CritterKind; x: number; y: number; scale: number; rot: number; flip?: boolean }
+  | BrushStroke;
 
 export type LogKind = "scuba" | "free" | "snorkel";
 

@@ -3,8 +3,7 @@ import { Pressable, SectionList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Critter } from "../../components/Critter";
-import { PlusIcon, StampBookIcon } from "../../components/icons";
-import { RoundIconButton } from "../../components/ui/ScreenHeader";
+import { PlusIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { colors } from "../../theme/tokens";
 import { SPECIES } from "../../data/species";
@@ -33,6 +32,7 @@ export function LogListScreen() {
   const counts = data?.counts ?? { scuba: 0, free: 0, snorkel: 0 };
   const stats = logStats(logs);
   const [filter, setFilter] = useState<Filter>("all");
+  const [skippedOnboarding, setSkippedOnboarding] = useState(false);
   const total = counts.scuba + counts.free + counts.snorkel;
 
   const sections = useMemo(() => {
@@ -58,14 +58,9 @@ export function LogListScreen() {
         <Txt accessibilityRole="header" size={26} weight="black" tracking={-0.02}>
           로그북
         </Txt>
-        <View style={styles.actions}>
-          <RoundIconButton label="우표첩 보기로 바꾸기">
-            <StampBookIcon />
-          </RoundIconButton>
-          <Pressable accessibilityRole="button" accessibilityLabel="새 다이빙 기록 쓰기" onPress={() => router.push("/log/new")} style={styles.addBtn}>
-            <PlusIcon />
-          </Pressable>
-        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="새 다이빙 기록 쓰기" onPress={() => router.push("/log/new")} style={styles.addBtn}>
+          <PlusIcon />
+        </Pressable>
       </View>
       <View style={styles.stats}>
         {(
@@ -133,7 +128,7 @@ export function LogListScreen() {
           ) : error && !data ? (
             <StateView error={error} onRetry={() => void refetch()} />
           ) : (
-            <LogbookOnboarding onStart={() => router.push('/log/new')} onSkip={() => {}} />
+            skippedOnboarding ? null : <LogbookOnboarding onStart={() => router.push('/log/new')} onSkip={() => setSkippedOnboarding(true)} />
           )
         }
       />
@@ -218,7 +213,6 @@ function LogCard({ log, tilt, onPress }: { log: DiveLog; tilt: number; onPress: 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
-  actions: { flexDirection: "row", gap: 8 },
   addBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
   stats: { flexDirection: "row", gap: 16, marginTop: 14, marginHorizontal: 20 },
   segment: { flexDirection: "row", marginTop: 14, marginHorizontal: 20, padding: 4, borderRadius: 10, backgroundColor: colors.line },

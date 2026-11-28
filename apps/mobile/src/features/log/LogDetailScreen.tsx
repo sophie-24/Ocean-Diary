@@ -395,7 +395,7 @@ function Stat({ label, value, unit }: { label: string; value?: string; unit?: st
         {label}
       </Txt>
       <Txt size={24} weight="black" tracking={-0.02}>
-        {value ?? "—"}
+        {value ?? "(없음)"}
         {value && unit ? (
           <Txt size={13} color={colors.ink2}>
             {unit}

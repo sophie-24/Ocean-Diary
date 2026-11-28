@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin/users", label: "가입자" },
   { href: "/admin/identifications", label: "AI 식별" },
   { href: "/admin/species", label: "도감 종" },
+  { href: "/admin/reports", label: "제보" },
 ];
 
 export function AdminNav({ active }: { active?: string }) {

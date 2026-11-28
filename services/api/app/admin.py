@@ -32,6 +32,7 @@ from app.models import (
     SiteStamp,
     Species,
     SpeciesArtwork,
+    UserReport,
 )
 from app.settings import settings
 from app.species import MEDIA_PUBLIC_BASE_URL
@@ -887,3 +888,51 @@ def admin_signups_export(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=mola_signups.csv"},
     )
+
+
+# ---------------------------------------------------------------------------
+# 제보 (User Reports) — admin view + status update
+# ---------------------------------------------------------------------------
+
+@router.get("/reports", dependencies=[Depends(_require_admin)])
+def admin_reports(
+    status: str | None = Query(None, description="pending | approved | rejected"),
+    session: Session = Depends(get_session),
+):
+    """List all user reports, newest first. Optionally filter by status."""
+    q = select(UserReport).order_by(UserReport.created_at.desc()).limit(200)
+    if status:
+        q = q.where(UserReport.status == status)
+    rows = session.execute(q).scalars().all()
+    return {
+        "total": len(rows),
+        "reports": [
+            {
+                "id": str(r.id),
+                "user_id": str(r.user_id),
+                "type": r.type,
+                "sci_name": r.sci_name,
+                "note": r.note,
+                "status": r.status,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+                "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.patch("/reports/{report_id}", dependencies=[Depends(_require_admin)])
+def admin_update_report(
+    report_id: UUID,
+    status: str = Query(..., pattern=r"^(approved|rejected)$"),
+    session: Session = Depends(get_session),
+):
+    """Approve or reject a user report."""
+    report = session.get(UserReport, report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail={"code": "REPORT_NOT_FOUND"})
+    report.status = status
+    report.reviewed_at = datetime.now(timezone.utc)
+    session.commit()
+    return {"id": str(report.id), "status": report.status}

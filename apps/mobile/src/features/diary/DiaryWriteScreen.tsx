@@ -65,7 +65,7 @@ function DiaryWriteInner({ log }: { log: DiveLog }) {
             그림일기 쓰기
           </Txt>
           <Txt size={11} color={colors.ink2}>
-            {`2단계, ${log.kind === "scuba" ? `다이브 ${log.label}` : log.label} 저장됨`}
+            {`${log.kind === "scuba" ? `다이브 ${log.label}` : log.label} 저장됨`}
           </Txt>
         </View>
         <Pressable accessibilityRole="button" onPress={() => router.navigate("/log")} style={[styles.hit, { width: 64, alignItems: "flex-end" }]}>

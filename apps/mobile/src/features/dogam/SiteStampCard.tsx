@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { Txt } from "../../components/ui/Txt";
 import { SITE_ART } from "../../data/illustrations";
@@ -8,11 +8,13 @@ import { colors } from "../../theme/tokens";
 
 const STAMP = 92;
 
-function SiteStampCardBase({ site }: { site: SiteEntry }) {
+function SiteStampCardBase({ site, onPress }: { site: SiteEntry; onPress?: () => void }) {
   const got = !!site.collectedOn;
   return (
-    <View
+    <Pressable
+      onPress={onPress}
       accessible
+      accessibilityRole="button"
       accessibilityLabel={`${site.nameKo}, ${site.country} ${site.region}, ${got ? `${site.collectedOn} 스탬프 획득` : "아직 찍지 않은 스탬프"}`}
       style={[styles.card, got ? styles.got : styles.ghost]}
     >
@@ -44,7 +46,7 @@ function SiteStampCardBase({ site }: { site: SiteEntry }) {
       <Txt size={11} color={colors.ink3} align="center" style={{ marginTop: 4, lineHeight: 15 }}>
         {site.note}
       </Txt>
-    </View>
+    </Pressable>
   );
 }
 
