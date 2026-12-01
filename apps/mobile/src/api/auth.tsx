@@ -31,6 +31,8 @@ type AuthState = {
   hasAppleIdentity: boolean;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
+  /** Email + password sign-in for pre-created accounts (App Review demo account). Never creates accounts. */
+  signInWithPassword: (email: string, password: string) => Promise<void>;
   signInWith: (provider: OAuthProvider) => Promise<OAuthResult>;
   signInWithApple: () => Promise<OAuthResult>;
   setNickname: (nickname: string) => Promise<void>;
@@ -106,6 +108,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!supabase) throw new Error("로그인 설정이 아직 없어요.");
         const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
         if (error) throw error;
+        setSession(data.session);
+      },
+      async signInWithPassword(email, password) {
+        if (!supabase) throw new Error("로그인 설정이 아직 없어요.");
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) throw new Error("이메일 또는 비밀번호를 확인해 주세요.");
         setSession(data.session);
       },
       async signInWith(provider) {

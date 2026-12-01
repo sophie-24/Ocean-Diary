@@ -278,8 +278,8 @@ export function DiscoverSelectScreen() {
               사진 분석 안내
             </Txt>
             <Txt size={14} color={colors.ink2} style={{ lineHeight: 22 }}>
-              고른 사진은 생물 이름을 찾기 위해 외부 AI 서비스({config.data?.external_ai_provider})로 보내져요. 분석에만 쓰이고, 사진과 기록은 내 계정에서
-              언제든 지울 수 있어요.
+              고른 사진 한 장이 생물 이름을 찾기 위해 외부 AI 서비스({config.data?.external_ai_provider === "openai" ? "OpenAI, 미국" : config.data?.external_ai_provider})로 전송돼요.
+              동의하지 않으면 사진은 전송되지 않고, 도감에서 직접 검색해 기록할 수 있어요. 사진 속 사람이나 위치 정보는 피해 주세요. 사진과 기록은 설정의 회원탈퇴로 언제든 지울 수 있어요.
             </Txt>
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Pressable accessibilityRole="button" onPress={() => setAskConsent(false)} style={styles.consentNo}>

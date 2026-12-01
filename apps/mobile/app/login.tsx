@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Image } from "expo-image";
@@ -18,8 +18,11 @@ const MOLA_LOGO = require("../assets/icon.png");
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { signInWith, signInWithApple } = useAuth();
-  const [oauthBusy, setOauthBusy] = useState<null | "google" | "kakao" | "apple">(null);
+  const { signInWith, signInWithApple, signInWithPassword } = useAuth();
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [oauthBusy, setOauthBusy] = useState<null | "google" | "kakao" | "apple" | "email">(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,6 +49,19 @@ export default function LoginScreen() {
     try {
       const result = await signInWithApple();
       if (result.kind === "error") setError(result.message);
+    } catch (e) {
+      setError((e as Error)?.message ?? "로그인 중 오류가 났어요.");
+    } finally {
+      setOauthBusy(null);
+    }
+  };
+
+  const signInEmail = async () => {
+    if (oauthBusy || !email.trim() || !password) return;
+    setOauthBusy("email");
+    setError(null);
+    try {
+      await signInWithPassword(email, password);
     } catch (e) {
       setError((e as Error)?.message ?? "로그인 중 오류가 났어요.");
     } finally {
@@ -127,6 +143,48 @@ export default function LoginScreen() {
             </Txt>
           </Pressable>
 
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setEmailOpen((v) => !v)}
+            style={{ alignItems: "center", paddingVertical: 8 }}
+          >
+            <Txt size={13} weight="bold" color={colors.ink2}>
+              이메일로 로그인 (기존 계정)
+            </Txt>
+          </Pressable>
+          {emailOpen ? (
+            <View style={{ gap: 8 }}>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="이메일"
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                textContentType="username"
+                style={styles.input}
+              />
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="비밀번호"
+                secureTextEntry
+                autoCapitalize="none"
+                textContentType="password"
+                style={styles.input}
+              />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void signInEmail()}
+                style={[styles.social, { backgroundColor: colors.navy }, oauthBusy && { opacity: 0.6 }]}
+              >
+                <Txt size={16} weight="extraBold" color={colors.white}>
+                  {oauthBusy === "email" ? "로그인 중…" : "이메일로 로그인"}
+                </Txt>
+              </Pressable>
+            </View>
+          ) : null}
+
           {error ? (
             <Txt size={13} weight="bold" color={colors.coral} align="center" accessibilityLiveRegion="assertive" style={{ marginTop: 8 }}>
               {error}
@@ -166,5 +224,6 @@ const styles = StyleSheet.create({
   social: { height: 54, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   kakao: { backgroundColor: "#FEE500" },
   google: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.line },
+  input: { height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14, fontSize: 15 },
   legal: { marginTop: 20, paddingHorizontal: 8, lineHeight: 18 },
 });
