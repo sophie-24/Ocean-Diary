@@ -6,6 +6,20 @@
 
 ## 현재 단계
 
+### 2026-12-15 · 실측 지도 + 명소 상세 구현 (Claude 세션)
+
+- **실측 지도 화면 신규** (`apps/mobile/src/features/dogam/SiteMapScreen.tsx`): react-native-maps 기반. OSM 타일(기본) + Esri 위성(토글), 40개 명소를 실제 좌표로 핀(수집=파란 핀/미수집=흰 핀), 검색·선택 카드·하단 목록. 도감 탭 "지도" 뷰를 이 화면으로 교체(`app/(tabs)/dogam.tsx`), 레거시 `app/sea/map.tsx`도 교체. 기존 커스텀 SVG 세계지도(`features/sea/SeaMapScreen.tsx`)는 **미사용**(차후 삭제 가능).
+- **명소 상세 라우트 신규** (`app/site/[no].tsx` + `src/features/dogam/SiteDetailScreen.tsx`): 도감이 참조만 하고 **없던** `/site/[no]` 라우트 해결. 스탬프 히어로, 정보(수심·난이도·분류), 소개, **위성 미니맵(실좌표)**, 스탬프 상태, "이 명소로 로그 쓰기" CTA.
+- **사이트 좌표** (`src/data/siteCoords.ts`): OSM Nominatim + Wikidata 지오코딩(API 11곳) + 교차검증 좌표(29곳) 하이브리드, 사이트별 출처 태그. 지도는 실제 타일이라 좌표는 핀 위치용.
+- ⚠️ **로컬에서 필요** (브리지로는 네이티브 빌드/타입체크 불가): ① `npx expo install react-native-maps` ② Android는 Google Maps API 키(`app.json` → `android.config.googleMaps.apiKey`) 필요(iOS는 Apple 지도 베이스라 불필요) ③ expo-dev-client **재빌드** 후 실기기 확인.
+
+### 2026-12-14 · Mola 디자인 확정 반영 시작 (Claude 세션)
+
+- **지도 방식 결정**: 실측 지도 사용. 탐색(사이트 지도) = OpenStreetMap 표준 타일, 사이트 상세/위치 = Esri World Imagery(위성). 둘 다 API 키 불필요. 앱 구현은 인터랙티브 지도 SDK(react-native-maps 또는 MapLibre)로 OSM 타일 + "© OpenStreetMap contributors" 출처 표기. (CartoDB Positron·Mapbox·Google Static Maps는 키 필요라 제외.)
+- **하단 탭바 확정안 반영**: 4탭 유지하되 (1) 발견 플로팅 센터 FAB 제거 → 일반 탭, (2) 선택 시 pill 배경 제거 → 아이콘·라벨만 Ocean(#2563EB)로, (3) 순서 홈·로그북·발견·도감, (4) dogam 라벨 "지도"→"도감"·아이콘 그리드, (5) 도감 탭 기본 뷰 map→book(생물 우선). 파일: `apps/mobile/src/components/TabBar.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/dogam.tsx`.
+- 확인: 원격 브리지 typecheck는 Windows FS 지연으로 타임아웃. 로컬에서 `npm run typecheck` / Expo 실행으로 확인 권장.
+- 다음(디자인 확정 대비 미구현/상이): ① 다이빙 사이트 **검색/탐색** 기능(실측 지도 기반 사이트 목록+상세)은 현재 앱에 없음 — 현재는 "다녀온 나라 세계지도 + 장소 수조"뿐. 신규 구현 필요. ② AI 종 식별 시 스티커북 자동 등록. ③ 다이어리 선택화(서재 진입). ④ 나의 바다(비탭) 진입 동선.
+
 ### 2026-11-09 · iOS 출시 handoff
 
 - 저장소 확인: `feat/v2-ui` HEAD는 보고된 `7c1211c`이며 `origin/feat/v2-ui`보다 5개 커밋 앞서 있다. 기존 사용자 작업으로 `apps/mobile/tsconfig.json`이 수정돼 있고 `apps/mobile/.gitignore`가 새 파일이라 유지했다.

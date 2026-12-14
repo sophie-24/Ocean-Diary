@@ -112,8 +112,26 @@ module.exports = ({ config }) => {
     (Array.isArray(plugin) ? plugin[0] : plugin) === "expo-secure-store",
   );
 
+  // Android Google Maps key comes from env only — never hardcoded/committed.
+  // It's a client key (ships in the app), so protect it by RESTRICTING it in Google
+  // Cloud Console (package com.molalog.app + signing SHA-1 + Maps SDK for Android).
+  // iOS uses Apple Maps as the base, so it needs no key.
+  const androidMapsKey = process.env.GOOGLE_MAPS_ANDROID_KEY?.trim();
+
   return {
     ...config,
     plugins: hasSecureStorePlugin ? plugins : [...plugins, "expo-secure-store"],
+    android: androidMapsKey
+      ? {
+          ...config.android,
+          config: {
+            ...(config.android?.config ?? {}),
+            googleMaps: {
+              ...(config.android?.config?.googleMaps ?? {}),
+              apiKey: androidMapsKey,
+            },
+          },
+        }
+      : config.android,
   };
 };

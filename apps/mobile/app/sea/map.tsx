@@ -1,5 +1,5 @@
-import { SeaMapScreen } from "../../src/features/sea/SeaMapScreen";
+import { SiteMapScreen } from "../../src/features/dogam/SiteMapScreen";
 
 export default function SeaMapRoute() {
-  return <SeaMapScreen />;
+  return <SiteMapScreen />;
 }

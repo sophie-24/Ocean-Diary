@@ -1,186 +1,226 @@
-/**
- * 명소 스탬프 상세 화면
- * 명소의 기본 정보, 위치, 관련 로그북 기록을 보여준다.
- */
+import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import MapView, { Marker, PROVIDER_DEFAULT, UrlTile } from "react-native-maps";
 import { Image } from "expo-image";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { ChevronLeft, ChevronRight } from "../../components/icons";
+import { ChevronLeft, PinIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { SITES } from "../../data/sites";
 import { SITE_ART } from "../../data/illustrations";
+import { SITE_COORDS } from "../../data/siteCoords";
 import { useSiteStamps } from "../../api/queries";
-import { colors } from "../../theme/tokens";
+import { StateView } from "../../components/ui/StateView";
+import { colors, radii } from "../../theme/tokens";
 
-const STAMP_SIZE = 120;
+const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
 export function SiteDetailScreen({ no }: { no: string }) {
   const router = useRouter();
+  const stampsQuery = useSiteStamps();
+  const stamps = useMemo(() => stampsQuery.data ?? new Map<string, string>(), [stampsQuery.data]);
   const site = SITES.find((s) => s.no === no);
-  const { data: stamps } = useSiteStamps();
-  const collectedOn = stamps?.get(no) ?? null;
-  const collected = !!collectedOn;
+  const coord = SITE_COORDS[no];
+  const collectedOn = stamps.get(no) ?? null;
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.navigate("/dogam"));
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/(tabs)/dogam"));
 
   if (!site) {
     return (
-      <SafeAreaView style={[styles.root, styles.center]}>
-        <Txt size={16} weight="bold">
-          찾을 수 없는 명소예요
-        </Txt>
-        <Pressable onPress={goBack} accessibilityRole="button" style={[styles.backBtn, { marginTop: 16 }]}>
-          <ChevronLeft />
-        </Pressable>
+      <SafeAreaView edges={["top"]} style={styles.root}>
+        <Header onBack={back} />
+        <StateView empty="명소를 찾을 수 없어요" />
       </SafeAreaView>
     );
   }
 
+  const got = !!collectedOn;
+  const info: [string, string][] = [];
+  if (site.depth?.trim()) info.push(["수심", site.depth.replace(/^약\s*/, "") + "m"]);
+  if (site.level?.trim()) info.push(["난이도", site.level]);
+  info.push(["분류", site.category]);
+
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
-        {/* Hero */}
-        <View style={styles.hero}>
-          <SafeAreaView edges={["top"]}>
-            <View style={styles.heroBar}>
-              <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel="도감으로 돌아가기" style={styles.backBtn}>
-                <ChevronLeft size={20} />
-              </Pressable>
-              <Txt size={12} weight="bold" color={colors.ink3}>
-                명소 스탬프
-              </Txt>
-              <View style={styles.backBtn} />
-            </View>
-          </SafeAreaView>
-
-          <View style={styles.stampCenter}>
-            <View style={[styles.stamp, collected && styles.tilt]}>
-              <Image
-                source={SITE_ART[site.art]}
-                style={[styles.stampImg, !collected && { opacity: 0.42 }]}
-                contentFit="cover"
-              />
-              {!collected ? <View style={styles.wash} /> : null}
-            </View>
-            <View style={[styles.ring, collected ? [styles.ringGot, styles.tilt] : styles.ringGhost]} pointerEvents="none" />
+    <SafeAreaView edges={["top"]} style={styles.root}>
+      <Header onBack={back} title={site.nameKo} />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {/* Hero stamp */}
+        <View style={styles.heroWrap}>
+          <View style={[styles.stamp, got && styles.tilt]}>
+            <Image source={SITE_ART[site.art]} style={styles.stampImg} contentFit="cover" />
+            <View style={[styles.ring, got ? styles.ringGot : styles.ringGhost]} pointerEvents="none" />
           </View>
+        </View>
 
-          <View style={styles.nameArea}>
-            <Txt accessibilityRole="header" size={22} weight="bold" align="center">
-              {site.nameKo}
+        {/* Title */}
+        <View style={styles.block}>
+          <View style={styles.catTag}>
+            <Txt size={11} weight="bold" color={colors.oceanBlue}>
+              {site.category}
             </Txt>
-            <Txt size={13} weight="medium" color={colors.ink2} align="center" style={{ marginTop: 4 }}>
+          </View>
+          <Txt size={24} weight="bold" tracking={-0.02} style={{ marginTop: 10 }}>
+            {site.nameKo}
+          </Txt>
+          {site.nameEn ? (
+            <Txt size={13} color={colors.ink2} style={{ marginTop: 3 }}>
               {site.nameEn}
+            </Txt>
+          ) : null}
+          <View style={styles.locRow}>
+            <PinIcon size={13} color={colors.ink2} />
+            <Txt size={13} color={colors.ink2}>
+              {site.country} · {site.region}
             </Txt>
           </View>
         </View>
 
-        <View style={styles.body}>
-          {/* 수집 상태 */}
-          {collected ? (
-            <View style={styles.collectedBadge}>
+        {/* Info chips */}
+        <View style={styles.infoCard}>
+          {info.map(([k, v], i) => (
+            <View key={k} style={[styles.infoCell, i < info.length - 1 && styles.infoDivide]}>
+              <Txt size={15} weight="bold" align="center">
+                {v}
+              </Txt>
+              <Txt size={11} color={colors.ink3} align="center" style={{ marginTop: 3 }}>
+                {k}
+              </Txt>
+            </View>
+          ))}
+        </View>
+
+        {/* Note */}
+        {site.note?.trim() ? (
+          <Txt size={15} color={colors.ink2} style={styles.note}>
+            {site.note}
+          </Txt>
+        ) : null}
+
+        {/* Location (real satellite mini-map) */}
+        {coord ? (
+          <View style={styles.block}>
+            <Txt size={16} weight="bold" style={{ marginBottom: 10 }}>
+              위치
+            </Txt>
+            <View style={styles.mapCard}>
+              <MapView
+                style={StyleSheet.absoluteFill}
+                provider={PROVIDER_DEFAULT}
+                pointerEvents="none"
+                scrollEnabled={false}
+                zoomEnabled={false}
+                rotateEnabled={false}
+                pitchEnabled={false}
+                initialRegion={{ latitude: coord.lat, longitude: coord.lng, latitudeDelta: 0.8, longitudeDelta: 0.8 }}
+              >
+                <UrlTile urlTemplate={SAT} maximumZ={19} zIndex={-1} />
+                <Marker coordinate={{ latitude: coord.lat, longitude: coord.lng }} anchor={{ x: 0.5, y: 0.5 }}>
+                  <View style={styles.pin}>
+                    <View style={styles.pinDot} />
+                  </View>
+                </Marker>
+              </MapView>
+            </View>
+            <Txt size={12} color={colors.ink3} style={{ marginTop: 8 }}>
+              {site.country} · {site.region}
+            </Txt>
+          </View>
+        ) : null}
+
+        {/* Stamp status */}
+        <View style={[styles.statusCard, got ? styles.statusGot : styles.statusGhost]}>
+          {got ? (
+            <>
               <Txt size={14} weight="bold" color={colors.oceanBlue}>
                 스탬프 획득
               </Txt>
-              <Txt size={13} color={colors.ink2}>
-                {collectedOn?.replace(/-/g, ".")}
+              <Txt size={13} color={colors.ink2} style={{ marginTop: 3 }}>
+                {collectedOn?.replace(/-/g, ".")}에 이 명소를 다녀왔어요
               </Txt>
-            </View>
+            </>
           ) : (
-            <View style={styles.notYet}>
-              <Txt size={14} weight="bold">
-                아직 방문하지 않은 명소예요
+            <>
+              <Txt size={14} weight="bold" color={colors.navy}>
+                아직 찍지 않은 스탬프
               </Txt>
-              <Txt size={12} color={colors.ink2}>
-                이 포인트에서 로그를 작성하면 스탬프가 찍혀요
+              <Txt size={13} color={colors.ink2} style={{ marginTop: 3, lineHeight: 19 }}>
+                로그에 이 포인트를 적으면 스탬프가 자동으로 찍혀요.
               </Txt>
-            </View>
+            </>
           )}
-
-          {/* 기본 정보 */}
-          <View style={styles.section}>
-            <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 10 }}>
-              기본 정보
-            </Txt>
-            {([
-              ["위치", `${site.country}, ${site.region}`],
-              ["카테고리", site.category],
-              ["수심", site.depth ?? "정보 없음"],
-              ["난이도", site.level ?? "정보 없음"],
-            ] as const).map(([k, v]) => (
-              <View key={k} style={styles.dlRow}>
-                <Txt size={14} color={colors.ink2} style={{ width: 72 }}>
-                  {k}
-                </Txt>
-                <Txt size={14} weight="medium" style={{ flex: 1 }}>
-                  {v}
-                </Txt>
-              </View>
-            ))}
-          </View>
-
-          {/* 설명 */}
-          {site.note ? (
-            <View style={[styles.section, { backgroundColor: colors.sky }]}>
-              <Txt accessibilityRole="header" size={16} weight="bold" color={colors.oceanBlue} style={{ marginBottom: 6 }}>
-                이런 곳이에요
-              </Txt>
-              <Txt size={14} color={colors.ink2} style={{ lineHeight: 23 }}>
-                {site.note}
-              </Txt>
-            </View>
-          ) : null}
-
-          {/* CTA */}
-          {!collected ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate("/log/new")}
-              style={styles.cta}
-            >
-              <Txt size={15} weight="bold" color={colors.white}>
-                첫 로그 쓰기
-              </Txt>
-            </Pressable>
-          ) : null}
         </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="이 명소로 로그 쓰기"
+          onPress={() => router.push("/log/new")}
+          style={styles.cta}
+        >
+          <Txt size={15} weight="bold" color={colors.white}>
+            이 명소로 로그 쓰기
+          </Txt>
+        </Pressable>
+        <View style={{ height: 24 }} />
       </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function Header({ onBack, title }: { onBack: () => void; title?: string }) {
+  return (
+    <View style={styles.header}>
+      <Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={onBack} hitSlop={8} style={styles.backBtn}>
+        <ChevronLeft size={22} color={colors.navy} />
+      </Pressable>
+      {title ? (
+        <Txt size={16} weight="bold" numberOfLines={1} style={{ flex: 1 }}>
+          {title}
+        </Txt>
+      ) : (
+        <View style={{ flex: 1 }} />
+      )}
     </View>
   );
 }
 
+const STAMP = 150;
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
-  center: { alignItems: "center", justifyContent: "center" },
-  hero: { backgroundColor: colors.white, paddingBottom: 24 },
-  heroBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingTop: 4 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, height: 52 },
   backBtn: { width: 40, height: 40, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  stampCenter: { width: STAMP_SIZE, height: STAMP_SIZE, alignSelf: "center", marginTop: 16 },
-  stamp: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: STAMP_SIZE / 2, overflow: "hidden" },
+  scroll: { paddingBottom: 24 },
+  heroWrap: { alignItems: "center", paddingTop: 12, paddingBottom: 20 },
+  stamp: { width: STAMP, height: STAMP, borderRadius: STAMP / 2, overflow: "hidden" },
   stampImg: { width: "100%", height: "100%" },
-  wash: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(226,234,244,0.45)" },
-  tilt: { transform: [{ rotate: "-6deg" }] },
-  ring: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: STAMP_SIZE / 2 },
+  tilt: { transform: [{ rotate: "-4deg" }] },
+  ring: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: STAMP / 2 },
   ringGot: { borderWidth: 4, borderColor: colors.navy },
   ringGhost: { borderWidth: 2, borderStyle: "dashed", borderColor: colors.ink3 },
-  nameArea: { marginTop: 20, paddingHorizontal: 20 },
-  body: { paddingTop: 18, paddingHorizontal: 20, gap: 16 },
-  collectedBadge: {
+  block: { paddingHorizontal: 20 },
+  catTag: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.sm, backgroundColor: colors.sky },
+  locRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 10 },
+  infoCard: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    borderRadius: 12,
-    backgroundColor: colors.sky,
+    marginHorizontal: 20,
+    marginTop: 20,
+    paddingVertical: 16,
+    borderRadius: radii.lg,
+    backgroundColor: colors.white,
   },
-  notYet: { padding: 16, gap: 4, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.line, backgroundColor: colors.ghostBg },
-  section: { paddingVertical: 16, paddingHorizontal: 18, borderRadius: 12, backgroundColor: colors.white },
-  dlRow: { flexDirection: "row", gap: 12, paddingVertical: 5 },
+  infoCell: { flex: 1, alignItems: "center" },
+  infoDivide: { borderRightWidth: 1, borderRightColor: colors.line },
+  note: { paddingHorizontal: 20, marginTop: 20, lineHeight: 24 },
+  mapCard: { height: 170, borderRadius: radii.lg, overflow: "hidden", backgroundColor: colors.track },
+  pin: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: colors.oceanBlue, borderWidth: 2, borderColor: colors.white },
+  pinDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.white },
+  statusCard: { marginHorizontal: 20, marginTop: 24, padding: 16, borderRadius: radii.lg },
+  statusGot: { backgroundColor: colors.sky },
+  statusGhost: { backgroundColor: colors.white },
   cta: {
+    marginHorizontal: 20,
+    marginTop: 16,
     height: 52,
-    borderRadius: 10,
+    borderRadius: radii.md,
     backgroundColor: colors.oceanBlue,
     alignItems: "center",
     justifyContent: "center",
