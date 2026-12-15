@@ -12,8 +12,13 @@ import { colors, fonts } from "../../theme/tokens";
 import { MapBookTabs, type MapBookTab } from "./MapBookTabs";
 import { SpeciesCard } from "./SpeciesCard";
 import { SiteStampCard } from "./SiteStampCard";
+import { Critter } from "../../components/Critter";
+import { Image } from "expo-image";
+import { STICKER_ART, STICKER_CATEGORIES, STICKER_NAMES } from "../../data/stickers";
 
-type Book = "species" | "sites";
+const BASIC_STICKERS = Object.keys(STICKER_ART).length;
+
+type Book = "species" | "sites" | "stickers";
 const ALL = "전체";
 // TODO: 10종 기념 카드 기능 — 나중에 다시 활성화
 // const MILESTONE_STEP = 10;
@@ -33,6 +38,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
   const stamps = useMemo(() => stampsQuery.data ?? new Map<string, string>(), [stampsQuery.data]);
   const sites = useMemo(() => SITES.map((s) => ({ ...s, collectedOn: stamps.get(s.no) ?? null })), [stamps]);
   const gotCount = collected.size;
+  const earnedSpecies = useMemo(() => SPECIES.filter((s) => collected.has(s.no)), [collected]);
   const sitesGot = sites.filter((s) => s.collectedOn).length;
 
   const groupChips = useMemo(
@@ -83,6 +89,50 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
   // const nextMilestone = Math.ceil((gotCount + 1) / MILESTONE_STEP) * MILESTONE_STEP;
   // const pct = Math.round((gotCount / TOTAL_SPECIES) * 100);
 
+  const segments = (
+    <View accessibilityRole="tablist" style={styles.segment}>
+      {(
+        [
+          ["species", "바다 생물", `${gotCount}/${TOTAL_SPECIES}`],
+          ["sites", "명소 스탬프", `${sitesGot}/${SITES.length}`],
+          ["stickers", "스티커", `${BASIC_STICKERS + gotCount}`],
+        ] as const
+      ).map(([key, label, count]) => {
+        const on = book === key;
+        return (
+          <Pressable
+            key={key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => setBook(key)}
+            style={[styles.segItem, on && styles.segOn]}
+          >
+            <Txt size={13} weight="bold" color={on ? colors.navy : colors.ink2}>
+              {label}
+            </Txt>
+            <Txt size={13} weight="medium" color={colors.ink2}>
+              {count}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  const stickerHeader = (
+    <View>
+      {mapBookTab ? (
+        <View style={styles.mapBookWrap}>
+          <MapBookTabs active={mapBookTab.active} onChange={mapBookTab.onChange} />
+        </View>
+      ) : null}
+      {segments}
+      <Txt size={13} color={colors.ink2} style={styles.sitesIntro}>
+        그림일기를 꾸미는 스티커예요. 발견에서 생물을 식별하면 그 생물 스티커가 기본 스티커 뒤에 하나씩 추가돼요.
+      </Txt>
+    </View>
+  );
+
   const header = (
     <View>
       {/* MapBookTabs (지도/도감 토글) — 지도 탭과 동일하게 상단 타이틀 없음 */}
@@ -92,32 +142,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
         </View>
       ) : null}
 
-      <View accessibilityRole="tablist" style={styles.segment}>
-        {(
-          [
-            ["species", "바다 생물", `${gotCount}/${TOTAL_SPECIES}`],
-            ["sites", "명소 스탬프", `${sitesGot}/${SITES.length}`],
-          ] as const
-        ).map(([key, label, count]) => {
-          const on = book === key;
-          return (
-            <Pressable
-              key={key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => setBook(key)}
-              style={[styles.segItem, on && styles.segOn]}
-            >
-              <Txt size={13} weight="bold" color={on ? colors.navy : colors.ink2}>
-                {label}
-              </Txt>
-              <Txt size={13} weight="medium" color={colors.ink2}>
-                {count}
-              </Txt>
-            </Pressable>
-          );
-        })}
-      </View>
+      {segments}
 
       {/* Search bar — 바다 생물 / 명소 스탬프 아래 */}
       <View style={styles.searchBar}>
@@ -251,7 +276,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
             );
           }}
         />
-      ) : (
+      ) : book === "sites" ? (
         <FlatList<SiteEntry & { collectedOn: string | null }>
           key="sites"
           data={siteItems}
@@ -268,6 +293,52 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
           )}
           ListFooterComponent={<StateView error={stampsQuery.error} onRetry={() => void stampsQuery.refetch()} />}
         />
+      ) : (
+        <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+          {stickerHeader}
+          {/* 기본 스티커 (먼저) */}
+          <Txt size={14} weight="bold" color={colors.navy} style={styles.stickerSection}>
+            기본 스티커 {BASIC_STICKERS}
+          </Txt>
+          {STICKER_CATEGORIES.map((c) => (
+            <View key={c.key} style={styles.basicWrap}>
+              <Txt size={12} weight="bold" color={colors.ink2} style={{ marginBottom: 10 }}>
+                {c.label}
+              </Txt>
+              <View style={styles.grid4}>
+                {c.items.map((k) => (
+                  <View key={k} style={styles.cell4}>
+                    <Image source={STICKER_ART[k]} style={{ width: 54, height: 54 }} contentFit="contain" />
+                    <Txt size={9} color={colors.ink3} numberOfLines={1} align="center">
+                      {STICKER_NAMES[k]}
+                    </Txt>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+          {/* 내 생물 스티커 — 수집한 것만 하나씩 추가 */}
+          <Txt size={14} weight="bold" color={colors.navy} style={styles.stickerSection}>
+            내 생물 스티커 {earnedSpecies.length}
+          </Txt>
+          {earnedSpecies.length === 0 ? (
+            <Txt size={13} color={colors.ink3} style={[styles.basicWrap, { lineHeight: 20 }]}>
+              아직 없어요. 발견에서 생물을 식별하면 여기에 하나씩 모여요.
+            </Txt>
+          ) : (
+            <View style={[styles.basicWrap, styles.grid3]}>
+              {earnedSpecies.map((sp) => (
+                <View key={sp.no} style={styles.cell3}>
+                  {sp.art ? <Critter kind={sp.art} width={94} height={48} /> : null}
+                  <Txt size={11} weight="bold" color={colors.navy} numberOfLines={1} align="center" style={{ marginTop: 4 }}>
+                    {sp.nameKo}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          )}
+          <View style={{ height: 32 }} />
+        </ScrollView>
       )}
     </SafeAreaView>
   );
@@ -316,4 +387,10 @@ const styles = StyleSheet.create({
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 8, justifyContent: "center" },
   chipOn: { backgroundColor: colors.navy },
   chipOff: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  stickerSection: { marginTop: 22, marginHorizontal: 20, marginBottom: 2 },
+  basicWrap: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 8 },
+  grid4: { flexDirection: "row", flexWrap: "wrap" },
+  cell4: { width: "25%", alignItems: "center", gap: 3, paddingVertical: 8 },
+  grid3: { flexDirection: "row", flexWrap: "wrap" },
+  cell3: { width: "33.3333%", alignItems: "center", paddingVertical: 10 },
 });

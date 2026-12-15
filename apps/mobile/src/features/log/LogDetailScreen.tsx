@@ -78,31 +78,17 @@ export function LogDetailScreen({ id }: { id: string }) {
         <Pressable accessibilityRole="button" accessibilityLabel="로그북 목록으로" onPress={goBack} style={styles.hit}>
           <ChevronLeft />
         </Pressable>
-        <View accessibilityRole="tablist" accessibilityLabel="로그 보기" style={styles.tabs}>
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: false }}
-            onPress={() => router.replace({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } })}
-            style={styles.tab}
-          >
-            <Txt size={13} weight="bold" color={colors.ink2}>
-              그림일기
-            </Txt>
-          </Pressable>
-          <View accessibilityRole="tab" accessibilityState={{ selected: true }} style={[styles.tab, styles.tabOn]}>
-            <Txt size={13} weight="black">
-              다이빙 기록
-            </Txt>
-          </View>
-        </View>
+        <Txt size={16} weight="bold" numberOfLines={1} style={{ flex: 1, textAlign: "center" }}>
+          다이빙 기록
+        </Txt>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="그림일기 글 고치기"
-          onPress={() => router.push({ pathname: "/diary/[logId]/write", params: { logId: log.id } })}
-          style={[styles.hit, { width: 52, alignItems: "flex-end" }]}
+          accessibilityLabel="이 로그의 그림일기"
+          onPress={() => router.push({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } })}
+          style={[styles.hit, { width: 64, alignItems: "flex-end" }]}
         >
-          <Txt size={15} weight="black" color={colors.oceanBlue}>
-            편집
+          <Txt size={14} weight="bold" color={colors.ink2}>
+            그림일기
           </Txt>
         </Pressable>
       </View>

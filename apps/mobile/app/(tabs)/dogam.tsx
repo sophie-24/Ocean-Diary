@@ -8,7 +8,7 @@ import type { MapBookTab } from "../../src/features/dogam/MapBookTabs";
  * 지도는 실제 OSM/위성 타일 위에 명소 핀을 찍어요 (SiteMapScreen).
  */
 export default function DogamTab() {
-  const [view, setView] = useState<MapBookTab>("book");
+  const [view, setView] = useState<MapBookTab>("map");
   const onChange = (next: MapBookTab) => setView(next);
   return view === "map"
     ? <SiteMapScreen mapBookTab={{ active: "map", onChange }} />

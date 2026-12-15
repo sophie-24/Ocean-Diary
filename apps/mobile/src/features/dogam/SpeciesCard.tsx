@@ -84,8 +84,10 @@ function SpeciesCardBase({ species, collected, collectedDate, isNew, temp, photo
         </View>
       ) : null}
 
-      {/* 일러스트 — 모든 종 풀 컬러 표시 */}
-      {species.art ? <Critter kind={species.art} width={ART_W} height={ART_H} /> : <NoArt photoUri={temp ? photoUri : null} />}
+      {/* 일러스트 — 수집 전에는 반투명, 수집하면 선명하게 */}
+      <View style={{ opacity: collected ? 1 : 0.3 }}>
+        {species.art ? <Critter kind={species.art} width={ART_W} height={ART_H} /> : <NoArt photoUri={temp ? photoUri : null} />}
+      </View>
 
       {/* 종 이름 — 수집 여부 관계없이 실제 이름 표시 */}
       <View style={[styles.nameTag, collected && styles.nameTagCollected]}>
@@ -97,8 +99,6 @@ function SpeciesCardBase({ species, collected, collectedDate, isNew, temp, photo
         </Txt>
       </View>
 
-      {/* 미수집 오버레이 — 수집하지 않은 종은 살짝 연하게 */}
-      {!collected && <View style={styles.uncollectedOverlay} />}
     </Pressable>
   );
 }

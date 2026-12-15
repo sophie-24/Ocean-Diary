@@ -173,9 +173,9 @@ export function DiscoverCollectedScreen() {
             </Txt>
           </Pressable>
         ) : log ? (
-          <Pressable accessibilityRole="button" onPress={() => leave(() => router.push({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } }))} style={styles.primary}>
+          <Pressable accessibilityRole="button" onPress={() => leave(() => router.replace({ pathname: "/log/[id]", params: { id: log.id } }))} style={styles.primary}>
             <Txt size={16} weight="black" color={colors.white}>
-              그림일기에 스티커로 붙이기
+              완료
             </Txt>
           </Pressable>
         ) : (
@@ -191,6 +191,13 @@ export function DiscoverCollectedScreen() {
               도감에서 보기
             </Txt>
           </Pressable>
+          {!hasNext && log ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="그림일기에 스티커로 붙이기" onPress={() => leave(() => router.push({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } }))} style={styles.secondary}>
+              <Txt size={15} weight="bold">
+                그림일기
+              </Txt>
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="카드 공유하기"

@@ -14,7 +14,7 @@ const TABS: Record<TabKey, { label: string; a11y: string }> = {
   index: { label: "홈", a11y: "홈" },
   log: { label: "로그북", a11y: "로그북" },
   discover: { label: "발견", a11y: "발견 · 사진이나 영상 올리기" },
-  dogam: { label: "도감", a11y: "도감 · 바다 생물 모아보기" },
+  dogam: { label: "지도·도감", a11y: "지도·도감 · 다이빙 명소 지도와 바다 생물 도감" },
 };
 
 function TabIcon({ tab, color }: { tab: TabKey; color: string }) {
