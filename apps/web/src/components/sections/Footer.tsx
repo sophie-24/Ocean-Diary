@@ -50,7 +50,8 @@ export function Footer() {
         </FooterCol>
 
         <FooterCol heading="법적 고지">
-          <FooterLink href="/legal/privacy">개인정보 처리방침</FooterLink>
+          <FooterLink href="/privacy">개인정보 처리방침</FooterLink>
+          <FooterLink href="/support">지원·문의</FooterLink>
           <FooterLink href="/legal/terms">이용약관</FooterLink>
         </FooterCol>
       </div>

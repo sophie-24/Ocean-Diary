@@ -455,7 +455,7 @@ def main() -> None:
                 logger.exception("aged deletion data cleanup failed")
             next_cleanup = time.monotonic() + 60
         if not run_one_job():
-            time.sleep(1)
+            time.sleep(0.4)
 
 
 if __name__ == "__main__":

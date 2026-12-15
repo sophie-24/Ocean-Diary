@@ -5,10 +5,10 @@
 - 부제(30자 이내): 다이빙 로그와 바다 생물 도감
 - 카테고리: 주: 라이프스타일 / 보조: 참고(Reference)
 - 가격: 무료, 인앱 결제 없음
-- 개인정보 처리방침 URL: https://today.mola.app/privacy
-- 지원 URL: https://today.mola.app/support
-- 마케팅 URL(선택): https://today.mola.app
-- 저작권: 2026 김규리
+- 개인정보 처리방침 URL: https://mola-zeta.vercel.app/privacy
+- 지원 URL: https://mola-zeta.vercel.app/support
+- 마케팅 URL(선택): https://mola-zeta.vercel.app
+- 저작권: 2026 Mola
 
 ## 키워드 (100자 이내, 쉼표 구분, 공백 없이)
 다이빙,스쿠버,다이빙로그,로그북,바다생물,해양생물,도감,생물도감,스노클링,프리다이빙,수중사진

@@ -1,10 +1,35 @@
 # OCEAN DIARY 개발 현황
 
-마지막 갱신: 2026-11-09 13:44 KST
+마지막 갱신: 2026-12-15 KST
 
 이 문서는 작업 단위가 끝날 때 현재 코드, 확인 결과, 다음 단계를 갱신합니다. 진행 중인 명령의 초 단위 화면을 스트리밍하지는 않으며, 작업 중간에도 이 채팅에 주요 변경과 검사 상태를 알립니다.
 
 ## 현재 단계
+
+### 2026-12-15 · 도감 상세 설명 314종 전부 작성 (Claude 세션)
+
+- 원인: 상세 설명(`src/data/facts.ts` SPECIES_FACTS)이 4종(001·006·007·026)뿐이라 나머지는 "자세한 도감 설명을 준비하고 있어요."가 떴음.
+- **새 데이터 파일** `data/species/species-facts-ko.json` (종 번호 = species-v3.json `no`, 314종 전부). 필드: family, iucn(해당 시), size, habitat, depth, food, **overview(소개), where(주로 만나는 곳, 한국·아시아 포인트 우선), season(만나기 좋은 시기), tip(다이버 팁)**, didYouKnow, manner(해당 시). `facts.ts`는 이 JSON을 import만 함(기존 4종 문구 유지 + 새 필드 추가).
+- **상세 화면** (`SpeciesDetailScreen`): 소개 → 기본 정보 → "어디서, 언제 만날까요"(만나는 곳·시기) → 알고 있었나요 → 다이버 팁 → 관찰 매너 순. JS만 변경(재빌드 불필요).
+- 사실 확인: 일반 도감 지식 기반으로 보수적으로 작성, IUCN 등 불확실 항목은 웹 확인(예: 점박이매가오리 EN, 참다랑어 NT). 식용 위주 종(꽃게·대하·명태 등)은 "다이빙 중엔 만나기 어려움"을 명시.
+- 확인: 컨테이너 tsc에서 변경 파일 오류 없음(기존 다른 파일 오류 15개는 그대로).
+
+### 2026-12-15 · AI 동의 흐름 이동 + 발견 속도·정확도 개선 (Claude 세션)
+
+- **AI 동의를 온보딩으로 이동**: 앱 소개 팝업의 "사진 한 장으로 생물 식별" 단계가 동의 단계를 겸함([나중에]/[좋아요], 미리 체크 X — App Store 5.1.2(i) 명시적 허락). 동의 키는 기존과 동일(`ocean-diary:ai-consent:{provider}:{version}`), 로직은 `src/features/discover/aiConsent.ts`. "나중에"를 고른 사람만 첫 분석 때 짧은 시트로 다시 물음(문구 완화).
+- **정확도**: 서버 OpenAI 요청 이미지 `detail: "low"` → `"high"` (`services/api/app/identification_providers.py`). ⚠️ 서버 배포(fly) 필요. 토큰 비용 증가.
+- **속도**: ① 업로드 전 사진 축소(긴 변 1600px JPEG, EXIF 제거) `src/api/shrinkPhoto.ts` — `expo-image-manipulator ~58.0.16` 추가(네이티브 → **npm install + dev 빌드 재생성 필요**, 옛 빌드에선 원본 업로드로 자동 대체). ② 선택한 사진 전체를 시작 시 백그라운드로 2장씩 업로드·식별(`photoRunner.ts`), 분석 화면은 같은 작업을 공유. ③ 폴링 1.5초→0.8초, worker 유휴 대기 1초→0.4초.
+- 주의: 일괄 분석은 넘길 사진도 미리 분석하므로 일일 식별 한도(`MAX_IDENTIFICATION_JOBS_PER_USER_PER_DAY=10`)를 더 빨리 씀.
+- 확인: 변경 파일 tsc 오류 없음(컨테이너에서 apps/mobile만 복사해 확인. 기존 파일의 다른 오류는 그대로). 실기기 확인 전.
+
+### 2026-12-15 · 탭 이름 "탐험" + 발견 화면 쌓임 수정 (Claude 세션)
+
+- 4번째 탭 라벨 "지도·도감" → **"탐험"** (`TabBar.tsx`, `(tabs)/_layout.tsx`).
+- **화면이 끝없이 쌓이던 문제 수정**: 로그 작성(모달)·로그 상세의 "사진으로 추가"가 `/discover`(탭)를 push해 탭 묶음이 통째로 새로 쌓이고, 발견 완료 후 "이 날의 로그북 쓰기"가 다시 모달을 push해 루프가 생겼음.
+  - 로그 화면에서는 새 스택 라우트 `app/discover/pick.tsx`를 연다. `discoverStore.origin`("tab"|"stack")으로 시작 위치를 기억하고, 발견 완료/닫기 시 push 없이 **시작한 화면으로 돌아감**(stack이면 `dismiss(2)`, 탭이면 `back()`).
+  - 분석·결과 화면의 "돌아가기"도 `/discover` push 대신 `back()`.
+  - `log/new`는 아래에서 올라오는 모달 시트 → 일반 화면 전환(slide_from_right)으로 변경.
+- 미확인: 원격 브리지 typecheck 시간 초과. 로컬 `npm run typecheck` + dev client로 확인 필요.
 
 ### 2026-12-15 · 도감/스티커 UX 보정 (Claude 세션)
 

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "Mola 개인정보 처리방침",
 };
 
-const CONTACT = "sophia.gyuri@gmail.com";
+const CONTACT = "sophie24.dev@gmail.com";
 
 export default function PrivacyPage() {
   return (
@@ -126,7 +126,7 @@ export default function PrivacyPage() {
 
       <Section title="8. 개인정보 보호책임자">
         <p>
-          이름: 김규리
+          담당: Mola 개인정보 보호 담당
           <br />
           이메일: <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>
         </p>

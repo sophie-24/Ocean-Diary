@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "Mola 문의 및 자주 묻는 질문",
 };
 
-const CONTACT = "sophia.gyuri@gmail.com";
+const CONTACT = "sophie24.dev@gmail.com";
 
 const FAQ: { q: string; a: string }[] = [
   {
