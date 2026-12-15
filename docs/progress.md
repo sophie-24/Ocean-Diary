@@ -6,6 +6,13 @@
 
 ## 현재 단계
 
+### 2026-12-15 · 해양 생물 DB 확장 파이프라인 (Claude 세션)
+
+- `scripts/species_pipeline/pipeline.py` (표준 라이브러리만, 무료 공개 데이터): OBIS(다이빙 지역 18곳·수심 40m 후보) → WoRMS(학명 표준화·분류) → Wikidata(CC0, 한국어명·IUCN) → GBIF(나라별·월별 관찰 수) → `data/species/pipeline/review.csv` 검수 시트 + `drafts/prompts.jsonl`. 승인(`status=승인`)하고 설명 초안을 검수(`reviewed: true`)한 종만 `promote`로 species-v3.json·species-facts-ko.json에 추가(315번부터, 일러스트 없음).
+- 설명 초안은 `DRAFTING.md` 프롬프트로 Claude에게 받아요(유료 API를 쓰지 않음). FishBase·위키백과 본문·다른 앱 내용은 쓰지 않아요.
+- 테스트: 가짜 API 응답으로 전체 흐름(all → build → promote, 중복 방지)을 확인했어요. **실제 API 호출은 아직 안 돌렸어요**. 원격 세션 네트워크에서 4개 호스트가 막혀 있어서, 로컬 PowerShell에서 `python scripts/species_pipeline/pipeline.py all`로 실행해야 해요.
+- 앱에 WoRMS(CC BY) 출처 표기를 넣어야 해요(정보 화면, 미구현).
+
 ### 2026-12-15 · 도감 상세 설명 314종 전부 작성 (Claude 세션)
 
 - 원인: 상세 설명(`src/data/facts.ts` SPECIES_FACTS)이 4종(001·006·007·026)뿐이라 나머지는 "자세한 도감 설명을 준비하고 있어요."가 떴음.

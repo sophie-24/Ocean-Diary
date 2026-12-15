@@ -1,0 +1,53 @@
+{
+  "_comment": "다이빙 지역(대략적인 사각형)과 수심 조건. 지역을 늘리면 후보 종이 늘어나요. WKT는 경도 위도 순서예요.",
+  "contact": "",
+  "max_depth_m": 40,
+  "min_obis_records": 5,
+  "max_candidates": 1500,
+  "max_per_group": {"기타": 120, "산호 · 자포동물": 120},
+  "regions": [
+    {"id": "KR-JEJU",   "name_ko": "제주",            "country": "KR", "wkt": "POLYGON((126.0 33.0,127.1 33.0,127.1 33.7,126.0 33.7,126.0 33.0))"},
+    {"id": "KR-SOUTH",  "name_ko": "한국 남해",        "country": "KR", "wkt": "POLYGON((126.3 34.0,129.4 34.0,129.4 35.3,126.3 35.3,126.3 34.0))"},
+    {"id": "KR-EAST",   "name_ko": "한국 동해·울릉도",  "country": "KR", "wkt": "POLYGON((128.5 35.3,131.0 35.3,131.0 38.6,128.5 38.6,128.5 35.3))"},
+    {"id": "JP-OKINAWA","name_ko": "일본 오키나와",     "country": "JP", "wkt": "POLYGON((123.5 24.0,128.5 24.0,128.5 27.0,123.5 27.0,123.5 24.0))"},
+    {"id": "TW",        "name_ko": "대만",            "country": "TW", "wkt": "POLYGON((119.5 21.8,122.2 21.8,122.2 25.4,119.5 25.4,119.5 21.8))"},
+    {"id": "PH-VISAYAS","name_ko": "필리핀 비사야(세부·보홀)", "country": "PH", "wkt": "POLYGON((122.5 9.0,125.0 9.0,125.0 11.6,122.5 11.6,122.5 9.0))"},
+    {"id": "PH-LUZON",  "name_ko": "필리핀 아닐라오·푸에르토 갈레라", "country": "PH", "wkt": "POLYGON((120.4 13.3,121.2 13.3,121.2 14.0,120.4 14.0,120.4 13.3))"},
+    {"id": "PH-PALAWAN","name_ko": "필리핀 팔라완·투바타하", "country": "PH", "wkt": "POLYGON((118.5 8.5,120.5 8.5,120.5 12.2,118.5 12.2,118.5 8.5))"},
+    {"id": "MY-SIPADAN","name_ko": "말레이시아 시파단",  "country": "MY", "wkt": "POLYGON((118.3 4.0,119.0 4.0,119.0 4.6,118.3 4.6,118.3 4.0))"},
+    {"id": "ID-BALI",   "name_ko": "인도네시아 발리·누사페니다", "country": "ID", "wkt": "POLYGON((114.4 -9.0,115.8 -9.0,115.8 -8.0,114.4 -8.0,114.4 -9.0))"},
+    {"id": "ID-LEMBEH", "name_ko": "인도네시아 렘베·부나켄", "country": "ID", "wkt": "POLYGON((124.6 1.2,125.4 1.2,125.4 1.8,124.6 1.8,124.6 1.2))"},
+    {"id": "ID-RAJA",   "name_ko": "인도네시아 라자암팟", "country": "ID", "wkt": "POLYGON((129.5 -2.5,131.5 -2.5,131.5 0.5,129.5 0.5,129.5 -2.5))"},
+    {"id": "ID-KOMODO", "name_ko": "인도네시아 코모도",  "country": "ID", "wkt": "POLYGON((119.2 -8.9,120.0 -8.9,120.0 -8.3,119.2 -8.3,119.2 -8.9))"},
+    {"id": "TH-ANDAMAN","name_ko": "태국 안다만해(시밀란·피피)", "country": "TH", "wkt": "POLYGON((97.4 7.4,98.9 7.4,98.9 9.0,97.4 9.0,97.4 7.4))"},
+    {"id": "PW",        "name_ko": "팔라우",           "country": "PW", "wkt": "POLYGON((134.0 6.8,134.8 6.8,134.8 7.8,134.0 7.8,134.0 6.8))"},
+    {"id": "MV",        "name_ko": "몰디브",           "country": "MV", "wkt": "POLYGON((72.5 -0.8,74.0 -0.8,74.0 7.2,72.5 7.2,72.5 -0.8))"},
+    {"id": "EG-REDSEA", "name_ko": "이집트 홍해",       "country": "EG", "wkt": "POLYGON((33.5 24.0,36.0 24.0,36.0 28.2,33.5 28.2,33.5 24.0))"},
+    {"id": "AU-GBR",    "name_ko": "호주 그레이트배리어리프", "country": "AU", "wkt": "POLYGON((145.0 -19.5,148.0 -19.5,148.0 -15.5,145.0 -15.5,145.0 -19.5))"}
+  ],
+  "groups": {
+    "_comment": "WoRMS/OBIS 분류(class·order·family 등)를 앱의 group/subgroup으로 바꾸는 규칙. 위에서부터 먼저 맞는 규칙을 써요. 어디에도 안 맞으면 후보에서 빠져요.",
+    "rules": [
+      {"match": {"class": "Elasmobranchii", "superorder": "Batoidea"}, "group": "가오리", "subgroup": "가오리"},
+      {"match": {"order": ["Myliobatiformes", "Rhinopristiformes", "Torpediniformes", "Rajiformes"]}, "group": "가오리", "subgroup": "가오리"},
+      {"match": {"class": "Elasmobranchii"}, "group": "상어", "subgroup": "상어"},
+      {"match": {"family": ["Syngnathidae", "Solenostomidae"]}, "group": "마크로", "subgroup": "해마 · 실고기"},
+      {"match": {"family": ["Gobiidae", "Blenniidae", "Tripterygiidae", "Microdesmidae", "Ptereleotridae"]}, "group": "물고기", "subgroup": "망둑어 · 베도라치"},
+      {"match": {"family": ["Scorpaenidae", "Synanceiidae", "Antennariidae", "Platycephalidae", "Uranoscopidae", "Bothidae", "Pleuronectidae", "Paralichthyidae", "Soleidae", "Congridae", "Dactylopteridae"]}, "group": "물고기", "subgroup": "바닥 · 위장 어류"},
+      {"match": {"family": ["Scombridae", "Carangidae", "Istiophoridae", "Coryphaenidae", "Engraulidae", "Clupeidae", "Molidae", "Sphyraenidae"]}, "group": "물고기", "subgroup": "원양 · 회유 어류"},
+      {"match": {"class": ["Actinopteri", "Actinopterygii", "Teleostei"]}, "group": "물고기", "subgroup": "산호초 어류"},
+      {"match": {"order": "Testudines"}, "group": "거북이", "subgroup": "거북이"},
+      {"match": {"order": ["Cetacea", "Artiodactyla"], "class": "Mammalia"}, "group": "고래 · 돌고래", "subgroup": "고래 · 돌고래"},
+      {"match": {"class": "Mammalia"}, "group": "포유류 · 파충류", "subgroup": "기각류 · 해우류"},
+      {"match": {"family": ["Elapidae", "Hydrophiidae"]}, "group": "포유류 · 파충류", "subgroup": "바다뱀"},
+      {"match": {"class": "Cephalopoda"}, "group": "두족류", "subgroup": "두족류"},
+      {"match": {"order": "Nudibranchia"}, "group": "마크로", "subgroup": "갯민숭달팽이"},
+      {"match": {"class": "Malacostraca"}, "group": "마크로", "subgroup": "갑각류"},
+      {"match": {"phylum": "Echinodermata"}, "group": "극피동물", "subgroup": "극피동물"},
+      {"match": {"class": ["Scyphozoa", "Cubozoa"]}, "group": "산호 · 자포동물", "subgroup": "해파리 · 말미잘"},
+      {"match": {"order": "Actiniaria"}, "group": "산호 · 자포동물", "subgroup": "해파리 · 말미잘"},
+      {"match": {"phylum": "Cnidaria"}, "group": "산호 · 자포동물", "subgroup": "산호"},
+      {"match": {"phylum": ["Mollusca", "Annelida", "Porifera", "Platyhelminthes", "Chordata"], "class": ["Gastropoda", "Bivalvia", "Polychaeta", "Demospongiae", "Ascidiacea", "Rhabditophora", "Turbellaria"]}, "group": "기타", "subgroup": "연체동물 · 환형동물 · 기타"}
+    ]
+  }
+}
