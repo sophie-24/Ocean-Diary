@@ -47,7 +47,8 @@ function Sparkle({ x, y, s, delay }: { x: number; y: number; s: number; delay: n
 export function DiscoverCollectedScreen() {
   const router = useRouter();
   const reduced = useReducedMotion();
-  const { selected, current, work } = useDiscover();
+  const { selected, current, work, origin } = useDiscover();
+  const fromStack = origin === "stack";
   const photo = discoverStore.currentPhoto();
   const saved = work[selected[current]]?.saved;
   const sp = saved?.species ?? null;
@@ -66,6 +67,15 @@ export function DiscoverCollectedScreen() {
   const leave = (go: () => void) => {
     go();
     if (!hasNext) setTimeout(() => discoverStore.reset(), 400);
+  };
+  /**
+   * Close the flow and land back where it started: the picker tab, or the log screen that opened
+   * the picker (flow screen + picker = 2). Never pushes, so screens don't pile up.
+   */
+  const exit = () => {
+    if (fromStack && router.canDismiss()) router.dismiss(2);
+    else if (router.canGoBack()) router.back();
+    else router.navigate("/");
   };
   const art = sp?.art_key && isCritterKind(sp.art_key) ? sp.art_key : null;
   const next = () => {
@@ -91,7 +101,7 @@ export function DiscoverCollectedScreen() {
       <Sparkle x={300} y={470} s={14} delay={1300} />
 
       <View style={styles.topRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => leave(() => router.navigate("/"))} style={styles.close}>
+        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => leave(exit)} style={styles.close}>
           <CloseIcon />
         </Pressable>
       </View>
@@ -172,6 +182,12 @@ export function DiscoverCollectedScreen() {
               다음 사진 보기 (남은 사진 {discoverStore.openCount()}장)
             </Txt>
           </Pressable>
+        ) : fromStack ? (
+          <Pressable accessibilityRole="button" onPress={() => leave(exit)} style={styles.primary}>
+            <Txt size={16} weight="black" color={colors.white}>
+              완료
+            </Txt>
+          </Pressable>
         ) : log ? (
           <Pressable accessibilityRole="button" onPress={() => leave(() => router.replace({ pathname: "/log/[id]", params: { id: log.id } }))} style={styles.primary}>
             <Txt size={16} weight="black" color={colors.white}>
@@ -179,20 +195,23 @@ export function DiscoverCollectedScreen() {
             </Txt>
           </Pressable>
         ) : (
-          <Pressable accessibilityRole="button" onPress={() => leave(() => router.push("/log/new"))} style={styles.primary}>
+          <Pressable accessibilityRole="button" onPress={() => leave(() => router.replace("/log/new"))} style={styles.primary}>
             <Txt size={16} weight="black" color={colors.white}>
               이 날의 로그북 쓰기
             </Txt>
           </Pressable>
         )}
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable accessibilityRole="button" onPress={() => leave(() => router.navigate("/dogam"))} style={styles.secondary}>
-            <Txt size={15} weight="bold">
-              도감에서 보기
-            </Txt>
-          </Pressable>
-          {!hasNext && log ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="그림일기에 스티커로 붙이기" onPress={() => leave(() => router.push({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } }))} style={styles.secondary}>
+          {/* From a log screen, finishing returns to that log; jumping to another tab would strand it. */}
+          {!fromStack ? (
+            <Pressable accessibilityRole="button" onPress={() => leave(() => { if (router.canDismiss()) router.dismissAll(); router.navigate("/dogam"); })} style={styles.secondary}>
+              <Txt size={15} weight="bold">
+                도감에서 보기
+              </Txt>
+            </Pressable>
+          ) : null}
+          {!hasNext && log && !fromStack ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="그림일기에 스티커로 붙이기" onPress={() => leave(() => router.replace({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } }))} style={styles.secondary}>
               <Txt size={15} weight="bold">
                 그림일기
               </Txt>

@@ -15,6 +15,9 @@ import {
 import { colors } from "../../theme/tokens";
 import { useAuth } from "../../api/auth";
 import { onboardingStore, useOnboarding } from "./onboardingStore";
+import { useQuery } from "@tanstack/react-query";
+import { getClientConfig } from "../../api/discover";
+import { aiNeedsConsent, grantAiConsent, hasAiConsent, providerLabel } from "../discover/aiConsent";
 
 /**
  * 첫 회원가입(혹은 첫 로그인) 시 자동으로 한 번, 그리고 설정의
@@ -95,6 +98,14 @@ export function OnboardingOverlay() {
   // Snapshot the direction so step transitions animate right-to-left on "다음"
   // and left-to-right on "이전".
   const dir = useRef<1 | -1>(1);
+  // The 발견 step doubles as the AI photo-analysis consent, so it reads as a feature intro rather
+  // than a warning at the moment of use. Skipping is fine: 발견 asks again on first analysis.
+  const config = useQuery({ queryKey: ["client-config"], queryFn: getClientConfig, staleTime: 5 * 60_000, enabled: open });
+  const [consented, setConsented] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!open || !config.data) return;
+    void hasAiConsent(config.data).then(setConsented);
+  }, [open, config.data]);
 
   // Auto-open once per device, after the auth state has settled and the
   // AsyncStorage flag has been read. Repeated effect runs are harmless
@@ -120,6 +131,13 @@ export function OnboardingOverlay() {
   const last = i >= STEPS.length - 1;
   const step = STEPS[i];
   const Icon = ICONS[step.icon];
+  const askAi = step.key === "discover" && aiNeedsConsent(config.data) && consented === false;
+
+  const acceptAi = () => {
+    if (config.data) void grantAiConsent(config.data);
+    setConsented(true);
+    goNext();
+  };
 
   const goNext = () => {
     tapHaptic();
@@ -187,6 +205,11 @@ export function OnboardingOverlay() {
             <Txt size={15} color={colors.ink2} style={styles.body}>
               {step.body}
             </Txt>
+            {askAi ? (
+              <Txt size={12} color={colors.ink2} style={styles.aiNote}>
+                이름을 찾을 때 고른 사진만 AI({providerLabel(config.data)})에 보내요.{"\n"}원하지 않으면 도감에서 직접 검색해 기록할 수 있어요.
+              </Txt>
+            ) : null}
 
             <View style={styles.dots}>
               {STEPS.map((s, idx) => (
@@ -197,6 +220,20 @@ export function OnboardingOverlay() {
               ))}
             </View>
 
+            {askAi ? (
+              <View style={styles.footer}>
+                <Pressable accessibilityRole="button" accessibilityLabel="AI 사진 분석 나중에 정하기" onPress={goNext} style={[styles.btn, styles.btnGhost]}>
+                  <Txt size={15} weight="extraBold" color={colors.navy}>
+                    나중에
+                  </Txt>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="AI 사진 분석 사용하기" onPress={acceptAi} style={[styles.btn, styles.btnPrimary]}>
+                  <Txt size={15} weight="black" color={colors.white}>
+                    좋아요
+                  </Txt>
+                </Pressable>
+              </View>
+            ) : (
             <View style={styles.footer}>
               {i > 0 ? (
                 <Pressable
@@ -225,6 +262,7 @@ export function OnboardingOverlay() {
                 </Txt>
               </Pressable>
             </View>
+            )}
           </Animated.View>
         </SafeAreaView>
       </View>
@@ -263,6 +301,7 @@ const styles = StyleSheet.create({
   },
   title: { textAlign: "center" },
   body: { textAlign: "center", lineHeight: 22, marginTop: 2 },
+  aiNote: { textAlign: "center", lineHeight: 18, marginTop: 6, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 8, backgroundColor: colors.ghostBg },
   dots: { flexDirection: "row", gap: 6, marginTop: 14 },
   dot: { height: 8, borderRadius: 4 },
   dotOn: { width: 22, backgroundColor: colors.oceanBlue },

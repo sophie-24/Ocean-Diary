@@ -17,10 +17,11 @@ import { Image } from "expo-image";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, CloseIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
-import { discoverError, getClientConfig, identify, localDate, uploadPhoto } from "../../api/discover";
+import { discoverError, localDate } from "../../api/discover";
 import { errorMessage } from "../../api/client";
 import { colors } from "../../theme/tokens";
 import { discoverStore, useDiscover } from "./discoverStore";
+import { runPhoto } from "./photoRunner";
 
 const ACCENT = "#8EC5FF";
 const STEPS = ["사진 올리기", "생물 찾기", "도감 후보와 비교하기"];
@@ -36,6 +37,7 @@ export function DiscoverAnalyzingScreen() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const cancelled = useRef(false);
+  const backToPicker = () => (router.canGoBack() ? router.back() : router.replace("/discover"));
 
   useEffect(() => {
     cancelled.current = false;
@@ -46,7 +48,7 @@ export function DiscoverAnalyzingScreen() {
 
   useEffect(() => {
     if (!photo || !id) {
-      router.replace("/discover");
+      backToPicker();
       return;
     }
     let alive = true;
@@ -56,23 +58,19 @@ export function DiscoverAnalyzingScreen() {
       try {
         setError(null);
         const w = discoverStore.get().work[id];
-        let mediaId = w?.mediaId;
-        if (!mediaId) {
-          setPct(8);
-          const config = await qc.fetchQuery({ queryKey: ["client-config"], queryFn: getClientConfig, staleTime: 5 * 60_000 });
-          mediaId = await uploadPhoto(photo, config, w.intentKey);
-          discoverStore.patchWork(id, { mediaId });
+        // Usually already analysed in the background (prefetchRun); then this is instant.
+        const ready = !!w?.candidates;
+        if (!ready) {
+          setPct(w?.mediaId ? 35 : 8);
+          creep = setInterval(() => setPct((p) => Math.min(88, p + (p < 35 ? 3 : 2))), 400);
+          await runPhoto(id, qc);
+          if (creep) clearInterval(creep);
+          if (!discoverStore.get().work[id]?.candidates && !isCancelled()) throw new Error("IDENTIFY_INCOMPLETE");
         }
         if (isCancelled()) return;
-        setPct(35);
-        creep = setInterval(() => setPct((p) => Math.min(88, p + 2)), 400);
-        const job = await identify(mediaId, w.identifyKey, isCancelled);
-        if (creep) clearInterval(creep);
-        if (isCancelled()) return;
-        discoverStore.patchWork(id, { jobId: job.job_id, candidates: job.candidates });
         setPct(100);
         discoverStore.set({ pickedCandidate: 0, manual: null });
-        setTimeout(() => !isCancelled() && router.replace("/discover/result"), reduced ? 0 : 500);
+        setTimeout(() => !isCancelled() && router.replace("/discover/result"), reduced || ready ? 150 : 400);
       } catch (e) {
         if (creep) clearInterval(creep);
         if (isCancelled()) return;
@@ -94,7 +92,7 @@ export function DiscoverAnalyzingScreen() {
       setPct(0);
       setAttempt((a) => a + 1);
     } else {
-      router.replace("/discover");
+      backToPicker();
     }
   };
 

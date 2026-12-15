@@ -38,10 +38,15 @@ type DiscoverState = {
   logChoice: LogChoice;
   /** Who this session belongs to; a different account never sees it. */
   owner: string | null;
+  /**
+   * Where the run was started: the 발견 tab, or a pushed picker (from a log screen). The flow
+   * always occupies one screen above its picker, so finishing pops back to exactly where it began.
+   */
+  origin: "tab" | "stack";
 };
 
 const STORAGE_KEY = "ocean-diary:discover:v1";
-const initial: DiscoverState = { photos: [], selected: [], current: 0, pickedCandidate: 0, manual: null, work: {}, logChoice: {}, owner: null };
+const initial: DiscoverState = { photos: [], selected: [], current: 0, pickedCandidate: 0, manual: null, work: {}, logChoice: {}, owner: null, origin: "tab" };
 let state: DiscoverState = initial;
 let hydratedFor: string | null = null;
 const listeners = new Set<() => void>();

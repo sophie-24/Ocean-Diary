@@ -4,8 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Critter } from "../../components/Critter";
 import { CloseIcon, InfoIcon, PlusIcon, SearchIcon, SparkleIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
@@ -16,6 +15,8 @@ import { colors } from "../../theme/tokens";
 import { discoverStore, matchLog, useDiscover, type PhotoWork } from "./discoverStore";
 import { LogPickerSheet } from "./LogPickerSheet";
 import { keepPhoto } from "./photoKeep";
+import { prefetchRun } from "./photoRunner";
+import { grantAiConsent, hasAiConsent, providerLabel } from "./aiConsent";
 
 const MAX_PICK = 10;
 const NO_DATE = "no-date";
@@ -25,9 +26,8 @@ const dateTitle = (ymd: string) => {
   const [y, m, d] = ymd.split("-").map(Number);
   return `${m}월 ${d}일 (${WEEKDAY[new Date(y, m - 1, d).getDay()]})`;
 };
-const consentKey = (provider: string | null, version: string | null) => `ocean-diary:ai-consent:${provider}:${version}`;
 
-export function DiscoverSelectScreen() {
+export function DiscoverSelectScreen({ standalone = false }: { standalone?: boolean } = {}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { photos, selected, work, logChoice } = useDiscover();
@@ -36,6 +36,7 @@ export function DiscoverSelectScreen() {
   const savedCount = selected.filter((id) => work[id]?.saved).length;
   const { data: logData } = useDiveLogs();
   const { userId } = useAuth();
+  const qc = useQueryClient();
   const config = useQuery({ queryKey: ["client-config"], queryFn: getClientConfig, staleTime: 5 * 60_000 });
   const [error, setError] = useState<string | null>(null);
   const [askConsent, setAskConsent] = useState(false);
@@ -101,7 +102,8 @@ export function DiscoverSelectScreen() {
     for (const id of selected) work[id] = prev[id] ?? { intentKey: keyFor("upload"), identifyKey: keyFor("identify"), saveKey: keyFor("obs") };
     const first = selected.findIndex((id) => !work[id].saved && !work[id].skipped);
     if (first < 0) return;
-    discoverStore.set({ current: first, pickedCandidate: 0, manual: null, work, owner: userId ?? discoverStore.get().owner });
+    discoverStore.set({ current: first, pickedCandidate: 0, manual: null, work, owner: userId ?? discoverStore.get().owner, origin: standalone ? "stack" : "tab" });
+    prefetchRun(qc);
     router.push("/discover/analyzing");
   };
 
@@ -112,16 +114,14 @@ export function DiscoverSelectScreen() {
       void config.refetch();
       return;
     }
-    if (c.external_ai_processing) {
-      const ok = await AsyncStorage.getItem(consentKey(c.external_ai_provider, c.external_ai_consent_version)).catch(() => null);
-      if (!ok) return setAskConsent(true);
-    }
+    // Most people agreed during onboarding; this is the fallback for those who chose "나중에".
+    if (!(await hasAiConsent(c))) return setAskConsent(true);
     start();
   };
 
   const acceptConsent = async () => {
     const c = config.data;
-    if (c) await AsyncStorage.setItem(consentKey(c.external_ai_provider, c.external_ai_consent_version), new Date().toISOString()).catch(() => undefined);
+    if (c) await grantAiConsent(c);
     setAskConsent(false);
     start();
   };
@@ -129,7 +129,7 @@ export function DiscoverSelectScreen() {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => router.back()} style={styles.hit}>
+        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => (router.canGoBack() ? router.back() : router.navigate("/"))} style={styles.hit}>
           <CloseIcon />
         </Pressable>
         <Txt accessibilityRole="header" size={17} weight="black">
@@ -275,21 +275,20 @@ export function DiscoverSelectScreen() {
         <View style={styles.scrim}>
           <View style={[styles.consent, { paddingBottom: 20 + insets.bottom }]} accessibilityViewIsModal>
             <Txt accessibilityRole="header" size={18} weight="black">
-              사진 분석 안내
+              AI가 생물 이름을 찾아드릴게요
             </Txt>
             <Txt size={14} color={colors.ink2} style={{ lineHeight: 22 }}>
-              고른 사진 한 장이 생물 이름을 찾기 위해 외부 AI 서비스({config.data?.external_ai_provider === "openai" ? "OpenAI, 미국" : config.data?.external_ai_provider})로 전송돼요.
-              동의하지 않으면 사진은 전송되지 않고, 도감에서 직접 검색해 기록할 수 있어요. 사진 속 사람이나 위치 정보는 피해 주세요. 사진과 기록은 설정의 회원탈퇴로 언제든 지울 수 있어요.
+              이름을 찾을 때 고른 사진만 AI({providerLabel(config.data)})에 보내요. 원하지 않으면 도감에서 직접 검색해 기록할 수 있어요. 사진과 기록은 회원탈퇴로 언제든 지울 수 있어요.
             </Txt>
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Pressable accessibilityRole="button" onPress={() => setAskConsent(false)} style={styles.consentNo}>
                 <Txt size={15} weight="bold">
-                  취소
+                  나중에
                 </Txt>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => void acceptConsent()} style={[styles.cta, { flex: 1 }]}>
                 <Txt size={15} weight="extraBold" color={colors.white}>
-                  동의하고 분석하기
+                  좋아요
                 </Txt>
               </Pressable>
             </View>

@@ -129,6 +129,16 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
 
           {facts ? (
             <>
+              {facts.overview ? (
+                <View style={styles.section}>
+                  <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 6 }}>
+                    소개
+                  </Txt>
+                  <Txt size={14} color={colors.ink2} style={{ lineHeight: 23 }}>
+                    {facts.overview}
+                  </Txt>
+                </View>
+              ) : null}
               <View style={styles.section}>
                 <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 10 }}>
                   기본 정보
@@ -151,6 +161,33 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
                   </View>
                 ))}
               </View>
+              {facts.where || facts.season ? (
+                <View style={styles.section}>
+                  <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 10 }}>
+                    어디서, 언제 만날까요
+                  </Txt>
+                  {facts.where ? (
+                    <View style={styles.guideBlock}>
+                      <Txt size={13} weight="bold" color={colors.oceanBlue} style={{ marginBottom: 2 }}>
+                        주로 만나는 곳
+                      </Txt>
+                      <Txt size={14} color={colors.ink2} style={{ lineHeight: 22 }}>
+                        {facts.where}
+                      </Txt>
+                    </View>
+                  ) : null}
+                  {facts.season ? (
+                    <View style={styles.guideBlock}>
+                      <Txt size={13} weight="bold" color={colors.oceanBlue} style={{ marginBottom: 2 }}>
+                        만나기 좋은 시기
+                      </Txt>
+                      <Txt size={14} color={colors.ink2} style={{ lineHeight: 22 }}>
+                        {facts.season}
+                      </Txt>
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
               <View style={[styles.section, styles.didYouKnow]}>
                 <Txt accessibilityRole="header" size={16} weight="bold" color={colors.oceanBlue} style={{ marginBottom: 6 }}>
                   알고 있었나요?
@@ -159,6 +196,16 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
                   {facts.didYouKnow}
                 </Txt>
               </View>
+              {facts.tip ? (
+                <View style={styles.section}>
+                  <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 6 }}>
+                    다이버 팁
+                  </Txt>
+                  <Txt size={14} color={colors.ink2} style={{ lineHeight: 23 }}>
+                    {facts.tip}
+                  </Txt>
+                </View>
+              ) : null}
               {facts.manner ? (
                 <View style={styles.manner}>
                   <Svg width={20} height={20} viewBox="0 0 24 24" style={{ marginTop: 1 }}>
@@ -300,6 +347,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, paddingVertical: 14, alignItems: "center", justifyContent: "center", backgroundColor: colors.white },
   notYet: { padding: 16, gap: 4, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.ghostLine, backgroundColor: colors.ghostBg },
   section: { paddingVertical: 16, paddingHorizontal: 18, borderRadius: 12, backgroundColor: colors.white },
+  guideBlock: { marginTop: 4, marginBottom: 8 },
   dlRow: { flexDirection: "row", gap: 12, paddingVertical: 5 },
   didYouKnow: { backgroundColor: colors.sky },
   manner: { flexDirection: "row", gap: 10, alignItems: "flex-start", paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white },

@@ -240,7 +240,7 @@ export function LogDetailScreen({ id }: { id: string }) {
         <Card
           title="만난 생물"
           action={
-            <Pressable accessibilityRole="button" onPress={() => router.push("/discover")}>
+            <Pressable accessibilityRole="button" onPress={() => router.push("/discover/pick")}>
               <Txt size={13} weight="black" color={colors.oceanBlue}>
                 + 사진으로 추가
               </Txt>

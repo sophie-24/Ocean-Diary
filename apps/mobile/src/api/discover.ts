@@ -1,5 +1,6 @@
 import { api, ApiError, newIdempotencyKey } from "./client";
 import type { ApiSpecies } from "./types";
+import { shrinkForUpload } from "./shrinkPhoto";
 
 /** A photo picked from the device library for the 발견 flow. */
 export type PickedPhoto = {
@@ -30,7 +31,7 @@ export type IdentificationJob = {
 
 export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png"]);
-const POLL_MS = 1500;
+const POLL_MS = 800;
 const POLL_LIMIT_MS = 90_000;
 
 /** "2026:11:02 06:12:33" (EXIF, local time) → ISO string, or null. */
@@ -55,12 +56,13 @@ export function getClientConfig() {
 
 /** Upload one photo through a presigned URL and wait until the server marks it ready. */
 export async function uploadPhoto(photo: PickedPhoto, config: ClientConfig, intentKey: string): Promise<string> {
-  const mime = photo.mimeType.toLowerCase();
-  if (!ALLOWED.has(mime)) throw new ApiError(415, "UNSUPPORTED_MEDIA");
+  if (!ALLOWED.has(photo.mimeType.toLowerCase())) throw new ApiError(415, "UNSUPPORTED_MEDIA");
+  const src = await shrinkForUpload(photo);
+  const mime = src.mimeType.toLowerCase();
 
   let blob: Blob;
   try {
-    blob = await (await fetch(photo.uri)).blob();
+    blob = await (await fetch(src.uri)).blob();
   } catch {
     throw new ApiError(0, "LOCAL_PHOTO_UNAVAILABLE");
   }

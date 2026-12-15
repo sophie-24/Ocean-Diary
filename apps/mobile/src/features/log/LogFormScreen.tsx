@@ -404,7 +404,7 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
 
           {kind !== "snorkel" ? (
             <Section title="만난 생물" optional>
-              <Pressable accessibilityRole="button" onPress={() => router.push("/discover")} style={styles.addSpecies}>
+              <Pressable accessibilityRole="button" onPress={() => router.push("/discover/pick")} style={styles.addSpecies}>
                 <View style={styles.addIcon}>
                   <CameraIcon color={colors.oceanBlue} />
                 </View>

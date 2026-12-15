@@ -7,7 +7,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: "홈" }} />
       <Tabs.Screen name="log" options={{ title: "로그북" }} />
       <Tabs.Screen name="discover" options={{ title: "발견" }} />
-      <Tabs.Screen name="dogam" options={{ title: "도감" }} />
+      <Tabs.Screen name="dogam" options={{ title: "탐험" }} />
       {/* 나의 바다: 탭에서 제외 — 사이트 상세·도감에서 진입 */}
       <Tabs.Screen name="sea" options={{ title: "나의 바다", href: null }} />
     </Tabs>

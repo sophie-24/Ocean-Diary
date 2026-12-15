@@ -101,7 +101,7 @@ export function DiscoverResultScreen() {
           </View>
         ) : null}
         <SafeAreaView edges={["top"]} style={styles.topBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="사진 고르기로 돌아가기" onPress={() => router.navigate("/discover")} style={styles.glassBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel="사진 고르기로 돌아가기" onPress={() => (router.canGoBack() ? router.back() : router.replace("/discover"))} style={styles.glassBtn}>
             <ChevronLeft color={colors.white} />
           </Pressable>
           <View style={styles.glassPill}>
