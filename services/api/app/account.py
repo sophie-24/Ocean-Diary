@@ -21,6 +21,7 @@ from app.models import (
     Observation,
     SiteStamp,
     UserProfile,
+    UserReport,
 )
 from app.settings import settings
 from app.storage import storage_client
@@ -113,6 +114,7 @@ def finish_account_deletion(session: Session, user_id: UUID) -> None:
     session.execute(delete(MediaAsset).where(MediaAsset.owner_user_id == user_id))
     session.execute(delete(AppEvent).where(AppEvent.user_id == user_id))
     session.execute(delete(UserProfile).where(UserProfile.user_id == user_id))
+    session.execute(delete(UserReport).where(UserReport.user_id == user_id))
     session.commit()
 
     # Local fixed-token development identity has no matching Supabase auth user.

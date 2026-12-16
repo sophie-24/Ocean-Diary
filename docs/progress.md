@@ -23,6 +23,10 @@
 - 웹: `apps/web` tsc 오류 없음.
 - **실기기 미확인**: 중급 안드로이드 프레임(목표 45fps 이상), 시트 제스처, 소리 재생, 첫 친구 단계의 Android 뒤로가기, 실제 화면 모양.
 
+**배포 중 발견한 문제 (2026-12-16 수정)**
+- `fly deploy` 후 서버가 켜지지 않음: `app/reports.py`가 async SQLAlchemy(`greenlet` 필요)를 import했는데 운영 이미지엔 greenlet이 없어 시작 시 ImportError. reports를 일반(sync) 방식으로 고침. `user_reports` 테이블도 마이그레이션이 없어서 **0016_user_reports** 추가(이미 있으면 건너뜀). 계정 삭제 시 신고도 삭제.
+- 관리자 웹 "세션이 만료됐어요" 반복: 미들웨어 게이트 쿠키와 로그인 쿠키 이름이 둘 다 `mola_admin`이었음 → 게이트 쿠키를 `mola_admin_gate`로 변경.
+
 **배포·빌드 필요**
 - ⚠️ 서버 배포(fly) + **마이그레이션 0015** (`alembic upgrade head`). 배포 전에는 앱 이벤트 전송이 실패해도 조용히 버리고, 첫 친구는 기기에만 저장됨.
 - 웹(`apps/web`) 재배포(관리자 카드). 0015 전이면 카드는 "아직 데이터 없음".

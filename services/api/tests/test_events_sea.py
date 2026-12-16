@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 
 import app.account as account
 from app.database import SessionLocal
-from app.models import AppEvent, UserProfile
+from app.models import AppEvent, UserProfile, UserReport
 from app.settings import settings
 from .conftest import USERS, headers
 
@@ -158,3 +158,17 @@ def test_account_deletion_removes_events_and_profile(sea_client, monkeypatch):
     with SessionLocal() as s:
         assert s.get(UserProfile, USERS["user-a"]) is None
     assert len(_events("user-b")) == 1
+
+
+def test_reports_create_and_list(sea_client):
+    with SessionLocal.begin() as s:
+        s.execute(delete(UserReport).where(UserReport.user_id.in_(list(USERS.values()))))
+    r = sea_client.post("/v1/reports", headers=headers(), json={"type": "species", "sci_name": "Mola mola"})
+    assert r.status_code == 201, r.text
+    assert r.json()["status"] == "pending"
+    mine = sea_client.get("/v1/reports", headers=headers()).json()
+    assert [x["sci_name"] for x in mine] == ["Mola mola"]
+    assert sea_client.get("/v1/reports", headers=headers("user-b")).json() == []
+    assert sea_client.post("/v1/reports", json={"type": "species", "sci_name": "x y"}).status_code == 401
+    with SessionLocal.begin() as s:
+        s.execute(delete(UserReport).where(UserReport.user_id.in_(list(USERS.values()))))
