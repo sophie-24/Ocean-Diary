@@ -58,6 +58,7 @@ export function toUiLog(log: ApiDiveLog): DiveLog {
     date: log.dive_date,
     region: log.region_label,
     point: log.point_label,
+    siteCountry: log.site?.country_ko ?? undefined,
     title: log.title ?? (log.diary_text?.trim().split("\n")[0].slice(0, 20) || `${log.point_label}에서`),
     summary: logSummary(log.kind, log.details),
     coverKind: critters[0] ?? DEFAULT_COVER[log.kind],

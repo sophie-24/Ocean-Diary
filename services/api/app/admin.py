@@ -228,6 +228,9 @@ def admin_stats(session: Session = Depends(get_session)) -> dict:
         select(func.count(Species.id)).where(Species.is_active.is_(True))
     ).scalar() or 0
 
+    # -- 나의 바다 (app_events) -------------------------------------------------
+    sea = _sea_stats(session, week_ago)
+
     return {
         "generated_at": now.isoformat(),
         "users": {
@@ -278,6 +281,139 @@ def admin_stats(session: Session = Depends(get_session)) -> dict:
         "dau_14d": [
             {"date": str(row.day), "dau": row.dau}
             for row in dau_rows
+        ],
+        "sea": sea,
+    }
+
+
+def _ratio(part: int | None, whole: int | None) -> float | None:
+    return round(part / whole * 100, 1) if whole else None
+
+
+def _sea_stats(session: Session, since: datetime) -> dict | None:
+    """Home-sea metrics for the Phase 2 decision: tap rate and sound-on rate among people who saw the sea.
+
+    Rates are percentages (0–100) or None when nobody saw the sea in the window. Returns None if the
+    app_events table is missing (migration 0015 not applied yet), so the dashboard shows "아직 데이터 없음".
+    """
+    try:
+        viewers = session.execute(
+            text("SELECT count(DISTINCT user_id) FROM app_events WHERE name = 'sea_view' AND created_at >= :t"),
+            {"t": since},
+        ).scalar() or 0
+        taps = session.execute(
+            text(
+                """
+                SELECT
+                  count(DISTINCT t.user_id) AS any_tap,
+                  count(DISTINCT t.user_id) FILTER (WHERE t.props->>'role' IN ('resident', 'starter')) AS resident_tap,
+                  count(DISTINCT t.user_id) FILTER (WHERE t.props->>'role' = 'visitor') AS visitor_tap,
+                  count(*) FILTER (WHERE t.props->>'role' = 'visitor') AS visitor_tap_events
+                FROM app_events t
+                WHERE t.name = 'sea_creature_tap' AND t.created_at >= :t
+                  AND t.user_id IN (SELECT user_id FROM app_events WHERE name = 'sea_view' AND created_at >= :t)
+                """
+            ),
+            {"t": since},
+        ).one()
+        # Sound setting = each viewer's latest choice, whenever it was made.
+        sound_rows = session.execute(
+            text(
+                """
+                SELECT last.track, count(*) AS users FROM (
+                  SELECT DISTINCT ON (user_id) user_id, props->>'track' AS track
+                  FROM app_events
+                  WHERE name = 'sea_sound_set'
+                    AND user_id IN (SELECT user_id FROM app_events WHERE name = 'sea_view' AND created_at >= :t)
+                  ORDER BY user_id, created_at DESC, id DESC
+                ) AS last
+                GROUP BY last.track
+                """
+            ),
+            {"t": since},
+        ).all()
+        by_track = {row.track: row.users for row in sound_rows}
+        sound_on = sum(n for track, n in by_track.items() if track and track != "off")
+        median_dwell = session.execute(
+            text(
+                """
+                SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (props->>'duration_ms')::numeric) / 1000.0
+                FROM app_events
+                WHERE name = 'sea_leave' AND created_at >= :t AND props->>'duration_ms' ~ '^[0-9]{1,9}$'
+                """
+            ),
+            {"t": since},
+        ).scalar()
+        site_clicks = session.execute(
+            text("SELECT count(*) FROM app_events WHERE name = 'sea_visitor_site_click' AND created_at >= :t"),
+            {"t": since},
+        ).scalar() or 0
+        starter_rows = session.execute(
+            text(
+                """
+                SELECT p.starter_species_no AS no, min(s.common_name_ko) AS name_ko, count(*) AS users
+                FROM user_profiles p LEFT JOIN species s ON s.catalog_no = p.starter_species_no
+                WHERE p.starter_species_no IS NOT NULL
+                GROUP BY p.starter_species_no ORDER BY users DESC
+                """
+            )
+        ).all()
+        daily_rows = session.execute(
+            text(
+                """
+                SELECT d::date AS day,
+                  (SELECT count(DISTINCT v.user_id) FROM app_events v
+                    WHERE v.name = 'sea_view' AND v.created_at >= d AND v.created_at < d + interval '1 day') AS viewers,
+                  (SELECT count(DISTINCT t.user_id) FROM app_events t
+                    WHERE t.name = 'sea_creature_tap' AND t.created_at >= d AND t.created_at < d + interval '1 day'
+                      AND t.user_id IN (SELECT user_id FROM app_events WHERE name = 'sea_view'
+                                        AND created_at >= d AND created_at < d + interval '1 day')) AS tappers,
+                  (SELECT count(*) FROM (
+                     SELECT DISTINCT ON (s.user_id) s.props->>'track' AS track
+                     FROM app_events s
+                     WHERE s.name = 'sea_sound_set' AND s.created_at < d + interval '1 day'
+                       AND s.user_id IN (SELECT user_id FROM app_events WHERE name = 'sea_view'
+                                         AND created_at >= d AND created_at < d + interval '1 day')
+                     ORDER BY s.user_id, s.created_at DESC, s.id DESC
+                   ) AS last WHERE last.track IS NOT NULL AND last.track <> 'off') AS sound_on
+                FROM generate_series(
+                    date_trunc('day', now() AT TIME ZONE 'UTC') - interval '13 days',
+                    date_trunc('day', now() AT TIME ZONE 'UTC'),
+                    '1 day'
+                ) AS d
+                ORDER BY d
+                """
+            )
+        ).all()
+    except Exception:  # noqa: BLE001 - table missing on an un-migrated DB must not break the dashboard
+        session.rollback()
+        logger.warning("sea stats unavailable", exc_info=True)
+        return None
+
+    starter_total = sum(r.users for r in starter_rows)
+    return {
+        "viewers_7d": viewers,
+        "tap_rate_7d": _ratio(taps.any_tap, viewers),
+        "resident_tap_rate_7d": _ratio(taps.resident_tap, viewers),
+        "visitor_tap_rate_7d": _ratio(taps.visitor_tap, viewers),
+        "sound_on_rate_7d": _ratio(sound_on, viewers),
+        "sound_tracks_7d": {
+            "scuba": _ratio(by_track.get("scuba", 0), viewers),
+            "bubbles": _ratio(by_track.get("bubbles", 0), viewers),
+        },
+        "median_dwell_sec_7d": round(float(median_dwell), 1) if median_dwell is not None else None,
+        "visitor_site_ctr_7d": _ratio(site_clicks, taps.visitor_tap_events),
+        "starter_split": [
+            {"species_no": r.no, "name_ko": r.name_ko, "users": r.users, "share": _ratio(r.users, starter_total)} for r in starter_rows
+        ],
+        "daily_14d": [
+            {
+                "date": str(r.day),
+                "viewers": r.viewers,
+                "tap_rate": _ratio(r.tappers, r.viewers),
+                "sound_on_rate": _ratio(r.sound_on, r.viewers),
+            }
+            for r in daily_rows
         ],
     }
 

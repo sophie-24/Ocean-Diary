@@ -5,7 +5,7 @@
 
 ## 0. 새 세션에서 먼저 할 일
 1. 이 레포(`C:\Users\20231\Ocean Diary`)를 Claude 데스크톱 앱에서 **폴더 연결**. 작업은 **항상 `apps/mobile`에서** (레포 루트엔 package.json 없음 — 루트에서 expo/eas 명령은 전부 실패).
-2. **`docs/progress.md`를 최상단부터 읽기** (변경 로그·결정, 최신이 맨 위). 이어서 `docs/plan-v2.md`, `docs/todo.md`, `docs/product-overview.md`, `docs/feature-spec-v1.md`, `docs/api-contract-v2.md`, 그리고 `Mola PRD.pdf`.
+2. **`docs/progress.md`를 최상단부터 읽기**, 사용자 흐름은 `docs/user-flow.md` (변경 로그·결정, 최신이 맨 위). 이어서 `docs/plan-v2.md`, `docs/todo.md`, `docs/product-overview.md`, `docs/feature-spec-v1.md`, `docs/api-contract-v2.md`, 그리고 `Mola PRD.pdf`.
 3. 아래 1~4를 숙지.
 
 ## 1. 프로젝트 개념 (확정)
@@ -29,6 +29,7 @@
 - **react-native-maps 포함 새 dev 빌드가 필수** (지도=네이티브 모듈). 안 하면 도감 탭(기본=지도) 진입 시 에러. `npx expo install react-native-maps`는 이미 되어 있음(package.json 1.29.11).
 - 로컬 typecheck/실행은 각자 환경에서 (원격 브리지로는 Windows 파일시스템이 느려 타임아웃).
 - 남은 확정 대비 항목: **온보딩/Splash 정비**, **홈 화면을 로그북 중심으로 정렬**.
+- (2026-12-16) 홈은 "나의 바다" 전체 화면으로 바뀜(로그 요약은 아래 시트). 현재 사용자 흐름 = `docs/user-flow.md`.
 
 ## 4. 빌드/배포 주의 (중요)
 - **Windows라 iOS 로컬 빌드 불가** → **EAS 클라우드 빌드만** (`eas build -p ios --profile development`). 모든 expo/eas 명령은 `apps/mobile`에서.

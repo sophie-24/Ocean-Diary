@@ -18,6 +18,9 @@ import { onboardingStore, useOnboarding } from "./onboardingStore";
 import { useQuery } from "@tanstack/react-query";
 import { getClientConfig } from "../../api/discover";
 import { aiNeedsConsent, grantAiConsent, hasAiConsent, providerLabel } from "../discover/aiConsent";
+import { track } from "../../lib/analytics";
+import { starterStore, useStarter } from "../sea/starterStore";
+import { StarterStep } from "./StarterStep";
 
 /**
  * 첫 회원가입(혹은 첫 로그인) 시 자동으로 한 번, 그리고 설정의
@@ -62,11 +65,12 @@ const STEPS: Step[] = [
     body: "‘로그북’ 탭에서 그 날의 다이빙을\n짧은 기록과 그림일기로 남겨요.\n명소 스탬프도 함께 쌓여요.",
   },
   {
+    // Rendered by <StarterStep>: pick the first friend on a full sea.
     key: "sea",
     icon: "globe",
     accent: colors.success,
     title: "나의 바다",
-    body: "수집한 친구들이 수조 안을 헤엄쳐요.\n지도에서 어느 나라에서 만났는지도\n한눈에 볼 수 있어요.",
+    body: "",
   },
   {
     key: "ready",
@@ -92,7 +96,8 @@ function tapHaptic() {
 }
 
 export function OnboardingOverlay() {
-  const { signedIn, loading, profileReady } = useAuth();
+  const { signedIn, loading, profileReady, userId } = useAuth();
+  const { starterNo } = useStarter(userId);
   const { open, loaded, seen } = useOnboarding();
   const [i, setI] = useState(0);
   // Snapshot the direction so step transitions animate right-to-left on "다음"
@@ -155,9 +160,24 @@ export function OnboardingOverlay() {
     setI((n) => Math.max(0, n - 1));
   };
 
+  const seaIndex = STEPS.findIndex((s) => s.key === "sea");
   const skip = () => {
     tapHaptic();
+    // The first-friend pick has no skip: "건너뛰기" jumps to it until a friend is chosen.
+    if (!starterNo && seaIndex >= 0 && i <= seaIndex) {
+      dir.current = 1;
+      setI(seaIndex);
+      return;
+    }
     onboardingStore.markSeen();
+  };
+
+  const pickStarter = (no: string) => {
+    tapHaptic();
+    void starterStore.pick(no);
+    track("starter_picked", { species_no: no });
+    dir.current = 1;
+    setI((n) => Math.min(n + 1, STEPS.length - 1));
   };
 
   return (
@@ -168,6 +188,9 @@ export function OnboardingOverlay() {
       statusBarTranslucent
       onRequestClose={skip}
     >
+      {step.key === "sea" ? (
+        <StarterStep initial={starterNo} onBack={goPrev} onDone={pickStarter} />
+      ) : (
       <View style={styles.backdrop}>
         <SafeAreaView style={styles.safe} edges={["top", "bottom", "left", "right"]}>
           <View style={styles.topRow}>
@@ -266,6 +289,7 @@ export function OnboardingOverlay() {
           </Animated.View>
         </SafeAreaView>
       </View>
+      )}
     </Modal>
   );
 }

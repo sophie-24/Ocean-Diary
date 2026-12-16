@@ -23,6 +23,21 @@ type Stats = {
   active_users: { last_7d: number };
   top_species: { name_ko: string | null; scientific_name: string | null; count: number }[];
   dau_14d: { date: string; dau: number }[];
+  /** 나의 바다 metrics (API with migration 0015). Missing on older APIs. */
+  sea?: SeaStats | null;
+};
+
+type SeaStats = {
+  viewers_7d: number;
+  tap_rate_7d: number | null;
+  resident_tap_rate_7d: number | null;
+  visitor_tap_rate_7d: number | null;
+  sound_on_rate_7d: number | null;
+  sound_tracks_7d: { scuba: number | null; bubbles: number | null };
+  median_dwell_sec_7d: number | null;
+  visitor_site_ctr_7d: number | null;
+  starter_split: { species_no: string; name_ko: string | null; users: number; share: number | null }[];
+  daily_14d: { date: string; viewers: number; tap_rate: number | null; sound_on_rate: number | null }[];
 };
 
 const nf = new Intl.NumberFormat("ko-KR");
@@ -108,6 +123,8 @@ export default async function AdminPage() {
         <Stat label="다이브 사이트 스탬프" value={s.site_stamps.total} />
       </section>
 
+      <SeaSection sea={s.sea} />
+
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16, marginTop: 16 }}>
         <Card>
           <h2 style={h2}>일일 활성 사용자 (14일)</h2>
@@ -123,6 +140,9 @@ export default async function AdminPage() {
             <span>{s.dau_14d[s.dau_14d.length - 1]?.date.slice(5)}</span>
           </div>
         </Card>
+
+        <RateTrend title="생물 탭 비율 (14일)" label="생물 탭 비율" days={s.sea?.daily_14d} pick={(d) => d.tap_rate} />
+        <RateTrend title="소리 켠 비율 (14일)" label="소리 켠 비율" days={s.sea?.daily_14d} pick={(d) => d.sound_on_rate} />
 
         <Card>
           <h2 style={h2}>많이 기록된 종 TOP 10</h2>
@@ -153,6 +173,98 @@ const grid = {
   marginTop: 28,
 } as const;
 const h2 = { margin: 0, fontSize: 16, fontWeight: 700 } as const;
+
+const pct = (v: number | null | undefined) => (v === null || v === undefined ? "–" : `${v}%`);
+
+/** "나의 바다" card: Phase 2 decision = tap rate ≥ 30 % or sound-on rate ≥ 15 % four weeks after launch. */
+function SeaSection({ sea }: { sea?: SeaStats | null }) {
+  const empty = !sea || sea.viewers_7d === 0;
+  return (
+    <section style={{ marginTop: 16 }}>
+      <Card>
+        <h2 style={h2}>나의 바다 (최근 7일)</h2>
+        {empty ? (
+          <p style={{ color: "var(--ink-2)", margin: "12px 0 0" }}>
+            아직 데이터 없음{!sea ? " · API에 마이그레이션 0015가 적용됐는지 확인해 주세요." : ""}
+          </p>
+        ) : (
+          <>
+            <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--ink-2)" }}>
+              비율은 바다를 본 사람 {nf.format(sea.viewers_7d)}명 기준 · Phase 2 기준: 탭 30% 이상 또는 소리 15% 이상
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 16, marginTop: 16 }}>
+              <Mini label="바다 본 사람" value={nf.format(sea.viewers_7d)} />
+              <Mini label="생물 탭 비율" value={pct(sea.tap_rate_7d)} sub={`주민 ${pct(sea.resident_tap_rate_7d)} · 손님 ${pct(sea.visitor_tap_rate_7d)}`} />
+              <Mini label="소리 켠 비율" value={pct(sea.sound_on_rate_7d)} sub={`스쿠버 ${pct(sea.sound_tracks_7d.scuba)} · 물방울 ${pct(sea.sound_tracks_7d.bubbles)}`} />
+              <Mini label="체류 시간 중앙값" value={sea.median_dwell_sec_7d === null ? "–" : `${sea.median_dwell_sec_7d}초`} />
+              <Mini label="손님 → 사이트 클릭률" value={pct(sea.visitor_site_ctr_7d)} />
+              <Mini
+                label="첫 친구 비율"
+                value={sea.starter_split.length ? "" : "–"}
+                sub={sea.starter_split.map((x) => `${x.name_ko ?? x.species_no} ${pct(x.share)}`).join(" · ") || undefined}
+              />
+            </div>
+          </>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+function Mini({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div>
+      <p style={{ margin: 0, fontSize: 13, color: "var(--ink-2)", fontWeight: 600 }}>{label}</p>
+      {value ? <p style={{ margin: "6px 0 0", fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em" }}>{value}</p> : null}
+      {sub ? <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--ink-2)" }}>{sub}</p> : null}
+    </div>
+  );
+}
+
+/** 14-day bars of one rate (0–100 %), same style as the DAU chart. Days nobody saw the sea show as empty. */
+function RateTrend({
+  title,
+  label,
+  days,
+  pick,
+}: {
+  title: string;
+  label: string;
+  days?: SeaStats["daily_14d"];
+  pick: (d: SeaStats["daily_14d"][number]) => number | null;
+}) {
+  const has = !!days?.some((d) => d.viewers > 0);
+  return (
+    <Card>
+      <h2 style={h2}>{title}</h2>
+      {!days || !has ? (
+        <p style={{ color: "var(--ink-2)", margin: "16px 0 0" }}>아직 데이터 없음</p>
+      ) : (
+        <>
+          <div role="img" aria-label={`최근 14일 ${label} 막대 그래프`} style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 140, marginTop: 20 }}>
+            {days.map((d) => {
+              const v = pick(d);
+              return (
+                <div
+                  key={d.date}
+                  title={`${d.date}: ${v === null ? "바다 본 사람 없음" : `${v}% (바다 본 사람 ${d.viewers}명)`}`}
+                  style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", height: "100%" }}
+                >
+                  <div style={{ height: `${v ?? 0}%`, minHeight: 3, background: v ? "var(--blue-600)" : "var(--line)", borderRadius: 6 }} />
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--ink-2)", marginTop: 8 }}>
+            <span>{days[0]?.date.slice(5)}</span>
+            <span>0–100%</span>
+            <span>{days[days.length - 1]?.date.slice(5)}</span>
+          </div>
+        </>
+      )}
+    </Card>
+  );
+}
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (

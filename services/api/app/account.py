@@ -12,7 +12,16 @@ from uuid import UUID
 from app.apple_auth import revoke_apple_authorization
 from app.auth import get_current_user_id_for_account_deletion, user_lifecycle_lock_key
 from app.database import get_session
-from app.models import AccountDeletionTombstone, DiveLog, IdentificationJob, MediaAsset, Observation, SiteStamp
+from app.models import (
+    AccountDeletionTombstone,
+    AppEvent,
+    DiveLog,
+    IdentificationJob,
+    MediaAsset,
+    Observation,
+    SiteStamp,
+    UserProfile,
+)
 from app.settings import settings
 from app.storage import storage_client
 
@@ -102,6 +111,8 @@ def finish_account_deletion(session: Session, user_id: UUID) -> None:
     session.execute(delete(DiveLog).where(DiveLog.user_id == user_id))
     session.execute(delete(IdentificationJob).where(IdentificationJob.user_id == user_id))
     session.execute(delete(MediaAsset).where(MediaAsset.owner_user_id == user_id))
+    session.execute(delete(AppEvent).where(AppEvent.user_id == user_id))
+    session.execute(delete(UserProfile).where(UserProfile.user_id == user_id))
     session.commit()
 
     # Local fixed-token development identity has no matching Supabase auth user.

@@ -45,3 +45,9 @@ PATCH 추가 필드:
 ## 생물 카탈로그
 - `GET /v1/species` 응답에 `catalog_no`, `group_ko`, `subgroup_ko`, `common_name_en`, `art_key` 추가.
 - v2 도감 181종은 `data/species/species-v3.json`에서 시드된다. id는 도감 번호에서 만든 고정 UUID라 환경이 달라도 같다.
+
+## 나의 바다 (2026-12-16, migration 0015)
+- `POST /v1/events` → `204`. 본문 `{"events":[{"name","props"?,"at"?}]}`, 1~50개. `name`은 허용 목록만(`sea_view`, `sea_leave`, `sea_creature_tap`, `sea_visitor_site_click`, `sea_sound_set`, `starter_picked`, `sea_new_residents_shown`). `props`는 최대 8개, 값은 문자열(40자 이하)·숫자·불리언·null. `at`은 24시간 전~5분 후 범위만 신뢰(그 밖이면 서버 시각). 요청 제한 600회/시간. 잘못된 본문은 `422`.
+- `GET /v1/me/profile` → `{"starter_species_no": "072" | null}`.
+- `PUT /v1/me/profile` 본문 `{"starter_species_no": "072" | null}` (3자리 숫자) → 같은 모양.
+- 관리자 `GET /v1/admin/stats` 응답에 `sea` 블록 추가(0015 전이면 `null`).

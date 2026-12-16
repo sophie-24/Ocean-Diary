@@ -11,7 +11,18 @@
    "sci_name": "Rhincodon typus",
    "art": "Y",
    "art_key": "whale",
-   "note": ""
+   "note": "",
+   "length_cm": 1000.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "몰디브",
+    "인도네시아",
+    "태국",
+    "호주",
+    "멕시코"
+   ]
   },
   {
    "no": "002",
@@ -22,7 +33,17 @@
    "sci_name": "Carcharodon carcharias",
    "art": "Y",
    "art_key": "greatwhite",
-   "note": ""
+   "note": "",
+   "length_cm": 500.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "남아프리카공화국",
+    "호주",
+    "멕시코",
+    "미국",
+    "뉴질랜드"
+   ]
   },
   {
    "no": "003",
@@ -33,7 +54,19 @@
    "sci_name": "Galeocerdo cuvier",
    "art": "Y",
    "art_key": "tiger",
-   "note": ""
+   "note": "",
+   "length_cm": 450.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "바하마",
+    "피지",
+    "몰디브",
+    "남아프리카공화국",
+    "미국",
+    "호주"
+   ]
   },
   {
    "no": "004",
@@ -44,7 +77,20 @@
    "sci_name": "Sphyrna spp.",
    "art": "Y",
    "art_key": "hammerhead",
-   "note": "원본 '귀이머리상어' 오타 수정"
+   "note": "원본 '귀이머리상어' 오타 수정",
+   "length_cm": 350,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "에콰도르",
+    "코스타리카",
+    "콜롬비아",
+    "이집트",
+    "일본",
+    "몰디브",
+    "멕시코",
+    "바하마"
+   ]
   },
   {
    "no": "005",
@@ -55,7 +101,19 @@
    "sci_name": "Carcharhinus melanopterus",
    "art": "Y",
    "art_key": "blacktip",
-   "note": ""
+   "note": "",
+   "length_cm": 160.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "팔라우",
+    "태국",
+    "필리핀",
+    "인도네시아",
+    "이집트",
+    "호주"
+   ]
   },
   {
    "no": "006",
@@ -66,7 +124,19 @@
    "sci_name": "Triaenodon obesus",
    "art": "Y",
    "art_key": "whitetip",
-   "note": ""
+   "note": "",
+   "length_cm": 160.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "팔라우",
+    "필리핀",
+    "멕시코",
+    "인도네시아",
+    "에콰도르",
+    "코스타리카"
+   ]
   },
   {
    "no": "007",
@@ -77,7 +147,17 @@
    "sci_name": "Alopias pelagicus",
    "art": "Y",
    "art_key": "thresher",
-   "note": "말라파스쿠아에서 보이는 종 기준"
+   "note": "말라파스쿠아에서 보이는 종 기준",
+   "length_cm": 300.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "멕시코",
+    "인도네시아",
+    "이집트",
+    "몰디브"
+   ]
   },
   {
    "no": "008",
@@ -88,7 +168,18 @@
    "sci_name": "Ginglymostoma cirratum",
    "art": "Y",
    "art_key": "nurse",
-   "note": "대서양 종"
+   "note": "대서양 종",
+   "length_cm": 300.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "바하마",
+    "미국",
+    "벨리즈",
+    "몰디브",
+    "필리핀"
+   ]
   },
   {
    "no": "009",
@@ -99,7 +190,19 @@
    "sci_name": "Nebrius ferrugineus",
    "art": "Y",
    "art_key": "tawny",
-   "note": "원본 '리프너스샤크' 표기를 영문명에 맞춤"
+   "note": "원본 '리프너스샤크' 표기를 영문명에 맞춤",
+   "length_cm": 320.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "이집트",
+    "태국",
+    "필리핀",
+    "인도네시아",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "010",
@@ -110,7 +213,17 @@
    "sci_name": "Stegostoma tigrinum",
    "art": "Y",
    "art_key": "zebra",
-   "note": "원본 '가오리상어/레오파드샤크' 수정: 레오파드샤크(Triakis semifasciata)는 다른 종이며 그림은 제브라샤크 성체"
+   "note": "원본 '가오리상어/레오파드샤크' 수정: 레오파드샤크(Triakis semifasciata)는 다른 종이며 그림은 제브라샤크 성체",
+   "length_cm": 250.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "태국",
+    "몰디브",
+    "인도네시아",
+    "호주",
+    "필리핀"
+   ]
   },
   {
    "no": "011",
@@ -121,7 +234,15 @@
    "sci_name": "Carcharias taurus",
    "art": "Y",
    "art_key": "sandtiger",
-   "note": ""
+   "note": "",
+   "length_cm": 300.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주",
+    "남아프리카공화국",
+    "미국"
+   ]
   },
   {
    "no": "012",
@@ -132,7 +253,15 @@
    "sci_name": "Carcharhinus albimarginatus",
    "art": "Y",
    "art_key": "silvertip",
-   "note": "원본 '뱅퀴시드' 삭제"
+   "note": "원본 '뱅퀴시드' 삭제",
+   "length_cm": 250.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "피지",
+    "팔라우",
+    "몰디브"
+   ]
   },
   {
    "no": "013",
@@ -143,7 +272,17 @@
    "sci_name": "Carcharhinus longimanus",
    "art": "Y",
    "art_key": "oceanic",
-   "note": "오셔닉 화이트팁"
+   "note": "오셔닉 화이트팁",
+   "length_cm": 300.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "이집트",
+    "멕시코",
+    "바하마",
+    "미국",
+    "몰디브"
+   ]
   },
   {
    "no": "014",
@@ -154,7 +293,14 @@
    "sci_name": "Heterodontus portusjacksoni",
    "art": "Y",
    "art_key": "portjackson",
-   "note": ""
+   "note": "",
+   "length_cm": 140.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "호주",
+    "뉴질랜드"
+   ]
   },
   {
    "no": "015",
@@ -165,7 +311,14 @@
    "sci_name": "Hemiscyllium ocellatum",
    "art": "Y",
    "art_key": "epaulette",
-   "note": ""
+   "note": "",
+   "length_cm": 90.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "호주",
+    "인도네시아"
+   ]
   },
   {
    "no": "016",
@@ -178,7 +331,17 @@
    "art_key": "oceanicmantaray",
    "note": "",
    "art_src": "sheet07_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 500.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "에콰도르",
+    "멕시코",
+    "태국",
+    "인도네시아",
+    "필리핀"
+   ]
   },
   {
    "no": "017",
@@ -191,7 +354,18 @@
    "art_key": "reefmantaray",
    "note": "",
    "art_src": "sheet07_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 350.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "인도네시아",
+    "팔라우",
+    "일본",
+    "미국",
+    "호주"
+   ]
   },
   {
    "no": "018",
@@ -204,7 +378,17 @@
    "art_key": "yellowstingray",
    "note": "국명 '노랑가오리'는 다른 종(Hemitrygon akajei)이라 변경",
    "art_src": "sheet07_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 35.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "벨리즈",
+    "케이맨 제도",
+    "미국",
+    "바하마"
+   ]
   },
   {
    "no": "019",
@@ -217,7 +401,20 @@
    "art_key": "bluespottedribbontailray",
    "note": "",
    "art_src": "sheet07_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 35.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "태국",
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "팔라우",
+    "호주"
+   ]
   },
   {
    "no": "020",
@@ -230,7 +427,15 @@
    "art_key": "smoothstingray",
    "note": "",
    "art_src": "sheet07_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "호주",
+    "뉴질랜드",
+    "남아프리카공화국"
+   ]
   },
   {
    "no": "021",
@@ -243,7 +448,20 @@
    "art_key": "spottedeagleray",
    "note": "대서양 개체군은 A. narinari",
    "art_src": "sheet07_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 250.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "팔라우",
+    "이집트",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "022",
@@ -256,7 +474,15 @@
    "art_key": "batray",
    "note": "",
    "art_src": "sheet07_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 180.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "미국",
+    "팔라우",
+    "멕시코"
+   ]
   },
   {
    "no": "023",
@@ -269,7 +495,13 @@
    "art_key": "butterflyray",
    "note": "",
    "art_src": "sheet07_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "024",
@@ -280,7 +512,14 @@
    "sci_name": "Torpedo spp.",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 100.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "025",
@@ -291,7 +530,16 @@
    "sci_name": "Pristis spp.",
    "art": "N",
    "art_key": "",
-   "note": "멸종위기 · 관찰 기록 시 위치 공개 주의"
+   "note": "멸종위기 · 관찰 기록 시 위치 공개 주의",
+   "length_cm": 500.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주",
+    "미국",
+    "멕시코",
+    "바하마"
+   ]
   },
   {
    "no": "026",
@@ -302,7 +550,19 @@
    "sci_name": "Synchiropus splendidus",
    "art": "Y",
    "art_key": "mandarin",
-   "note": ""
+   "note": "",
+   "length_cm": 6.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "멕시코",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "027",
@@ -313,7 +573,18 @@
    "sci_name": "Pterois spp.",
    "art": "Y",
    "art_key": "lionfish",
-   "note": "쏠배감펭류. 원본 '쏘가리과사자' 삭제"
+   "note": "쏠배감펭류. 원본 '쏘가리과사자' 삭제",
+   "length_cm": 38.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "대한민국"
+   ]
   },
   {
    "no": "028",
@@ -324,7 +595,19 @@
    "sci_name": "Epinephelus lanceolatus",
    "art": "Y",
    "art_key": "grouper",
-   "note": "국명 대왕바리"
+   "note": "국명 대왕바리",
+   "length_cm": 200.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주",
+    "몰디브",
+    "인도네시아",
+    "필리핀",
+    "이집트",
+    "남아프리카공화국",
+    "일본"
+   ]
   },
   {
    "no": "029",
@@ -335,7 +618,19 @@
    "sci_name": "Cheilinus undulatus",
    "art": "Y",
    "art_key": "napoleon",
-   "note": "국명 나폴레옹놀래기"
+   "note": "국명 나폴레옹놀래기",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "팔라우",
+    "필리핀",
+    "인도네시아",
+    "호주",
+    "말레이시아"
+   ]
   },
   {
    "no": "030",
@@ -346,7 +641,15 @@
    "sci_name": "Gymnothorax spp.",
    "art": "Y",
    "art_key": "moray",
-   "note": "그림은 벌집곰치형(G. favagineus)"
+   "note": "그림은 벌집곰치형(G. favagineus)",
+   "length_cm": 120,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "이집트",
+    "몰디브"
+   ]
   },
   {
    "no": "031",
@@ -357,7 +660,17 @@
    "sci_name": "Diodon spp.",
    "art": "Y",
    "art_key": "puffer",
-   "note": "원본 '배퍼피쉬' 수정: 그림처럼 가시가 있는 복어는 가시복류"
+   "note": "원본 '배퍼피쉬' 수정: 그림처럼 가시가 있는 복어는 가시복류",
+   "length_cm": 50.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "필리핀",
+    "인도네시아",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "032",
@@ -368,7 +681,19 @@
    "sci_name": "Ostracion cubicus",
    "art": "Y",
    "art_key": "boxfish",
-   "note": ""
+   "note": "",
+   "length_cm": 45.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "033",
@@ -379,7 +704,19 @@
    "sci_name": "Sphyraena spp.",
    "art": "Y",
    "art_key": "barracuda",
-   "note": "꼬치고기류"
+   "note": "꼬치고기류",
+   "length_cm": 120,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "말레이시아",
+    "몰디브",
+    "필리핀",
+    "팔라우",
+    "인도네시아",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "034",
@@ -390,7 +727,18 @@
    "sci_name": "Caranx spp.",
    "art": "Y",
    "art_key": "trevally",
-   "note": "전갱이류"
+   "note": "전갱이류",
+   "length_cm": 80,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "몰디브",
+    "팔라우",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "035",
@@ -403,7 +751,18 @@
    "art_key": "angelfish",
    "note": "청줄돔과",
    "art_src": "sheet13_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 45.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "필리핀",
+    "인도네시아",
+    "몰디브",
+    "이집트",
+    "팔라우"
+   ]
   },
   {
    "no": "036",
@@ -416,7 +775,16 @@
    "art_key": "butterflyfish",
    "note": "",
    "art_src": "sheet08_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 20.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "몰디브",
+    "필리핀",
+    "이집트"
+   ]
   },
   {
    "no": "037",
@@ -429,7 +797,19 @@
    "art_key": "clownanemonefish",
    "note": "",
    "art_src": "sheet08_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 11.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "태국",
+    "호주",
+    "이집트"
+   ]
   },
   {
    "no": "038",
@@ -442,7 +822,18 @@
    "art_key": "firegoby",
    "note": "",
    "art_src": "sheet13_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 9.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "039",
@@ -455,7 +846,13 @@
    "art_key": "parrotfish",
    "note": "비늘돔과",
    "art_src": "sheet13_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "040",
@@ -468,7 +865,19 @@
    "art_key": "sweetlips",
    "note": "",
    "art_src": "sheet21_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "이집트",
+    "호주",
+    "대한민국"
+   ]
   },
   {
    "no": "041",
@@ -481,7 +890,18 @@
    "art_key": "orientalsweetlips",
    "note": "",
    "art_src": "sheet13_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "인도네시아",
+    "필리핀",
+    "태국",
+    "팔라우",
+    "호주"
+   ]
   },
   {
    "no": "042",
@@ -493,7 +913,15 @@
    "art": "Y",
    "art_key": "triggerfish",
    "note": "쥐치복과",
-   "art_src": "triggerfish"
+   "art_src": "triggerfish",
+   "length_cm": 75.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "043",
@@ -506,7 +934,17 @@
    "art_key": "snapper",
    "note": "퉁돔과",
    "art_src": "sheet09_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 50,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "이집트",
+    "팔라우"
+   ]
   },
   {
    "no": "044",
@@ -517,7 +955,17 @@
    "sci_name": "Scarus guacamaia",
    "art": "N",
    "art_key": "",
-   "note": "카리브해 종"
+   "note": "카리브해 종",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "벨리즈",
+    "멕시코",
+    "바하마",
+    "케이맨 제도",
+    "미국"
+   ]
   },
   {
    "no": "045",
@@ -530,7 +978,18 @@
    "art_key": "bluespineunicornfish",
    "note": "원본 '뿔돔' 표기 수정: 뿔돔은 Priacanthidae",
    "art_src": "sheet24_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "046",
@@ -541,7 +1000,13 @@
    "sci_name": "Myripristis spp.",
    "art": "N",
    "art_key": "",
-   "note": "얼게돔과"
+   "note": "얼게돔과",
+   "length_cm": 25.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "047",
@@ -552,7 +1017,16 @@
    "sci_name": "Sargocentron spp.",
    "art": "N",
    "art_key": "",
-   "note": "얼게돔과"
+   "note": "얼게돔과",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "이집트"
+   ]
   },
   {
    "no": "048",
@@ -563,7 +1037,19 @@
    "sci_name": "Priacanthus hamrur",
    "art": "N",
    "art_key": "",
-   "note": "원본 '불스아이'와 '문 테일 루티아니'를 같은 종으로 통합 (뿔돔과)"
+   "note": "원본 '불스아이'와 '문 테일 루티아니'를 같은 종으로 통합 (뿔돔과)",
+   "length_cm": 40.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "049",
@@ -574,7 +1060,16 @@
    "sci_name": "Acanthurus bahianus",
    "art": "N",
    "art_key": "",
-   "note": "카리브해 종"
+   "note": "카리브해 종",
+   "length_cm": 38.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "벨리즈",
+    "멕시코",
+    "바하마",
+    "미국"
+   ]
   },
   {
    "no": "050",
@@ -585,7 +1080,19 @@
    "sci_name": "Labroides dimidiatus",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 12.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "051",
@@ -596,7 +1103,18 @@
    "sci_name": "Platax spp.",
    "art": "N",
    "art_key": "",
-   "note": "제비활치류"
+   "note": "제비활치류",
+   "length_cm": 60.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "052",
@@ -609,7 +1127,18 @@
    "art_key": "ribboneel",
    "note": "",
    "art_src": "sheet15_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 130.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "053",
@@ -620,7 +1149,20 @@
    "sci_name": "Parapriacanthus spp.",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 10.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "태국",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "054",
@@ -633,7 +1175,18 @@
    "art_key": "dogtoothtuna",
    "note": "",
    "art_src": "sheet14_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "팔라우",
+    "필리핀",
+    "인도네시아",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "055",
@@ -646,7 +1199,20 @@
    "art_key": "gianttrevally",
    "note": "국명 무명갈전갱이",
    "art_src": "sheet21_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "팔라우",
+    "필리핀",
+    "인도네시아",
+    "이집트",
+    "미국",
+    "호주",
+    "남아프리카공화국"
+   ]
   },
   {
    "no": "056",
@@ -659,7 +1225,18 @@
    "art_key": "bluefintrevally",
    "note": "",
    "art_src": "sheet23_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 80.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "057",
@@ -670,7 +1247,18 @@
    "sci_name": "Caranx sexfasciatus",
    "art": "N",
    "art_key": "",
-   "note": "잭피시 토네이도"
+   "note": "잭피시 토네이도",
+   "length_cm": 80.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "말레이시아",
+    "몰디브",
+    "필리핀",
+    "멕시코",
+    "인도네시아",
+    "팔라우"
+   ]
   },
   {
    "no": "058",
@@ -681,7 +1269,11 @@
    "sci_name": "Elagatis bipinnulata",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 90.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": []
   },
   {
    "no": "059",
@@ -692,7 +1284,19 @@
    "sci_name": "Cymbacephalus beauforti",
    "art": "N",
    "art_key": "",
-   "note": "양태류"
+   "note": "양태류",
+   "length_cm": 50.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "멕시코",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "대한민국"
+   ]
   },
   {
    "no": "060",
@@ -704,7 +1308,15 @@
    "art": "Y",
    "art_key": "scorpionfish",
    "note": "쏨뱅이류",
-   "art_src": "scorpionfish"
+   "art_src": "scorpionfish",
+   "length_cm": 50.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "061",
@@ -717,7 +1329,19 @@
    "art_key": "stonefish",
    "note": "맹독 · 접촉 주의",
    "art_src": "sheet15_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "062",
@@ -728,7 +1352,16 @@
    "sci_name": "Uranoscopidae",
    "art": "N",
    "art_key": "",
-   "note": "통구멍과"
+   "note": "통구멍과",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "063",
@@ -739,7 +1372,18 @@
    "sci_name": "Trichonotus spp.",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "064",
@@ -751,7 +1395,13 @@
    "art": "Y",
    "art_key": "flounder",
    "note": "",
-   "art_src": "flounder"
+   "art_src": "flounder",
+   "length_cm": 40,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "065",
@@ -762,7 +1412,13 @@
    "sci_name": "Batrachoididae",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "멕시코"
+   ]
   },
   {
    "no": "066",
@@ -773,7 +1429,18 @@
    "sci_name": "Heteroconger spp.",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 60.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "이집트",
+    "몰디브",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "067",
@@ -786,7 +1453,18 @@
    "art_key": "spottedgardeneel",
    "note": "",
    "art_src": "sheet24_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "068",
@@ -799,7 +1477,13 @@
    "art_key": "goby",
    "note": "",
    "art_src": "sheet13_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 10,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "069",
@@ -812,7 +1496,17 @@
    "art_key": "dwarfgobies",
    "note": "",
    "art_src": "sheet03_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "팔라우",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "070",
@@ -825,7 +1519,13 @@
    "art_key": "blenny",
    "note": "청베도라치류",
    "art_src": "sheet09_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "071",
@@ -836,7 +1536,18 @@
    "sci_name": "Plagiotremus spp.",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 12.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "072",
@@ -849,7 +1560,21 @@
    "art_key": "greenseaturtle",
    "note": "",
    "art_src": "sheet11_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 120.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "멕시코",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "이집트",
+    "미국",
+    "호주",
+    "대한민국"
+   ]
   },
   {
    "no": "073",
@@ -862,7 +1587,18 @@
    "art_key": "hawksbillseaturtle",
    "note": "",
    "art_src": "sheet11_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 90.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "이집트",
+    "호주"
+   ]
   },
   {
    "no": "074",
@@ -875,7 +1611,17 @@
    "art_key": "loggerheadseaturtle",
    "note": "원본 '바다거북' 수정",
    "art_src": "sheet11_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "그리스",
+    "미국",
+    "호주",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "075",
@@ -888,7 +1634,17 @@
    "art_key": "oliveridleyseaturtle",
    "note": "",
    "art_src": "sheet11_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "코스타리카",
+    "멕시코",
+    "태국",
+    "말레이시아",
+    "몰디브"
+   ]
   },
   {
    "no": "076",
@@ -901,7 +1657,15 @@
    "art_key": "leatherbackseaturtle",
    "note": "",
    "art_src": "sheet11_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 180.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "말레이시아",
+    "몰디브"
+   ]
   },
   {
    "no": "077",
@@ -914,7 +1678,13 @@
    "art_key": "flatbackseaturtle",
    "note": "",
    "art_src": "sheet11_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 95.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주"
+   ]
   },
   {
    "no": "078",
@@ -927,7 +1697,14 @@
    "art_key": "kempsridleyseaturtle",
    "note": "",
    "art_src": "sheet11_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "미국"
+   ]
   },
   {
    "no": "079",
@@ -940,7 +1717,16 @@
    "art_key": "spermwhale",
    "note": "",
    "art_src": "sheet09_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 1600,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "포르투갈",
+    "모리셔스",
+    "노르웨이",
+    "일본"
+   ]
   },
   {
    "no": "080",
@@ -953,7 +1739,15 @@
    "art_key": "humpbackwhale",
    "note": "원본 '혹돔고래' 삭제",
    "art_src": "sheet09_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 1600.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "일본",
+    "필리핀",
+    "호주"
+   ]
   },
   {
    "no": "081",
@@ -966,7 +1760,11 @@
    "art_key": "bluewhale",
    "note": "",
    "art_src": "sheet09_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 2500,
+   "behavior": "cruise",
+   "school": false,
+   "regions": []
   },
   {
    "no": "082",
@@ -979,7 +1777,16 @@
    "art_key": "minkewhale",
    "note": "",
    "art_src": "sheet09_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 900.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주",
+    "노르웨이",
+    "아이슬란드",
+    "대한민국"
+   ]
   },
   {
    "no": "083",
@@ -992,7 +1799,15 @@
    "art_key": "orca",
    "note": "",
    "art_src": "sheet09_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 800.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "노르웨이",
+    "캐나다",
+    "뉴질랜드"
+   ]
   },
   {
    "no": "084",
@@ -1005,7 +1820,16 @@
    "art_key": "pilotwhale",
    "note": "파일럿웨일",
    "art_src": "sheet09_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 700.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "스페인",
+    "미국",
+    "일본",
+    "몰디브"
+   ]
   },
   {
    "no": "085",
@@ -1018,7 +1842,18 @@
    "art_key": "bottlenosedolphin",
    "note": "",
    "art_src": "sheet09_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 400.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "일본",
+    "호주",
+    "대한민국"
+   ]
   },
   {
    "no": "086",
@@ -1031,7 +1866,17 @@
    "art_key": "commondolphin",
    "note": "",
    "art_src": "sheet10_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 250.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "남아프리카공화국",
+    "포르투갈",
+    "미국",
+    "뉴질랜드",
+    "대한민국"
+   ]
   },
   {
    "no": "087",
@@ -1044,7 +1889,18 @@
    "art_key": "spinnerdolphin",
    "note": "스피너돌고래",
    "art_src": "sheet10_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "이집트",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "088",
@@ -1057,7 +1913,17 @@
    "art_key": "rissosdolphin",
    "note": "리소돌고래",
    "art_src": "sheet16_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 400.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "포르투갈",
+    "몰디브",
+    "미국",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "089",
@@ -1070,7 +1936,18 @@
    "art_key": "pantropicalspotteddolphin",
    "note": "",
    "art_src": "sheet16_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 260.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "미국",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "멕시코",
+    "코스타리카"
+   ]
   },
   {
    "no": "090",
@@ -1081,7 +1958,14 @@
    "sci_name": "Balaena mysticetus",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 1800.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "캐나다",
+    "러시아"
+   ]
   },
   {
    "no": "091",
@@ -1094,7 +1978,17 @@
    "art_key": "brydeswhale",
    "note": "",
    "art_src": "sheet16_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 1500.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "태국",
+    "필리핀",
+    "일본",
+    "멕시코",
+    "남아프리카공화국"
+   ]
   },
   {
    "no": "092",
@@ -1105,7 +1999,15 @@
    "sci_name": "Zalophus californianus",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 240.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "미국",
+    "팔라우"
+   ]
   },
   {
    "no": "093",
@@ -1116,7 +2018,13 @@
    "sci_name": "Neophoca cinerea",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 250.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주"
+   ]
   },
   {
    "no": "094",
@@ -1127,7 +2035,14 @@
    "sci_name": "Arctocephalus galapagoensis",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "에콰도르",
+    "필리핀"
+   ]
   },
   {
    "no": "095",
@@ -1138,7 +2053,11 @@
    "sci_name": "Mirounga leonina",
    "art": "N",
    "art_key": "",
-   "note": "원본 '코끼리물개' 수정 (물범류)"
+   "note": "원본 '코끼리물개' 수정 (물범류)",
+   "length_cm": 580.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": []
   },
   {
    "no": "096",
@@ -1149,7 +2068,15 @@
    "sci_name": "Pagophilus groenlandicus",
    "art": "N",
    "art_key": "",
-   "note": "원본 '하프 물개' 수정"
+   "note": "원본 '하프 물개' 수정",
+   "length_cm": 190.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "캐나다",
+    "노르웨이",
+    "러시아"
+   ]
   },
   {
    "no": "097",
@@ -1160,7 +2087,11 @@
    "sci_name": "Enhydra lutris",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": []
   },
   {
    "no": "098",
@@ -1173,7 +2104,20 @@
    "art_key": "dugong",
    "note": "",
    "art_src": "sheet17_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 300.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "이집트",
+    "인도네시아",
+    "호주",
+    "말레이시아",
+    "몰디브",
+    "바누아투",
+    "일본"
+   ]
   },
   {
    "no": "099",
@@ -1184,7 +2128,15 @@
    "sci_name": "Trichechus manatus",
    "art": "N",
    "art_key": "",
-   "note": "카리브 매너티"
+   "note": "카리브 매너티",
+   "length_cm": 350.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "미국",
+    "벨리즈",
+    "멕시코"
+   ]
   },
   {
    "no": "100",
@@ -1195,7 +2147,14 @@
    "sci_name": "Trichechus inunguis",
    "art": "N",
    "art_key": "",
-   "note": "민물 종 · 바다 다이빙 도감 제외 검토"
+   "note": "민물 종 · 바다 다이빙 도감 제외 검토",
+   "length_cm": 280.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "콜롬비아",
+    "에콰도르"
+   ]
   },
   {
    "no": "101",
@@ -1207,7 +2166,21 @@
    "art": "Y",
    "art_key": "bandedseakrait",
    "note": "맹독 · 접촉 주의",
-   "art_src": "bandedseakrait"
+   "art_src": "bandedseakrait",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "멕시코",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "피지",
+    "바누아투",
+    "일본"
+   ]
   },
   {
    "no": "102",
@@ -1218,7 +2191,13 @@
    "sci_name": "Aipysurus laevis",
    "art": "N",
    "art_key": "",
-   "note": "맹독 · 접촉 주의"
+   "note": "맹독 · 접촉 주의",
+   "length_cm": 200.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "호주"
+   ]
   },
   {
    "no": "103",
@@ -1229,7 +2208,17 @@
    "sci_name": "Hydrophis schistosus",
    "art": "N",
    "art_key": "",
-   "note": "맹독 · 접촉 주의"
+   "note": "맹독 · 접촉 주의",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "태국",
+    "말레이시아",
+    "몰디브",
+    "인도네시아",
+    "호주"
+   ]
   },
   {
    "no": "104",
@@ -1241,7 +2230,16 @@
    "art": "Y",
    "art_key": "giantpacificoctopus",
    "note": "",
-   "art_src": "giantpacificoctopus"
+   "art_src": "giantpacificoctopus",
+   "length_cm": 300,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "캐나다",
+    "미국",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "105",
@@ -1254,7 +2252,19 @@
    "art_key": "bigfinreefsquid",
    "note": "",
    "art_src": "sheet11_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "몰디브",
+    "이집트",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "106",
@@ -1265,7 +2275,17 @@
    "sci_name": "Thysanoteuthis rhombus",
    "art": "N",
    "art_key": "",
-   "note": "원본 '수수오징어' 표기 확인 필요"
+   "note": "원본 '수수오징어' 표기 확인 필요",
+   "length_cm": 100.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "일본",
+    "대한민국",
+    "미국"
+   ]
   },
   {
    "no": "107",
@@ -1278,7 +2298,15 @@
    "art_key": "commoncuttlefish",
    "note": "동북대서양·지중해 종",
    "art_src": "sheet17_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "영국",
+    "스페인",
+    "포르투갈"
+   ]
   },
   {
    "no": "108",
@@ -1289,7 +2317,20 @@
    "sci_name": "Sepia pharaonis",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "태국",
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "109",
@@ -1302,7 +2343,17 @@
    "art_key": "flamboyantcuttlefish",
    "note": "",
    "art_src": "sheet24_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 8.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "호주"
+   ]
   },
   {
    "no": "110",
@@ -1315,7 +2366,13 @@
    "art_key": "greaterblueringedoctopus",
    "note": "맹독 · 접촉 금지",
    "art_src": "sheet07_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 10.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "111",
@@ -1328,7 +2385,18 @@
    "art_key": "coconutoctopus",
    "note": "",
    "art_src": "sheet17_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 8.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "멕시코",
+    "말레이시아",
+    "몰디브",
+    "일본"
+   ]
   },
   {
    "no": "112",
@@ -1341,7 +2409,16 @@
    "art_key": "mimicoctopus",
    "note": "",
    "art_src": "sheet17_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 60.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브"
+   ]
   },
   {
    "no": "113",
@@ -1354,7 +2431,19 @@
    "art_key": "dayoctopus",
    "note": "원본 '산호문어(Blue-spotted Octopus)'는 실재 종 확인 불가 → 대체 후보, 확인 필요",
    "art_src": "sheet11_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 16.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "미국",
+    "몰디브",
+    "이집트",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "114",
@@ -1365,7 +2454,17 @@
    "sci_name": "Nautilus pompilius",
    "art": "N",
    "art_key": "",
-   "note": "두족류로 이동"
+   "note": "두족류로 이동",
+   "length_cm": 20.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "팔라우",
+    "필리핀",
+    "피지",
+    "인도네시아",
+    "호주"
+   ]
   },
   {
    "no": "115",
@@ -1376,7 +2475,16 @@
    "sci_name": "Thecacera pacifica",
    "art": "Y",
    "art_key": "pikachu",
-   "note": "원본 학명 'Pyramisa' 수정"
+   "note": "원본 학명 'Pyramisa' 수정",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "116",
@@ -1387,7 +2495,17 @@
    "sci_name": "Jorunna parva",
    "art": "Y",
    "art_key": "seabunny",
-   "note": "원본 '저먼 누디브랜치' 삭제"
+   "note": "원본 '저먼 누디브랜치' 삭제",
+   "length_cm": 2.5,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "일본",
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브"
+   ]
   },
   {
    "no": "117",
@@ -1398,7 +2516,15 @@
    "sci_name": "Chromodoris quadricolor",
    "art": "Y",
    "art_key": "pyjama",
-   "note": ""
+   "note": "",
+   "length_cm": 6.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "탄자니아",
+    "몰디브"
+   ]
   },
   {
    "no": "118",
@@ -1409,7 +2535,18 @@
    "sci_name": "Nembrotha kubaryana",
    "art": "N",
    "art_key": "",
-   "note": "원본 '다이아몬드 누디브랜치'"
+   "note": "원본 '다이아몬드 누디브랜치'",
+   "length_cm": 12.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "호주"
+   ]
   },
   {
    "no": "119",
@@ -1420,7 +2557,19 @@
    "sci_name": "Phyllidia ocellata",
    "art": "N",
    "art_key": "",
-   "note": "원본 '필립스'"
+   "note": "원본 '필립스'",
+   "length_cm": 6.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "120",
@@ -1432,7 +2581,20 @@
    "art": "Y",
    "art_key": "spanishdancer",
    "note": "붉은 리본 모양 알 덩어리도 함께 기록",
-   "art_src": "spanishdancer"
+   "art_src": "spanishdancer",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "팔라우",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "121",
@@ -1445,7 +2607,16 @@
    "art_key": "bluedragon",
    "note": "맨손 접촉 주의",
    "art_src": "sheet20_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "호주",
+    "남아프리카공화국",
+    "필리핀",
+    "일본"
+   ]
   },
   {
    "no": "122",
@@ -1458,7 +2629,18 @@
    "art_key": "denisespygmyseahorse",
    "note": "",
    "art_src": "sheet03_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 2.1,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "멕시코",
+    "말레이시아",
+    "몰디브",
+    "팔라우"
+   ]
   },
   {
    "no": "123",
@@ -1471,7 +2653,15 @@
    "art_key": "pontohspygmyseahorse",
    "note": "원본 '바고에' 수정",
    "art_src": "sheet03_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 1.7,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "피지"
+   ]
   },
   {
    "no": "124",
@@ -1482,7 +2672,20 @@
    "sci_name": "Hippocampus bargibanti",
    "art": "Y",
    "art_key": "pygmy",
-   "note": "원본 '버기'"
+   "note": "원본 '버기'",
+   "length_cm": 2.4,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "멕시코",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "125",
@@ -1495,7 +2698,15 @@
    "art_key": "pacificseahorse",
    "note": "원본 '거대한 해마'",
    "art_src": "sheet23_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "코스타리카",
+    "에콰도르"
+   ]
   },
   {
    "no": "126",
@@ -1508,7 +2719,15 @@
    "art_key": "linedseahorse",
    "note": "원본 '점박이해마' 수정",
    "art_src": "sheet24_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 17.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "미국",
+    "멕시코",
+    "바하마"
+   ]
   },
   {
    "no": "127",
@@ -1519,7 +2738,20 @@
    "sci_name": "Solenostomus paradoxus",
    "art": "Y",
    "art_key": "ghostpipe",
-   "note": ""
+   "note": "",
+   "length_cm": 12.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "멕시코",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "128",
@@ -1532,7 +2764,19 @@
    "art_key": "robustghostpipefish",
    "note": "원본 '로버슨'",
    "art_src": "sheet24_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "이집트",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "129",
@@ -1543,7 +2787,16 @@
    "sci_name": "Solenostomus sp.",
    "art": "N",
    "art_key": "",
-   "note": "미기재 종"
+   "note": "미기재 종",
+   "length_cm": 10.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브"
+   ]
   },
   {
    "no": "130",
@@ -1556,7 +2809,18 @@
    "art_key": "bandedpipefish",
    "note": "",
    "art_src": "sheet24_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 19.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "131",
@@ -1569,7 +2833,17 @@
    "art_key": "alligatorpipefish",
    "note": "",
    "art_src": "sheet22_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 29.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "호주",
+    "일본",
+    "필리핀",
+    "인도네시아"
+   ]
   },
   {
    "no": "132",
@@ -1580,7 +2854,20 @@
    "sci_name": "Odontodactylus scyllarus",
    "art": "Y",
    "art_key": "mantis",
-   "note": ""
+   "note": "",
+   "length_cm": 18.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "이집트",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "133",
@@ -1593,7 +2880,15 @@
    "art_key": "skeletonshrimp",
    "note": "스켈레톤새우",
    "art_src": "sheet02_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "인도네시아",
+    "필리핀"
+   ]
   },
   {
    "no": "134",
@@ -1606,7 +2901,19 @@
    "art_key": "pacificcleanershrimp",
    "note": "원본 '한스청소새우'와 같은 종으로 통합",
    "art_src": "sheet12_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 6.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "135",
@@ -1617,7 +2924,19 @@
    "sci_name": "Hymenocera picta",
    "art": "Y",
    "art_key": "harlequin",
-   "note": ""
+   "note": "",
+   "length_cm": 5.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "136",
@@ -1630,7 +2949,19 @@
    "art_key": "anemoneshrimp",
    "note": "원본 '아니메네새우'",
    "art_src": "sheet14_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "태국",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "137",
@@ -1641,7 +2972,19 @@
    "sci_name": "Lybia tessellata",
    "art": "Y",
    "art_key": "boxercrab",
-   "note": "폼폰 크랩"
+   "note": "폼폰 크랩",
+   "length_cm": 2.5,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "138",
@@ -1654,7 +2997,17 @@
    "art_key": "orangutancrab",
    "note": "",
    "art_src": "sheet12_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 2.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "일본"
+   ]
   },
   {
    "no": "139",
@@ -1667,7 +3020,18 @@
    "art_key": "anemonehermitcrab",
    "note": "",
    "art_src": "sheet12_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 10.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "140",
@@ -1680,7 +3044,19 @@
    "art_key": "porcelaincrab",
    "note": "",
    "art_src": "sheet04_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "태국",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "141",
@@ -1693,7 +3069,18 @@
    "art_key": "reeflobster",
    "note": "",
    "art_src": "sheet04_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 12.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "142",
@@ -1706,7 +3093,15 @@
    "art_key": "slipperlobster",
    "note": "",
    "art_src": "sheet04_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "143",
@@ -1717,7 +3112,13 @@
    "sci_name": "Ocypode spp.",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 5.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "144",
@@ -1730,7 +3131,13 @@
    "art_key": "spidercrab",
    "note": "",
    "art_src": "sheet04_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "145",
@@ -1741,7 +3148,15 @@
    "sci_name": "Dromiidae",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 10.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "146",
@@ -1752,7 +3167,15 @@
    "sci_name": "Ostracoda",
    "art": "N",
    "art_key": "",
-   "note": "야간 · 발광 패충류"
+   "note": "야간 · 발광 패충류",
+   "length_cm": 0.3,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "일본",
+    "벨리즈",
+    "대한민국"
+   ]
   },
   {
    "no": "147",
@@ -1765,7 +3188,19 @@
    "art_key": "crownofthornsstarfish",
    "note": "원본 '가시배게' 수정 · 가시 독 주의",
    "art_src": "sheet20_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 35.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "호주",
+    "필리핀",
+    "인도네시아",
+    "몰디브",
+    "이집트",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "148",
@@ -1778,7 +3213,17 @@
    "art_key": "featherstar",
    "note": "원본 '깃털갯지렁이' 수정 (갯지렁이 아님)",
    "art_src": "sheet20_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "팔라우",
+    "몰디브",
+    "대한민국"
+   ]
   },
   {
    "no": "149",
@@ -1789,7 +3234,17 @@
    "sci_name": "Gorgonocephalidae",
    "art": "N",
    "art_key": "",
-   "note": "야간"
+   "note": "야간",
+   "length_cm": 100.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "몰디브",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "150",
@@ -1800,7 +3255,17 @@
    "sci_name": "Asthenosoma varium",
    "art": "N",
    "art_key": "",
-   "note": "독 주의"
+   "note": "독 주의",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "151",
@@ -1811,7 +3276,18 @@
    "sci_name": "Toxopneustes pileolus",
    "art": "N",
    "art_key": "",
-   "note": "원본 '독성게' · 맹독 주의"
+   "note": "원본 '독성게' · 맹독 주의",
+   "length_cm": 15.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "152",
@@ -1824,7 +3300,18 @@
    "art_key": "giantseacucumber",
    "note": "",
    "art_src": "sheet06_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 70.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "호주"
+   ]
   },
   {
    "no": "153",
@@ -1835,7 +3322,17 @@
    "sci_name": "Pseudocolochirus violaceus",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "호주"
+   ]
   },
   {
    "no": "154",
@@ -1848,7 +3345,11 @@
    "art_key": "braincoral",
    "note": "",
    "art_src": "sheet18_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 180.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": []
   },
   {
    "no": "155",
@@ -1861,7 +3362,16 @@
    "art_key": "staghorncoral",
    "note": "",
    "art_src": "sheet18_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "미국",
+    "벨리즈",
+    "멕시코",
+    "바하마"
+   ]
   },
   {
    "no": "156",
@@ -1874,7 +3384,16 @@
    "art_key": "elkhorncoral",
    "note": "",
    "art_src": "sheet18_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "벨리즈",
+    "멕시코",
+    "바하마",
+    "미국"
+   ]
   },
   {
    "no": "157",
@@ -1886,7 +3405,17 @@
    "art": "Y",
    "art_key": "bubblecoral",
    "note": "",
-   "art_src": "bubblecoral"
+   "art_src": "bubblecoral",
+   "length_cm": 100.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우"
+   ]
   },
   {
    "no": "158",
@@ -1899,7 +3428,18 @@
    "art_key": "mushroomcoral",
    "note": "",
    "art_src": "sheet18_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 25.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "159",
@@ -1910,7 +3450,17 @@
    "sci_name": "Millepora spp.",
    "art": "N",
    "art_key": "",
-   "note": "히드라충류 · 쏘임 주의"
+   "note": "히드라충류 · 쏘임 주의",
+   "length_cm": 60.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "호주",
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아"
+   ]
   },
   {
    "no": "160",
@@ -1923,7 +3473,18 @@
    "art_key": "tablecoral",
    "note": "",
    "art_src": "sheet18_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 150,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "161",
@@ -1936,7 +3497,17 @@
    "art_key": "seafan",
    "note": "",
    "art_src": "sheet18_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 120,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "팔라우",
+    "몰디브",
+    "대한민국"
+   ]
   },
   {
    "no": "162",
@@ -1947,7 +3518,18 @@
    "sci_name": "Ellisellidae",
    "art": "N",
    "art_key": "",
-   "note": ""
+   "note": "",
+   "length_cm": 300.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "팔라우",
+    "몰디브",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "163",
@@ -1960,7 +3542,18 @@
    "art_key": "carnationcoral",
    "note": "",
    "art_src": "sheet18_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "팔라우",
+    "피지",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "164",
@@ -1972,7 +3565,18 @@
    "art": "Y",
    "art_key": "leathercoral",
    "note": "",
-   "art_src": "leathercoral"
+   "art_src": "leathercoral",
+   "length_cm": 100.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "165",
@@ -1985,7 +3589,16 @@
    "art_key": "starpolyp",
    "note": "",
    "art_src": "sheet02_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "이집트",
+    "몰디브"
+   ]
   },
   {
    "no": "166",
@@ -1998,7 +3611,19 @@
    "art_key": "blackcoral",
    "note": "",
    "art_src": "sheet18_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 120,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "팔라우",
+    "이집트",
+    "몰디브",
+    "미국",
+    "대한민국"
+   ]
   },
   {
    "no": "167",
@@ -2011,7 +3636,16 @@
    "art_key": "pillarcoral",
    "note": "",
    "art_src": "sheet18_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 150,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "미국",
+    "벨리즈",
+    "멕시코",
+    "바하마"
+   ]
   },
   {
    "no": "168",
@@ -2022,7 +3656,16 @@
    "sci_name": "Discosoma spp.",
    "art": "N",
    "art_key": "",
-   "note": "산호말미잘목"
+   "note": "산호말미잘목",
+   "length_cm": 8.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "필리핀",
+    "인도네시아",
+    "몰디브"
+   ]
   },
   {
    "no": "169",
@@ -2035,7 +3678,17 @@
    "art_key": "upsidedownjellyfish",
    "note": "",
    "art_src": "sheet05_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "팔라우",
+    "필리핀",
+    "인도네시아",
+    "미국",
+    "이집트"
+   ]
   },
   {
    "no": "170",
@@ -2048,7 +3701,17 @@
    "art_key": "lionsmanejellyfish",
    "note": "쏘임 주의",
    "art_src": "sheet03_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 60,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "노르웨이",
+    "영국",
+    "캐나다",
+    "미국",
+    "대한민국"
+   ]
   },
   {
    "no": "171",
@@ -2061,7 +3724,19 @@
    "art_key": "boxjellyfish",
    "note": "맹독 · 접촉 금지",
    "art_src": "sheet03_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 20,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "호주",
+    "필리핀",
+    "태국",
+    "말레이시아",
+    "몰디브",
+    "인도네시아",
+    "일본"
+   ]
   },
   {
    "no": "172",
@@ -2074,7 +3749,16 @@
    "art_key": "bluebutton",
    "note": "해파리가 아닌 히드라충 군체",
    "art_src": "sheet20_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "일본",
+    "호주",
+    "대한민국"
+   ]
   },
   {
    "no": "173",
@@ -2085,7 +3769,16 @@
    "sci_name": "Aequorea spp.",
    "art": "N",
    "art_key": "",
-   "note": "원본 '발광해파리류' 대표 종"
+   "note": "원본 '발광해파리류' 대표 종",
+   "length_cm": 10.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "캐나다",
+    "미국",
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "174",
@@ -2098,7 +3791,14 @@
    "art_key": "giantgreenanemone",
    "note": "",
    "art_src": "sheet05_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 25.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "미국",
+    "캐나다"
+   ]
   },
   {
    "no": "175",
@@ -2111,7 +3811,19 @@
    "art_key": "carpetanemone",
    "note": "",
    "art_src": "sheet05_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "태국",
+    "이집트",
+    "일본"
+   ]
   },
   {
    "no": "176",
@@ -2124,7 +3836,18 @@
    "art_key": "bubbletipanemone",
    "note": "",
    "art_src": "sheet05_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "177",
@@ -2136,7 +3859,20 @@
    "art": "Y",
    "art_key": "giantclam",
    "note": "",
-   "art_src": "giantclam"
+   "art_src": "giantclam",
+   "length_cm": 60,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "말레이시아",
+    "몰디브",
+    "이집트",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "178",
@@ -2147,7 +3883,19 @@
    "sci_name": "Conus spp.",
    "art": "N",
    "art_key": "",
-   "note": "맹독 · 접촉 금지"
+   "note": "맹독 · 접촉 금지",
+   "length_cm": 15.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "몰디브",
+    "이집트",
+    "호주",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "179",
@@ -2160,7 +3908,13 @@
    "art_key": "beardedfireworm",
    "note": "접촉 주의",
    "art_src": "sheet02_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "벨리즈"
+   ]
   },
   {
    "no": "180",
@@ -2173,7 +3927,17 @@
    "art_key": "flatworm",
    "note": "",
    "art_src": "sheet02_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 8.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "몰디브",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "181",
@@ -2184,7 +3948,14 @@
    "sci_name": "Phalacrocoracidae",
    "art": "N",
    "art_key": "",
-   "note": "바닷새"
+   "note": "바닷새",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "에콰도르"
+   ]
   },
   {
    "no": "182",
@@ -2196,7 +3967,14 @@
    "art": "Y",
    "art_key": "abalone",
    "note": "",
-   "art_src": "abalone"
+   "art_src": "abalone",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "183",
@@ -2208,7 +3986,14 @@
    "art": "Y",
    "art_key": "anchovy",
    "note": "",
-   "art_src": "anchovy"
+   "art_src": "anchovy",
+   "length_cm": 15.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "184",
@@ -2220,7 +4005,14 @@
    "art": "Y",
    "art_key": "asiansheepsheadwrasse",
    "note": "",
-   "art_src": "asiansheepsheadwrasse"
+   "art_src": "asiansheepsheadwrasse",
+   "length_cm": 80.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "185",
@@ -2232,7 +4024,15 @@
    "art": "Y",
    "art_key": "atkamackerel",
    "note": "",
-   "art_src": "atkamackerel"
+   "art_src": "atkamackerel",
+   "length_cm": 45.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "186",
@@ -2244,7 +4044,14 @@
    "art": "Y",
    "art_key": "blackporgy",
    "note": "",
-   "art_src": "blackporgy"
+   "art_src": "blackporgy",
+   "length_cm": 45.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "187",
@@ -2256,7 +4063,14 @@
    "art": "Y",
    "art_key": "blackrockfish",
    "note": "",
-   "art_src": "blackrockfish"
+   "art_src": "blackrockfish",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "188",
@@ -2269,7 +4083,15 @@
    "art_key": "blackseabream",
    "note": "",
    "art_src": "blackseabream",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 40.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "영국",
+    "스페인",
+    "포르투갈"
+   ]
   },
   {
    "no": "189",
@@ -2282,7 +4104,20 @@
    "art_key": "bluedamselfish",
    "note": "",
    "art_src": "bluedamselfish",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 8.0,
+   "behavior": "hover",
+   "school": true,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "태국",
+    "팔라우",
+    "일본",
+    "호주"
+   ]
   },
   {
    "no": "190",
@@ -2294,7 +4129,14 @@
    "art": "Y",
    "art_key": "blueragworm",
    "note": "",
-   "art_src": "blueragworm"
+   "art_src": "blueragworm",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "191",
@@ -2307,7 +4149,14 @@
    "art_key": "calcareouspolychaete",
    "note": "",
    "art_src": "calcareouspolychaete",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 5.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "192",
@@ -2319,7 +4168,13 @@
    "art": "Y",
    "art_key": "cockle",
    "note": "",
-   "art_src": "cockle"
+   "art_src": "cockle",
+   "length_cm": 6.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "193",
@@ -2331,7 +4186,15 @@
    "art": "Y",
    "art_key": "cod",
    "note": "",
-   "art_src": "cod"
+   "art_src": "cod",
+   "length_cm": 80,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "194",
@@ -2343,7 +4206,14 @@
    "art": "Y",
    "art_key": "commonoctopus",
    "note": "",
-   "art_src": "commonoctopus"
+   "art_src": "commonoctopus",
+   "length_cm": 100.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "195",
@@ -2355,7 +4225,14 @@
    "art": "Y",
    "art_key": "congereel",
    "note": "",
-   "art_src": "congereel"
+   "art_src": "congereel",
+   "length_cm": 80,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "196",
@@ -2367,7 +4244,14 @@
    "art": "Y",
    "art_key": "cutlassfish",
    "note": "",
-   "art_src": "cutlassfish"
+   "art_src": "cutlassfish",
+   "length_cm": 100,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "197",
@@ -2379,7 +4263,14 @@
    "art": "Y",
    "art_key": "daggertoothpikeconger",
    "note": "",
-   "art_src": "daggertoothpikeconger"
+   "art_src": "daggertoothpikeconger",
+   "length_cm": 150.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "198",
@@ -2391,7 +4282,17 @@
    "art": "Y",
    "art_key": "dogfishshark",
    "note": "",
-   "art_src": "dogfishshark"
+   "art_src": "dogfishshark",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아",
+    "캐나다",
+    "미국"
+   ]
   },
   {
    "no": "199",
@@ -2404,7 +4305,14 @@
    "art_key": "duskydamselfish",
    "note": "",
    "art_src": "duskydamselfish",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 15.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "200",
@@ -2416,7 +4324,14 @@
    "art": "Y",
    "art_key": "eelpout",
    "note": "",
-   "art_src": "eelpout"
+   "art_src": "eelpout",
+   "length_cm": 50.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "201",
@@ -2428,7 +4343,14 @@
    "art": "Y",
    "art_key": "fatgreenling",
    "note": "",
-   "art_src": "fatgreenling"
+   "art_src": "fatgreenling",
+   "length_cm": 45.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "202",
@@ -2440,7 +4362,14 @@
    "art": "Y",
    "art_key": "fiddlercrab",
    "note": "",
-   "art_src": "fiddlercrab"
+   "art_src": "fiddlercrab",
+   "length_cm": 4.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "203",
@@ -2452,7 +4381,14 @@
    "art": "Y",
    "art_key": "filefish",
    "note": "",
-   "art_src": "filefish"
+   "art_src": "filefish",
+   "length_cm": 25.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "204",
@@ -2464,7 +4400,17 @@
    "art": "Y",
    "art_key": "flamingotonguesnail",
    "note": "",
-   "art_src": "flamingotonguesnail"
+   "art_src": "flamingotonguesnail",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "벨리즈",
+    "케이맨 제도",
+    "멕시코",
+    "바하마",
+    "미국"
+   ]
   },
   {
    "no": "205",
@@ -2476,7 +4422,14 @@
    "art": "Y",
    "art_key": "flatcrab",
    "note": "",
-   "art_src": "flatcrab"
+   "art_src": "flatcrab",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "206",
@@ -2488,7 +4441,14 @@
    "art": "Y",
    "art_key": "gizzardshad",
    "note": "",
-   "art_src": "gizzardshad"
+   "art_src": "gizzardshad",
+   "length_cm": 25.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "207",
@@ -2500,7 +4460,14 @@
    "art": "Y",
    "art_key": "grasspuffer",
    "note": "",
-   "art_src": "grasspuffer"
+   "art_src": "grasspuffer",
+   "length_cm": 15.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "208",
@@ -2512,7 +4479,17 @@
    "art": "Y",
    "art_key": "grayreefshark",
    "note": "",
-   "art_src": "grayreefshark"
+   "art_src": "grayreefshark",
+   "length_cm": 190.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "팔라우",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "이집트"
+   ]
   },
   {
    "no": "209",
@@ -2524,7 +4501,14 @@
    "art": "Y",
    "art_key": "greenling",
    "note": "",
-   "art_src": "greenling"
+   "art_src": "greenling",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "210",
@@ -2536,7 +4520,19 @@
    "art": "Y",
    "art_key": "hammercoral",
    "note": "",
-   "art_src": "hammercoral"
+   "art_src": "hammercoral",
+   "length_cm": 40,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "211",
@@ -2548,7 +4544,14 @@
    "art": "Y",
    "art_key": "hardclam",
    "note": "",
-   "art_src": "hardclam"
+   "art_src": "hardclam",
+   "length_cm": 9.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "212",
@@ -2561,7 +4564,13 @@
    "art_key": "hermitcrab",
    "note": "",
    "art_src": "hermitcrab",
-   "review": "image_name_mismatch"
+   "review": "image_name_mismatch",
+   "length_cm": 5.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "213",
@@ -2573,7 +4582,16 @@
    "art": "Y",
    "art_key": "herring",
    "note": "",
-   "art_src": "herring"
+   "art_src": "herring",
+   "length_cm": 35.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아",
+    "캐나다"
+   ]
   },
   {
    "no": "214",
@@ -2585,7 +4603,14 @@
    "art": "Y",
    "art_key": "horsemackerel",
    "note": "",
-   "art_src": "horsemackerel"
+   "art_src": "horsemackerel",
+   "length_cm": 35.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "215",
@@ -2597,7 +4622,14 @@
    "art": "Y",
    "art_key": "japanesebullheadshark",
    "note": "",
-   "art_src": "japanesebullheadshark"
+   "art_src": "japanesebullheadshark",
+   "length_cm": 120.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "216",
@@ -2609,7 +4641,14 @@
    "art": "Y",
    "art_key": "japanesecommonsquid",
    "note": "",
-   "art_src": "japanesecommonsquid"
+   "art_src": "japanesecommonsquid",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "217",
@@ -2621,7 +4660,14 @@
    "art": "Y",
    "art_key": "koreanrockfish",
    "note": "",
-   "art_src": "koreanrockfish"
+   "art_src": "koreanrockfish",
+   "length_cm": 45.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "218",
@@ -2633,7 +4679,14 @@
    "art": "Y",
    "art_key": "longarmoctopus",
    "note": "",
-   "art_src": "longarmoctopus"
+   "art_src": "longarmoctopus",
+   "length_cm": 70.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "219",
@@ -2645,7 +4698,14 @@
    "art": "Y",
    "art_key": "mackerel",
    "note": "",
-   "art_src": "mackerel"
+   "art_src": "mackerel",
+   "length_cm": 40.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "220",
@@ -2657,7 +4717,18 @@
    "art": "Y",
    "art_key": "makoshark",
    "note": "",
-   "art_src": "makoshark"
+   "art_src": "makoshark",
+   "length_cm": 300.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "남아프리카공화국",
+    "멕시코",
+    "미국",
+    "뉴질랜드",
+    "팔라우",
+    "대한민국"
+   ]
   },
   {
    "no": "221",
@@ -2669,7 +4740,14 @@
    "art": "Y",
    "art_key": "manilaclam",
    "note": "",
-   "art_src": "manilaclam"
+   "art_src": "manilaclam",
+   "length_cm": 5.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "222",
@@ -2681,7 +4759,20 @@
    "art": "Y",
    "art_key": "massivecoral",
    "note": "",
-   "art_src": "massivecoral"
+   "art_src": "massivecoral",
+   "length_cm": 150,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "호주",
+    "일본",
+    "미국"
+   ]
   },
   {
    "no": "223",
@@ -2694,7 +4785,14 @@
    "art_key": "meagre",
    "note": "",
    "art_src": "meagre",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 80.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "224",
@@ -2706,7 +4804,13 @@
    "art": "Y",
    "art_key": "mullet",
    "note": "",
-   "art_src": "mullet"
+   "art_src": "mullet",
+   "length_cm": 60.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "225",
@@ -2718,7 +4822,14 @@
    "art": "Y",
    "art_key": "oyster",
    "note": "",
-   "art_src": "oyster"
+   "art_src": "oyster",
+   "length_cm": 20.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "226",
@@ -2730,7 +4841,15 @@
    "art": "Y",
    "art_key": "pacificsaury",
    "note": "",
-   "art_src": "pacificsaury"
+   "art_src": "pacificsaury",
+   "length_cm": 35.0,
+   "behavior": "cruise",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "227",
@@ -2742,7 +4861,14 @@
    "art": "Y",
    "art_key": "penshell",
    "note": "",
-   "art_src": "penshell"
+   "art_src": "penshell",
+   "length_cm": 30.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "228",
@@ -2754,7 +4880,18 @@
    "art": "Y",
    "art_key": "platecoral",
    "note": "",
-   "art_src": "platecoral"
+   "art_src": "platecoral",
+   "length_cm": 100,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "몰디브",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "229",
@@ -2766,7 +4903,15 @@
    "art": "Y",
    "art_key": "pollack",
    "note": "",
-   "art_src": "pollack"
+   "art_src": "pollack",
+   "length_cm": 60.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "러시아",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "230",
@@ -2778,7 +4923,16 @@
    "art": "Y",
    "art_key": "pulsingxenia",
    "note": "",
-   "art_src": "pulsingxenia"
+   "art_src": "pulsingxenia",
+   "length_cm": 15.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "이집트",
+    "인도네시아",
+    "필리핀",
+    "호주"
+   ]
   },
   {
    "no": "231",
@@ -2790,7 +4944,14 @@
    "art": "Y",
    "art_key": "rainbowwrasse",
    "note": "",
-   "art_src": "rainbowwrasse"
+   "art_src": "rainbowwrasse",
+   "length_cm": 25.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "232",
@@ -2803,7 +4964,14 @@
    "art_key": "razorclam",
    "note": "",
    "art_src": "razorclam",
-   "review": "image_name_mismatch"
+   "review": "image_name_mismatch",
+   "length_cm": 12.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "233",
@@ -2815,7 +4983,15 @@
    "art": "Y",
    "art_key": "redkingcrab",
    "note": "",
-   "art_src": "redkingcrab"
+   "art_src": "redkingcrab",
+   "length_cm": 120,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "러시아",
+    "일본",
+    "노르웨이"
+   ]
   },
   {
    "no": "234",
@@ -2827,7 +5003,14 @@
    "art": "Y",
    "art_key": "redseabream",
    "note": "",
-   "art_src": "redseabream"
+   "art_src": "redseabream",
+   "length_cm": 60.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "235",
@@ -2839,7 +5022,14 @@
    "art": "Y",
    "art_key": "rivercrab",
    "note": "",
-   "art_src": "rivercrab"
+   "art_src": "rivercrab",
+   "length_cm": 8.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "236",
@@ -2851,7 +5041,14 @@
    "art": "Y",
    "art_key": "rockcrab",
    "note": "",
-   "art_src": "rockcrab"
+   "art_src": "rockcrab",
+   "length_cm": 4.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "237",
@@ -2863,7 +5060,15 @@
    "art": "Y",
    "art_key": "sandlance",
    "note": "",
-   "art_src": "sandlance"
+   "art_src": "sandlance",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": true,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "238",
@@ -2875,7 +5080,15 @@
    "art": "Y",
    "art_key": "scallop",
    "note": "",
-   "art_src": "scallop"
+   "art_src": "scallop",
+   "length_cm": 20.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "239",
@@ -2887,7 +5100,18 @@
    "art": "Y",
    "art_key": "scrollcoral",
    "note": "",
-   "art_src": "scrollcoral"
+   "art_src": "scrollcoral",
+   "length_cm": 100,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "240",
@@ -2899,7 +5123,14 @@
    "art": "Y",
    "art_key": "seabass",
    "note": "",
-   "art_src": "seabass"
+   "art_src": "seabass",
+   "length_cm": 80.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "241",
@@ -2911,7 +5142,15 @@
    "art": "Y",
    "art_key": "seacucumberworm",
    "note": "",
-   "art_src": "seacucumberworm"
+   "art_src": "seacucumberworm",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "242",
@@ -2924,7 +5163,14 @@
    "art_key": "seahare",
    "note": "",
    "art_src": "seahare",
-   "review": "image_name_mismatch"
+   "review": "image_name_mismatch",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "243",
@@ -2936,7 +5182,18 @@
    "art": "Y",
    "art_key": "silkyshark",
    "note": "",
-   "art_src": "silkyshark"
+   "art_src": "silkyshark",
+   "length_cm": 250.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "이집트",
+    "멕시코",
+    "코스타리카",
+    "에콰도르",
+    "쿠바",
+    "몰디브"
+   ]
   },
   {
    "no": "244",
@@ -2948,7 +5205,14 @@
    "art": "Y",
    "art_key": "sillagolike",
    "note": "",
-   "art_src": "sillagolike"
+   "art_src": "sillagolike",
+   "length_cm": 25.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "245",
@@ -2960,7 +5224,14 @@
    "art": "Y",
    "art_key": "starspottedshark",
    "note": "",
-   "art_src": "starspottedshark"
+   "art_src": "starspottedshark",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "246",
@@ -2972,7 +5243,11 @@
    "art": "Y",
    "art_key": "stripedbeakperch",
    "note": "",
-   "art_src": "stripedbeakperch"
+   "art_src": "stripedbeakperch",
+   "length_cm": 50.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": []
   },
   {
    "no": "247",
@@ -2985,7 +5260,11 @@
    "art_key": "stripedseabream",
    "note": "",
    "art_src": "stripedseabream",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 40.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": []
   },
   {
    "no": "248",
@@ -2997,7 +5276,13 @@
    "art": "Y",
    "art_key": "threshershark",
    "note": "",
-   "art_src": "threshershark"
+   "art_src": "threshershark",
+   "length_cm": 500.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "249",
@@ -3009,7 +5294,14 @@
    "art": "Y",
    "art_key": "tigerpuffer",
    "note": "",
-   "art_src": "tigerpuffer"
+   "art_src": "tigerpuffer",
+   "length_cm": 70.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "250",
@@ -3021,7 +5313,19 @@
    "art": "Y",
    "art_key": "torchcoral",
    "note": "",
-   "art_src": "torchcoral"
+   "art_src": "torchcoral",
+   "length_cm": 60.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "251",
@@ -3033,7 +5337,14 @@
    "art": "Y",
    "art_key": "tritonshell",
    "note": "",
-   "art_src": "tritonshell"
+   "art_src": "tritonshell",
+   "length_cm": 25.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "252",
@@ -3045,7 +5356,17 @@
    "art": "Y",
    "art_key": "tubespong",
    "note": "",
-   "art_src": "tubespong"
+   "art_src": "tubespong",
+   "length_cm": 40,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우"
+   ]
   },
   {
    "no": "253",
@@ -3057,7 +5378,14 @@
    "art": "Y",
    "art_key": "turbanshell",
    "note": "",
-   "art_src": "turbanshell"
+   "art_src": "turbanshell",
+   "length_cm": 10.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "254",
@@ -3070,7 +5398,14 @@
    "art_key": "webfootedcrab",
    "note": "",
    "art_src": "webfootedcrab",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 10.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "255",
@@ -3082,7 +5417,14 @@
    "art": "Y",
    "art_key": "webfootoctopus",
    "note": "",
-   "art_src": "webfootoctopus"
+   "art_src": "webfootoctopus",
+   "length_cm": 25.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "256",
@@ -3095,7 +5437,15 @@
    "art_key": "weever",
    "note": "",
    "art_src": "weever",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "영국",
+    "스페인",
+    "포르투갈"
+   ]
   },
   {
    "no": "257",
@@ -3107,7 +5457,14 @@
    "art": "Y",
    "art_key": "whitefootedcrab",
    "note": "",
-   "art_src": "whitefootedcrab"
+   "art_src": "whitefootedcrab",
+   "length_cm": 2.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "258",
@@ -3120,7 +5477,14 @@
    "art_key": "yellowfiddlercrab",
    "note": "",
    "art_src": "yellowfiddlercrab",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 1.5,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "259",
@@ -3133,7 +5497,11 @@
    "art_key": "yellowfinseabream",
    "note": "",
    "art_src": "yellowfinseabream",
-   "review": "name_check"
+   "review": "name_check",
+   "length_cm": 40.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": []
   },
   {
    "no": "260",
@@ -3146,7 +5514,18 @@
    "art_key": "bluestripepipefish",
    "note": "",
    "art_src": "sheet02_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 7.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "미국",
+    "일본"
+   ]
   },
   {
    "no": "261",
@@ -3159,7 +5538,17 @@
    "art_key": "hairyfrogfish",
    "note": "",
    "art_src": "sheet02_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 22.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "호주"
+   ]
   },
   {
    "no": "262",
@@ -3172,7 +5561,18 @@
    "art_key": "wartyfrogfish",
    "note": "",
    "art_src": "sheet02_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "멕시코",
+    "말레이시아",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "263",
@@ -3185,7 +5585,13 @@
    "art_key": "combjelly",
    "note": "",
    "art_src": "sheet03_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "264",
@@ -3198,7 +5604,14 @@
    "art_key": "bluefirejellyfish",
    "note": "",
    "art_src": "sheet03_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 20.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "영국",
+    "노르웨이"
+   ]
   },
   {
    "no": "265",
@@ -3211,7 +5624,17 @@
    "art_key": "coconutcrab",
    "note": "",
    "art_src": "sheet04_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "바누아투",
+    "팔라우",
+    "필리핀",
+    "인도네시아",
+    "일본"
+   ]
   },
   {
    "no": "266",
@@ -3224,7 +5647,18 @@
    "art_key": "portuguesemanowar",
    "note": "",
    "art_src": "sheet05_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 25,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "호주",
+    "팔라우",
+    "미국",
+    "필리핀",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "267",
@@ -3237,7 +5671,18 @@
    "art_key": "spottedjellyfish",
    "note": "",
    "art_src": "sheet05_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 50.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "호주",
+    "일본",
+    "미국",
+    "멕시코"
+   ]
   },
   {
    "no": "268",
@@ -3250,7 +5695,14 @@
    "art_key": "redknobseastar",
    "note": "",
    "art_src": "sheet06_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "마다가스카르",
+    "몰디브"
+   ]
   },
   {
    "no": "269",
@@ -3263,7 +5715,16 @@
    "art_key": "northernpacificseastar",
    "note": "",
    "art_src": "sheet06_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아",
+    "호주"
+   ]
   },
   {
    "no": "270",
@@ -3276,7 +5737,14 @@
    "art_key": "purpleseaurchin",
    "note": "",
    "art_src": "sheet06_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 6.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "271",
@@ -3289,7 +5757,14 @@
    "art_key": "shortspinedseaurchin",
    "note": "",
    "art_src": "sheet06_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 5.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "272",
@@ -3302,7 +5777,19 @@
    "art_key": "cushionstar",
    "note": "",
    "art_src": "sheet06_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 25.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "273",
@@ -3315,7 +5802,19 @@
    "art_key": "longspinedseaurchin",
    "note": "",
    "art_src": "sheet06_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 9.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "태국",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "274",
@@ -3328,7 +5827,19 @@
    "art_key": "chocolatechipseastar",
    "note": "",
    "art_src": "sheet06_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "태국",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "275",
@@ -3341,7 +5852,14 @@
    "art_key": "skate",
    "note": "",
    "art_src": "sheet08_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 60.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "276",
@@ -3354,7 +5872,14 @@
    "art_key": "finlessporpoise",
    "note": "",
    "art_src": "sheet10_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "277",
@@ -3367,7 +5892,14 @@
    "art_key": "graywhale",
    "note": "",
    "art_src": "sheet10_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 1500.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "대한민국"
+   ]
   },
   {
    "no": "278",
@@ -3380,7 +5912,17 @@
    "art_key": "falsekillerwhale",
    "note": "",
    "art_src": "sheet10_06",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 600.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "미국",
+    "일본",
+    "필리핀",
+    "인도네시아",
+    "몰디브"
+   ]
   },
   {
    "no": "279",
@@ -3393,7 +5935,14 @@
    "art_key": "japanesespanishmackerel",
    "note": "",
    "art_src": "sheet14_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "280",
@@ -3406,7 +5955,15 @@
    "art_key": "tarpon",
    "note": "",
    "art_src": "sheet14_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "벨리즈",
+    "멕시코",
+    "미국"
+   ]
   },
   {
    "no": "281",
@@ -3419,7 +5976,15 @@
    "art_key": "bandedcoralshrimp",
    "note": "",
    "art_src": "sheet14_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 7.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "이집트",
+    "대한민국"
+   ]
   },
   {
    "no": "282",
@@ -3432,7 +5997,15 @@
    "art_key": "japaneseseacucumber",
    "note": "",
    "art_src": "sheet14_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "283",
@@ -3445,7 +6018,19 @@
    "art_key": "moorishidol",
    "note": "",
    "art_src": "sheet15_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 23.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "미국",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "284",
@@ -3458,7 +6043,13 @@
    "art_key": "cardinalfish",
    "note": "",
    "art_src": "sheet15_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 12.0,
+   "behavior": "hover",
+   "school": true,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "285",
@@ -3471,7 +6062,18 @@
    "art_key": "longnosehawkfish",
    "note": "",
    "art_src": "sheet15_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 13.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "팔라우",
+    "일본"
+   ]
   },
   {
    "no": "286",
@@ -3484,7 +6086,17 @@
    "art_key": "flyinggurnard",
    "note": "",
    "art_src": "sheet15_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "이집트",
+    "인도네시아",
+    "필리핀",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "287",
@@ -3497,7 +6109,17 @@
    "art_key": "pacificwhitesideddolphin",
    "note": "",
    "art_src": "sheet16_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 250.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아",
+    "캐나다",
+    "미국"
+   ]
   },
   {
    "no": "288",
@@ -3510,7 +6132,15 @@
    "art_key": "beluga",
    "note": "",
    "art_src": "sheet16_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 550.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "캐나다",
+    "러시아",
+    "노르웨이"
+   ]
   },
   {
    "no": "289",
@@ -3523,7 +6153,14 @@
    "art_key": "stripeddolphin",
    "note": "",
    "art_src": "sheet17_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 260.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "일본",
+    "필리핀"
+   ]
   },
   {
    "no": "290",
@@ -3536,7 +6173,14 @@
    "art_key": "europeanlobster",
    "note": "",
    "art_src": "sheet19_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 50.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "영국",
+    "노르웨이"
+   ]
   },
   {
    "no": "291",
@@ -3549,7 +6193,16 @@
    "art_key": "gianttigerprawn",
    "note": "",
    "art_src": "sheet19_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "태국",
+    "인도네시아",
+    "필리핀",
+    "호주"
+   ]
   },
   {
    "no": "292",
@@ -3562,7 +6215,13 @@
    "art_key": "fleshyprawn",
    "note": "",
    "art_src": "sheet19_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 25.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "293",
@@ -3575,7 +6234,15 @@
    "art_key": "norwaylobster",
    "note": "",
    "art_src": "sheet19_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 24.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "영국",
+    "아이슬란드",
+    "노르웨이"
+   ]
   },
   {
    "no": "294",
@@ -3588,7 +6255,14 @@
    "art_key": "japanesebluecrab",
    "note": "",
    "art_src": "sheet19_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 20.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "295",
@@ -3601,7 +6275,16 @@
    "art_key": "snowcrab",
    "note": "",
    "art_src": "sheet19_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아",
+    "캐나다"
+   ]
   },
   {
    "no": "296",
@@ -3614,7 +6297,19 @@
    "art_key": "blueseastar",
    "note": "",
    "art_src": "sheet20_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "호주",
+    "일본"
+   ]
   },
   {
    "no": "297",
@@ -3627,7 +6322,18 @@
    "art_key": "barrelsponge",
    "note": "",
    "art_src": "sheet20_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 180.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "팔라우",
+    "호주"
+   ]
   },
   {
    "no": "298",
@@ -3640,7 +6346,16 @@
    "art_key": "christmastreeworm",
    "note": "",
    "art_src": "sheet20_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.8,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "필리핀",
+    "인도네시아",
+    "몰디브",
+    "이집트"
+   ]
   },
   {
    "no": "299",
@@ -3653,7 +6368,13 @@
    "art_key": "moonjelly",
    "note": "",
    "art_src": "sheet20_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 30.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "300",
@@ -3666,7 +6387,18 @@
    "art_key": "oceansunfish",
    "note": "",
    "art_src": "sheet21_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 180.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "팔라우",
+    "미국",
+    "포르투갈",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "301",
@@ -3679,7 +6411,18 @@
    "art_key": "yellowfintuna",
    "note": "",
    "art_src": "sheet21_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "몰디브",
+    "필리핀",
+    "인도네시아",
+    "남아프리카공화국",
+    "팔라우"
+   ]
   },
   {
    "no": "302",
@@ -3692,7 +6435,17 @@
    "art_key": "sailfish",
    "note": "",
    "art_src": "sheet21_03",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 300.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "멕시코",
+    "남아프리카공화국",
+    "몰디브",
+    "일본",
+    "대한민국"
+   ]
   },
   {
    "no": "303",
@@ -3705,7 +6458,16 @@
    "art_key": "bluemarlin",
    "note": "",
    "art_src": "sheet21_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 400.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "미국",
+    "멕시코",
+    "모리셔스",
+    "일본"
+   ]
   },
   {
    "no": "304",
@@ -3718,7 +6480,13 @@
    "art_key": "mahimahi",
    "note": "",
    "art_src": "sheet21_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "305",
@@ -3731,7 +6499,16 @@
    "art_key": "wahoo",
    "note": "",
    "art_src": "sheet21_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 170.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "몰디브",
+    "멕시코",
+    "바하마",
+    "미국"
+   ]
   },
   {
    "no": "306",
@@ -3744,7 +6521,13 @@
    "art_key": "brittlestar",
    "note": "",
    "art_src": "sheet22_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "307",
@@ -3757,7 +6540,15 @@
    "art_key": "seapineapple",
    "note": "",
    "art_src": "sheet22_07",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 18.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "러시아"
+   ]
   },
   {
    "no": "308",
@@ -3770,7 +6561,13 @@
    "art_key": "acornbarnacle",
    "note": "",
    "art_src": "sheet22_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 3.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국"
+   ]
   },
   {
    "no": "309",
@@ -3783,7 +6580,14 @@
    "art_key": "koreanmussel",
    "note": "",
    "art_src": "sheet22_09",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 15.0,
+   "behavior": "fixed",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "310",
@@ -3796,7 +6600,18 @@
    "art_key": "yellowtailamberjack",
    "note": "",
    "art_src": "sheet23_01",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 150.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "호주",
+    "뉴질랜드",
+    "남아프리카공화국",
+    "미국"
+   ]
   },
   {
    "no": "311",
@@ -3809,7 +6624,14 @@
    "art_key": "japaneseamberjack",
    "note": "",
    "art_src": "sheet23_02",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 100.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "312",
@@ -3822,7 +6644,14 @@
    "art_key": "redspottedgrouper",
    "note": "",
    "art_src": "sheet23_04",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 40.0,
+   "behavior": "hover",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본"
+   ]
   },
   {
    "no": "313",
@@ -3835,7 +6664,16 @@
    "art_key": "pacificbluefintuna",
    "note": "",
    "art_src": "sheet23_05",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 200.0,
+   "behavior": "cruise",
+   "school": false,
+   "regions": [
+    "대한민국",
+    "일본",
+    "미국",
+    "멕시코"
+   ]
   },
   {
    "no": "314",
@@ -3848,7 +6686,17 @@
    "art_key": "wunderpusoctopus",
    "note": "",
    "art_src": "sheet24_08",
-   "review": "ai_guess"
+   "review": "ai_guess",
+   "length_cm": 23.0,
+   "behavior": "bottom",
+   "school": false,
+   "regions": [
+    "인도네시아",
+    "필리핀",
+    "말레이시아",
+    "몰디브",
+    "바누아투"
+   ]
   }
  ]
 }

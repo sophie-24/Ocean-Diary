@@ -2,46 +2,63 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { useIsFocused } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
+import { setAudioModeAsync, useAudioPlayer, type AudioPlayer } from "expo-audio";
 
 /**
- * Ambient sea sound for the 나의 바다 tanks. Off by default; the diver's choice is remembered.
- * Both tracks are pre-cut to loop seamlessly (tail cross-faded into the head).
+ * Ambient sea sound for 나의 바다. Off by default; the diver's choice (스쿠버 / 물방울 / 끄기) is remembered.
+ * Nothing plays until the diver picks a track. Both tracks are pre-cut to loop seamlessly.
  */
 export type OceanTrack = "bubbles" | "scuba";
+export type SeaSoundChoice = OceanTrack | "off";
 
 const SOURCES: Record<OceanTrack, number> = {
   bubbles: require("../../../assets/sounds/bubbles.m4a"),
   scuba: require("../../../assets/sounds/scuba.m4a"),
 };
 
+export const SOUND_LABEL: Record<SeaSoundChoice, string> = { scuba: "스쿠버 호흡음", bubbles: "물방울 소리", off: "끄기" };
+
 const KEY = "mola:sea-sound";
 const VOLUME = 0.6;
 const FADE_MS = 500;
 
-let enabled = false;
+let choice: SeaSoundChoice = "off";
+/** Last track that was on, so the old tanks' on/off toggle can bring it back. */
+let lastTrack: OceanTrack = "bubbles";
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+const parse = (v: string | null): SeaSoundChoice => (v === "scuba" || v === "bubbles" ? v : "off");
+
 void AsyncStorage.getItem(KEY)
   .then((v) => {
-    enabled = v === "on";
+    // Older builds stored "on"/"off". "on" maps to off: sound starts only after an explicit pick.
+    choice = parse(v);
+    if (choice !== "off") lastTrack = choice;
     loaded = true;
     emit();
   })
-  .catch(() => undefined);
+  .catch(() => {
+    loaded = true;
+    emit();
+  });
 
 export const oceanSound = {
-  get: () => enabled && loaded,
-  toggle() {
-    enabled = !enabled;
-    void AsyncStorage.setItem(KEY, enabled ? "on" : "off").catch(() => undefined);
+  get: (): SeaSoundChoice => (loaded ? choice : "off"),
+  set(next: SeaSoundChoice) {
+    choice = next;
+    loaded = true;
+    if (next !== "off") lastTrack = next;
+    void AsyncStorage.setItem(KEY, next).catch(() => undefined);
     emit();
+  },
+  toggle() {
+    oceanSound.set(choice === "off" ? lastTrack : "off");
   },
   subscribe(l: () => void) {
     listeners.add(l);
-    return () => listeners.delete(l);
+    return () => void listeners.delete(l);
   },
 };
 
@@ -53,11 +70,8 @@ function ensureAudioMode() {
   void setAudioModeAsync({ playsInSilentMode: false, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => undefined);
 }
 
-/** Plays `track` while the sound is on, this screen is focused and the app is in the foreground. */
-export function useOceanSound(track: OceanTrack) {
-  const on = useSyncExternalStore(oceanSound.subscribe, oceanSound.get, oceanSound.get);
-  const focused = useIsFocused();
-  const player = useAudioPlayer(SOURCES[track]);
+/** Plays `player` (with a short fade-in) while `shouldPlay` and the app is in the foreground. */
+function useFadePlayer(player: AudioPlayer, shouldPlay: boolean) {
   const fade = useRef<ReturnType<typeof setInterval> | null>(null);
   const appActive = useRef(AppState.currentState === "active");
 
@@ -68,8 +82,7 @@ export function useOceanSound(track: OceanTrack) {
   useEffect(() => {
     const apply = () => {
       if (fade.current) clearInterval(fade.current);
-      const shouldPlay = on && loaded && focused && appActive.current;
-      if (shouldPlay) {
+      if (shouldPlay && appActive.current) {
         ensureAudioMode();
         player.volume = 0;
         player.play();
@@ -92,7 +105,30 @@ export function useOceanSound(track: OceanTrack) {
       sub.remove();
       if (fade.current) clearInterval(fade.current);
     };
-  }, [on, focused, player]);
+  }, [shouldPlay, player]);
+}
 
+export function useSeaSoundChoice(): SeaSoundChoice {
+  return useSyncExternalStore(oceanSound.subscribe, oceanSound.get, oceanSound.get);
+}
+
+/** Home sea: plays the chosen track while `active` (home focused, sheet not fully up). */
+export function useSeaSound(active: boolean) {
+  const current = useSeaSoundChoice();
+  const focused = useIsFocused();
+  const scuba = useAudioPlayer(SOURCES.scuba);
+  const bubbles = useAudioPlayer(SOURCES.bubbles);
+  useFadePlayer(scuba, current === "scuba" && focused && active);
+  useFadePlayer(bubbles, current === "bubbles" && focused && active);
+  return { choice: current, set: oceanSound.set };
+}
+
+/** Old tanks (Phase 2, entry points hidden): plays `track` while any sound is on and the screen is focused. */
+export function useOceanSound(track: OceanTrack) {
+  const current = useSeaSoundChoice();
+  const focused = useIsFocused();
+  const player = useAudioPlayer(SOURCES[track]);
+  const on = current !== "off";
+  useFadePlayer(player, on && focused);
   return { on, toggle: oceanSound.toggle };
 }

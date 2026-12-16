@@ -349,3 +349,30 @@ class UserReport(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")  # pending | approved | rejected
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AppEvent(Base):
+    """Product-metrics event from the app (POST /v1/events). Names come from an allow-list; props stay small."""
+
+    __tablename__ = "app_events"
+    __table_args__ = (
+        Index("ix_app_events_user_created", "user_id", "created_at"),
+        Index("ix_app_events_name_created", "name", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    props: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class UserProfile(Base):
+    """Small per-user app profile. starter_species_no = 첫 친구 picked in onboarding (not counted in 도감)."""
+
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    starter_species_no: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

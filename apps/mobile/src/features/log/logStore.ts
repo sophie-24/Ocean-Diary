@@ -21,6 +21,8 @@ export type DiveLog = {
   date: string; // YYYY-MM-DD
   region: string;
   point: string;
+  /** Country of the linked 명소, when the log has one (Korean name, as in countries.ts). */
+  siteCountry?: string;
   title: string;
   summary: string;
   coverKind: CritterKind;

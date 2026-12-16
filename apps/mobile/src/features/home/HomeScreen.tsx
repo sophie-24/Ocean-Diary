@@ -1,216 +1,163 @@
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { Critter } from "../../components/Critter";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { GearIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
-import { useMemo } from "react";
-import { SPECIES, SPECIES_BY_NO } from "../../data/species";
-import { SPECIES_FACTS } from "../../data/facts";
 import { useAuth } from "../../api/auth";
-import { useCollection } from "../../api/queries";
+import { useCollection, useDiveLogs } from "../../api/queries";
 import { colors } from "../../theme/tokens";
+import { track } from "../../lib/analytics";
+import { useOnboarding } from "../onboarding/onboardingStore";
+import { SeaView } from "../sea/SeaView";
+import { CreatureCard, SeaToast, SoundPill } from "../sea/SeaCards";
+import { useSeaSound } from "../sea/oceanSound";
+import { useStarter } from "../sea/starterStore";
+import { lastDiveCountry, latestLog, useNewResidents, useSeaCast } from "../sea/useSea";
+import type { SeaActor } from "../sea/composeSea";
+import { HomeSheet, HomeSheetContent, SHEET_PEEK, type SheetSnap } from "./HomeSheet";
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-const daysAgo = (iso: string) => {
-  const d = Math.round((Date.now() - new Date(`${iso.slice(0, 10)}T00:00:00`).getTime()) / 86_400_000);
-  return d <= 0 ? "오늘" : d === 1 ? "어제" : d < 30 ? `${d}일 전` : iso.slice(0, 10).replace(/-/g, ".");
-};
-
+/**
+ * Home = 나의 바다: one full-screen sea (mockups 2-1, 3-2, 3-3) with the logbook summary in a sheet below.
+ * Met species swim as vivid residents, unmet ones as faded visitors, so the sea is full from day one.
+ */
 export function HomeScreen() {
   const router = useRouter();
-  const { nickname: savedNickname } = useAuth();
-  const { data: collection } = useCollection();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const { nickname: savedNickname, userId } = useAuth();
   const nickname = savedNickname ?? "다이버";
+  const { data: collection } = useCollection();
+  const { data: logData } = useDiveLogs();
+  const { starterNo } = useStarter(userId);
+  const onboarding = useOnboarding();
 
-  const marks = useMemo(() => [...(collection?.values() ?? [])], [collection]);
-  // 오늘의 바다 친구: an illustrated species not met yet, rotating daily (written-up species first).
-  const today = new Date();
-  const friend = useMemo(() => {
-    const unmet = SPECIES.filter((s) => s.art && !collection?.has(s.no));
-    const pool = unmet.filter((s) => SPECIES_FACTS[s.no]).length ? unmet.filter((s) => SPECIES_FACTS[s.no]) : unmet;
-    const day = Math.floor(today.getTime() / 86_400_000);
-    return pool.length ? pool[day % pool.length] : undefined;
+  const logs = logData?.logs;
+  const latest = useMemo(() => latestLog(logs), [logs]);
+  const country = useMemo(() => lastDiveCountry(logs), [logs]);
+  const sea = useSeaCast({ collection, starterNo, country });
+
+  const [snap, setSnap] = useState<SheetSnap>("peek");
+  const [selected, setSelected] = useState<SeaActor | null>(null);
+  const [area, setArea] = useState(0);
+
+  // Motion and sound stop when home is hidden, the sheet is fully up, or the intro is on top.
+  const active = focused && snap !== "full" && !onboarding.open;
+  const sound = useSeaSound(active);
+
+  // New residents: glow once + toast.
+  const { fresh, clear } = useNewResidents(userId, collection, focused && !onboarding.open);
+  const glowIds = useMemo(() => new Set(sea.actors.filter((a) => fresh.has(a.no) && a.role !== "visitor").map((a) => a.id)), [sea.actors, fresh]);
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!fresh.size) return;
+    setToast(`새 주민 ${fresh.size}종이 이사 왔어요`);
+    track("sea_new_residents_shown", { count: fresh.size });
+    const t = setTimeout(() => {
+      setToast(null);
+      clear();
+    }, 2600);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collection]);
-  const facts = friend ? SPECIES_FACTS[friend.no] : undefined;
-  const recent = useMemo(
-    () => marks.filter((m) => SPECIES_BY_NO[m.no]?.art).sort((a, b) => b.latestSeen.localeCompare(a.latestSeen)).slice(0, 6),
-    [marks],
+  }, [fresh]);
+
+  // sea_view / sea_leave with dwell time.
+  const counts = useRef({ residents: 0, visitors: 0 });
+  counts.current = { residents: sea.residents, visitors: sea.visitors };
+  useFocusEffect(
+    useCallback(() => {
+      const started = Date.now();
+      track("sea_view", { residents: counts.current.residents, visitors: counts.current.visitors });
+      return () => {
+        track("sea_leave", { duration_ms: Date.now() - started });
+        setSelected(null);
+      };
+    }, []),
   );
 
+  const onPressActor = useCallback((a: SeaActor) => {
+    setSelected(a);
+    track("sea_creature_tap", { species_no: a.no, role: a.role });
+  }, []);
+
+  const label = latest ? `나의 바다 · ${latest.point || latest.region}` : "나의 바다";
+  const peekTitle = latest ? `최근 다이빙 · ${latest.point || latest.region}` : "첫 다이빙 기록하기";
+  const headerH = insets.top + 150;
+  const sheetH = Math.max(SHEET_PEEK + 40, area - insets.top - 56);
+  const aboveSheet = SHEET_PEEK + 12;
+
   return (
-    <SafeAreaView edges={["top"]} style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Txt accessibilityRole="header" size={26} weight="bold" tracking={-0.02}>
-              {nickname}님의 바다
+    <View style={styles.root} onLayout={(e) => setArea(e.nativeEvent.layout.height)}>
+      {/* The reef ends just under the sheet's rounded top. */}
+      <View style={[styles.seaBox, { bottom: SHEET_PEEK - 18 }]}>
+        <SeaView actors={sea.actors} active={active} onPressActor={onPressActor} glowIds={glowIds} />
+      </View>
+
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: insets.top + 8, height: headerH }]} pointerEvents="box-none">
+        <View style={styles.headerRow} pointerEvents="box-none">
+          <View style={{ flexShrink: 1, gap: 4 }}>
+            <Txt size={12} weight="medium" color={colors.white} numberOfLines={1} style={styles.shadow}>
+              {label}
             </Txt>
-            <Txt size={12} weight="medium" color={colors.ink2} style={{ marginTop: 2 }}>
-              {`${today.getMonth() + 1}월 ${today.getDate()}일 ${WEEKDAYS[today.getDay()]}요일`}
+            <Txt accessibilityRole="header" size={26} weight="bold" color={colors.white} numberOfLines={1} style={styles.shadow}>
+              {nickname}님의 바다
             </Txt>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="설정" onPress={() => router.push("/profile")} style={styles.settingsBtn}>
-            <GearIcon size={22} color={colors.navy} />
+            <GearIcon size={22} color={colors.white} />
           </Pressable>
         </View>
-
-        {/* Today's friend */}
-        {friend?.art ? (
-          <View style={styles.friend}>
-            <View style={styles.friendArt}>
-              <Txt size={12} weight="medium" color={colors.ink3}>
-                오늘의 바다 친구
-              </Txt>
-              <View style={styles.friendCritter}>
-                <Critter kind={friend.art} width={340} height={160} />
-              </View>
-              <View style={styles.namePill}>
-                <Txt size={20} weight="bold" style={{ lineHeight: 25 }}>
-                  {friend.nameKo}
-                </Txt>
-                <Txt size={12} weight="medium" color={colors.ink2} style={{ lineHeight: 15 }}>
-                  {friend.nameEn}
-                </Txt>
-                <Txt size={10} color={colors.ink3} style={{ lineHeight: 12, fontStyle: "italic" }}>
-                  {friend.sciName}
-                </Txt>
-              </View>
-            </View>
-            <View style={styles.friendBody}>
-              <View style={styles.wrapRow}>
-                <View style={styles.chip}>
-                  <Txt size={11} weight="medium" color={colors.ink2}>
-                    미수집
-                  </Txt>
-                </View>
-                {facts?.iucn ? (
-                  <View style={[styles.chip, styles.iucnChip]}>
-                    <Txt size={11} weight="bold" color={colors.coral}>
-                      {facts.iucn}
-                    </Txt>
-                  </View>
-                ) : null}
-              </View>
-              {facts ? (
-                <>
-                  <Txt size={15} color={colors.ink2} style={{ lineHeight: 25 }}>
-                    {facts.didYouKnow}
-                  </Txt>
-                  <View style={styles.factGrid}>
-                    <Fact label="사는 곳" value={facts.habitat} />
-                    <Fact label="크기" value={facts.size} />
-                  </View>
-                </>
-              ) : (
-                <Txt size={15} color={colors.ink2} style={{ lineHeight: 25 }}>
-                  {friend.group} 친구예요. 다음 다이빙에서 만나 보세요!
-                </Txt>
-              )}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push({ pathname: "/species/[no]", params: { no: friend.no } })}
-                style={styles.primaryBtn}
-              >
-                <Txt size={15} weight="bold" color={colors.white}>
-                  도감에서 자세히 보기
-                </Txt>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-
-        {/* Recent logbook */}
-        <View style={styles.sectionHead}>
-          <Txt accessibilityRole="header" size={18} weight="bold">
-            최근 로그북
-          </Txt>
-          <Pressable accessibilityRole="link" onPress={() => router.navigate("/log")} hitSlop={8}>
-            <Txt size={13} weight="medium" color={colors.oceanBlue}>
-              모두 보기
+        <View style={styles.counter} accessible accessibilityLabel={`주민 ${sea.residents}종, 손님 ${sea.visitors}종`}>
+          <View style={styles.counterItem}>
+            <View style={[styles.counterDot, { backgroundColor: colors.white }]} />
+            <Txt size={12} color={colors.white}>
+              주민 {sea.residents}
             </Txt>
-          </Pressable>
+          </View>
+          <View style={styles.counterItem}>
+            <View style={[styles.counterDot, styles.counterDotDashed]} />
+            <Txt size={12} color={colors.darkInkSoft}>
+              손님 {sea.visitors}
+            </Txt>
+          </View>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
-          {recent.length === 0 ? (
-            <View style={[styles.recentCard, { justifyContent: "center" }]}>
-              <Txt size={13} color={colors.ink2} style={{ textAlign: "center" }}>
-                아직 만난 생물이 없어요.{"\n"}첫 사진을 올려 보세요!
-              </Txt>
-            </View>
-          ) : null}
-          {recent.map((m) => {
-            const s = SPECIES_BY_NO[m.no];
-            const r = { no: m.no, kind: s.art!, firstTime: m.count === 1, round: m.count, meta: `${daysAgo(m.latestSeen)}` };
-            return (
-              <Pressable
-                key={r.no}
-                accessibilityRole="button"
-                accessibilityLabel={`${s.nameKo}, ${r.firstTime ? "첫 만남" : `${r.round}번째 만남`}, ${r.meta}`}
-                onPress={() => router.push({ pathname: "/species/[no]", params: { no: r.no } })}
-                style={styles.recentCard}
-              >
-                <View style={[styles.recentBadge, { backgroundColor: r.firstTime ? colors.oceanBlue : colors.sky }]}>
-                  <Txt size={10} weight="bold" color={r.firstTime ? colors.white : colors.oceanBlue} style={{ lineHeight: 14 }}>
-                    {r.firstTime ? "신규" : `${r.round}회`}
-                  </Txt>
-                </View>
-                <Critter kind={r.kind} width={132} height={66} />
-                <View style={[styles.namePill, styles.namePillSm]}>
-                  <Txt size={13} weight="bold" style={{ lineHeight: 16 }}>
-                    {s.nameKo}
-                  </Txt>
-                  <Txt size={10} color={colors.ink2} style={{ lineHeight: 12 }}>
-                    {s.nameEn}
-                  </Txt>
-                </View>
-                <Txt size={11} color={colors.ink3} align="center">
-                  {r.meta}
-                </Txt>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+      </View>
 
-      </ScrollView>
-    </SafeAreaView>
-  );
-}
+      {snap === "peek" ? <SoundPill choice={sound.choice} onPick={sound.set} bottom={aboveSheet} /> : null}
+      {toast ? <SeaToast text={toast} bottom={aboveSheet + 56} /> : null}
+      {selected && snap === "peek" ? (
+        <CreatureCard actor={selected} mark={collection?.get(selected.no)} onClose={() => setSelected(null)} bottom={aboveSheet + 48} />
+      ) : null}
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.fact}>
-      <Txt size={11} color={colors.ink3}>
-        {label}
-      </Txt>
-      <Txt size={13} weight="bold" style={{ marginTop: 2 }}>
-        {value}
-      </Txt>
+      {area > 0 ? (
+        <HomeSheet height={sheetH} snap={snap} onSnap={setSnap} latest={latest} peekTitle={peekTitle}>
+          <HomeSheetContent latest={latest} collection={collection} />
+        </HomeSheet>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.mist },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingTop: 8 },
-  wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  settingsBtn: { width: 40, height: 40, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  friend: { marginTop: 24, backgroundColor: colors.white },
-  friendArt: { paddingTop: 32, paddingHorizontal: 20, alignItems: "center" },
-  friendCritter: { marginTop: 24, width: 350, height: 180, alignItems: "center", justifyContent: "center" },
-  namePill: { marginTop: 20, alignItems: "center", paddingTop: 5, paddingBottom: 6, paddingHorizontal: 20, borderRadius: 999, borderWidth: 2, borderColor: "#A8CBF2" },
-  namePillSm: { marginTop: 0, paddingTop: 3, paddingBottom: 4, paddingHorizontal: 12 },
-  friendBody: { paddingTop: 20, paddingHorizontal: 20, paddingBottom: 28, gap: 16 },
-  chip: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 4, backgroundColor: "#F0F0F2" },
-  iucnChip: { backgroundColor: "#FEF2F2" },
-  factGrid: { flexDirection: "row", gap: 8 },
-  fact: { flex: 1, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 8, backgroundColor: colors.ghostBg },
-  primaryBtn: { height: 48, borderRadius: 10, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
-  sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 20, marginTop: 40 },
-  recentRow: { gap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
-  recentCard: { width: 156, paddingTop: 14, paddingHorizontal: 12, paddingBottom: 14, borderRadius: 12, backgroundColor: colors.white, alignItems: "center", gap: 10 },
-  recentBadge: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
+  root: { flex: 1, backgroundColor: "#0B2D62" },
+  seaBox: { position: "absolute", left: 0, right: 0, top: 0 },
+  header: { position: "absolute", left: 0, right: 0, top: 0, paddingHorizontal: 20, gap: 12 },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12 },
+  shadow: { textShadowColor: "rgba(0,30,80,0.55)", textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
+  settingsBtn: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  counter: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    gap: 12,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(8,24,58,0.55)",
+    borderWidth: 1,
+    borderColor: "rgba(169,210,255,0.3)",
+  },
+  counterItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+  counterDot: { width: 8, height: 8, borderRadius: 4 },
+  counterDotDashed: { borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.darkInkSoft },
 });
