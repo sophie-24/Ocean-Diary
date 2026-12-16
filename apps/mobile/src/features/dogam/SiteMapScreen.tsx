@@ -134,6 +134,12 @@ export function SiteMapScreen({ mapBookTab }: Props = {}) {
             );
           })}
         </MapView>
+        {/* Tile licenses require visible credit (OSM ODbL / Esri World Imagery terms). */}
+        <View pointerEvents="none" style={styles.attribution}>
+          <Txt size={10} color={colors.ink2}>
+            {sat ? "Esri, Maxar, Earthstar Geographics" : "© OpenStreetMap contributors"}
+          </Txt>
+        </View>
       </View>
 
       {/* Selected site card */}
@@ -199,6 +205,15 @@ export function SiteMapScreen({ mapBookTab }: Props = {}) {
 }
 
 const styles = StyleSheet.create({
+  attribution: {
+    position: "absolute",
+    right: 6,
+    bottom: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    backgroundColor: "rgba(255,255,255,0.8)",
+  },
   root: { flex: 1, backgroundColor: colors.mist },
   tabsWrap: { marginTop: 14, paddingHorizontal: 20 },
   searchRow: { flexDirection: "row", gap: 8, marginTop: 10, marginHorizontal: 20 },

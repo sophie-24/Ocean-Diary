@@ -1,5 +1,5 @@
-import { useEffect, useMemo, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { AppState, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
@@ -10,6 +10,7 @@ import { SPECIES_FACTS } from "../../data/facts";
 import { colors } from "../../theme/tokens";
 import type { CollectionMark } from "../../api/queries";
 import type { DiveLog } from "../log/logStore";
+import { friendDay, pickTodayFriend, type FriendCandidate, type FriendReason } from "./todayFriend";
 
 export type SheetSnap = "peek" | "half" | "full";
 export const SHEET_PEEK = 64;
@@ -121,19 +122,73 @@ const daysAgo = (iso: string) => {
   return d <= 0 ? "오늘" : d === 1 ? "어제" : d < 30 ? `${d}일 전` : iso.slice(0, 10).replace(/-/g, ".");
 };
 
+/** Local day number that rolls over at the diver's midnight, also after the app was in the background. */
+function useLocalDay() {
+  const [day, setDay] = useState(friendDay);
+  useEffect(() => {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+    const timer = setTimeout(() => setDay(friendDay()), next.getTime() - now.getTime());
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") setDay(friendDay());
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, [day]);
+  return day;
+}
+
+const FRIEND_CANDIDATES: FriendCandidate[] = SPECIES.map((s) => ({
+  no: s.no,
+  group: s.group,
+  art: s.art,
+  regions: s.regions,
+  season: SPECIES_FACTS[s.no]?.season,
+}));
+
+/** First sentence of a facts text, kept short for the card. */
+const firstSentence = (text: string | undefined) => {
+  if (!text) return undefined;
+  const first = text.match(/^.*?[.요](?=\s|$)/)?.[0] ?? text;
+  return first.length > 80 ? `${first.slice(0, 78).trimEnd()}…` : first;
+};
+
+const reasonLabel = (r: FriendReason) =>
+  r.kind === "season" ? `${r.month}월에 만나기 좋아요`
+  : r.kind === "near" ? `${r.country}에서 만날 수 있어요`
+  : r.kind === "again" ? "다시 만나고 싶은 친구"
+  : "새로운 친구를 소개해요";
+
 /** Sheet body: latest dive card, today's sea friend, recently met species (moved from the old home). */
-export function HomeSheetContent({ latest, collection }: { latest?: DiveLog; collection?: ReadonlyMap<string, CollectionMark> }) {
+export function HomeSheetContent({
+  latest,
+  collection,
+  country = null,
+  userId = null,
+}: {
+  latest?: DiveLog;
+  collection?: ReadonlyMap<string, CollectionMark>;
+  /** Country of the latest dive, for the "near you" days of 오늘의 바다 친구. */
+  country?: string | null;
+  userId?: string | null;
+}) {
   const router = useRouter();
   const marks = useMemo(() => [...(collection?.values() ?? [])], [collection]);
-  const day = Math.floor(Date.now() / 86_400_000);
-  // 오늘의 바다 친구: an illustrated species not met yet, rotating daily (written-up species first).
-  const friend = useMemo(() => {
-    const unmet = SPECIES.filter((s) => s.art && !collection?.has(s.no));
-    const written = unmet.filter((s) => SPECIES_FACTS[s.no]);
-    const pool = written.length ? written : unmet;
-    return pool.length ? pool[day % pool.length] : undefined;
-  }, [collection, day]);
+  const day = useLocalDay();
+  // 오늘의 바다 친구: an unmet illustrated species, new each local day (see todayFriend.ts for the rules).
+  const today = useMemo(
+    () => pickTodayFriend({ catalog: FRIEND_CANDIDATES, collected: new Set(collection?.keys() ?? []), day, country, salt: userId ?? "" }),
+    [collection, day, country, userId],
+  );
+  const friend = today ? SPECIES_BY_NO[today.no] : undefined;
   const facts = friend ? SPECIES_FACTS[friend.no] : undefined;
+  // The line under the name follows the day's theme: season → when to meet, near → where, else a fun fact.
+  const friendLine = !today || !facts ? undefined
+    : today.reason.kind === "season" ? firstSentence(facts.season)
+    : today.reason.kind === "near" ? firstSentence(facts.where)
+    : facts.didYouKnow;
   const recent = useMemo(
     () => marks.filter((m) => SPECIES_BY_NO[m.no]?.art).sort((a, b) => b.latestSeen.localeCompare(a.latestSeen)).slice(0, 8),
     [marks],
@@ -197,11 +252,16 @@ export function HomeSheetContent({ latest, collection }: { latest?: DiveLog; col
           >
             <Critter kind={friend.art} width={120} height={72} />
             <View style={{ flex: 1, gap: 4 }}>
+              {today ? (
+                <Txt size={11} weight="bold" color={colors.oceanBlue}>
+                  {reasonLabel(today.reason)}
+                </Txt>
+              ) : null}
               <Txt size={16} weight="bold">
                 {friend.nameKo}
               </Txt>
               <Txt size={13} color={colors.ink2} numberOfLines={3} style={{ lineHeight: 19 }}>
-                {facts?.didYouKnow ?? `${friend.group} 친구예요. 다음 다이빙에서 만나 보세요!`}
+                {friendLine ?? facts?.didYouKnow ?? `${friend.group} 친구예요. 다음 다이빙에서 만나 보세요!`}
               </Txt>
             </View>
           </Pressable>

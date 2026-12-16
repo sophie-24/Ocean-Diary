@@ -351,7 +351,10 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
                 <View style={styles.note}>
                   <InfoIcon size={16} />
                   <Txt size={12} color={colors.ink2} style={{ flex: 1 }}>
-                    다이브 컴퓨터 화면을 보면서 그대로 옮겨 적어 주세요. 입·출수 시간을 적으면 잠수 시간이 자동으로 채워져요.
+                    다이브 컴퓨터 화면을 보면서 그대로 옮겨 적어 주세요. 입·출수 시간을 적으면 잠수 시간이 자동으로 채워져요.{" "}
+                    <Txt size={12} weight="bold" color={colors.oceanBlue} accessibilityRole="link" onPress={() => router.replace("/log/import")}>
+                      파일로 가져오기
+                    </Txt>
                   </Txt>
                 </View>
               </Section>

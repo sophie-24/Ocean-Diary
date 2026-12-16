@@ -124,6 +124,9 @@ export function SiteDetailScreen({ no }: { no: string }) {
             <Txt size={12} color={colors.ink3} style={{ marginTop: 8 }}>
               {site.country} · {site.region}
             </Txt>
+            <Txt size={10} color={colors.ink3} style={{ marginTop: 2 }}>
+              위성 사진: Esri, Maxar, Earthstar Geographics
+            </Txt>
           </View>
         ) : null}
 

@@ -11,6 +11,7 @@ import type { DiveLog } from "./logStore";
 import { useDeleteDiveLog, useDiveLog } from "../../api/queries";
 import { errorMessage } from "../../api/client";
 import { StateView } from "../../components/ui/StateView";
+import { DepthProfile, readProfile } from "./DepthProfile";
 
 const SPECIES_NAME: Record<string, string> = {};
 SPECIES.forEach((sp) => {
@@ -71,6 +72,9 @@ export function LogDetailScreen({ id }: { id: string }) {
   const disciplines = Array.isArray(log.details.discipline) ? (log.details.discipline as string[]) : [];
   const safety = Array.isArray(log.details.freeSafety) ? (log.details.freeSafety as string[]) : [];
   const condition = typeof log.details.condition === "number" ? log.details.condition : 0;
+  const profile = readProfile(log.details.profile);
+  const imported = log.details.import as { computer?: unknown } | undefined;
+  const importedFrom = imported ? `다이브 컴퓨터에서 가져온 기록${typeof imported.computer === "string" && imported.computer ? ` · ${imported.computer}` : ""}` : undefined;
 
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
@@ -166,6 +170,17 @@ export function LogDetailScreen({ id }: { id: string }) {
                 </View>
               ) : null}
             </View>
+          </Card>
+        ) : null}
+
+        {profile ? (
+          <Card title="수심 그래프">
+            <DepthProfile profile={profile} />
+            {importedFrom ? (
+              <Txt size={11} color={colors.ink3} style={{ marginTop: 6 }}>
+                {importedFrom}
+              </Txt>
+            ) : null}
           </Card>
         ) : null}
 

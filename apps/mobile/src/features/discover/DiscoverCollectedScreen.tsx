@@ -21,12 +21,14 @@ import { CloseIcon, GlobeIcon, ShareIcon } from "../../components/icons";
 import { NameTag } from "../../components/ui/NameTag";
 import { Txt } from "../../components/ui/Txt";
 import { isCritterKind } from "../../data/illustrations";
+import { TOTAL_SPECIES } from "../../data/species";
 import { localDate } from "../../api/discover";
 import { useDiveLogs, useSummary } from "../../api/queries";
 import { colors } from "../../theme/tokens";
 import { discoverStore, useDiscover } from "./discoverStore";
 
-const MILESTONES = [10, 20, 30, 50, 80, 120, 200, 250, 314];
+// 마지막 목표는 도감 전체 종 수(종이 늘면 자동으로 따라가요).
+const MILESTONES = [...[10, 20, 30, 50, 80, 120, 200, 250, 300].filter((m) => m < TOTAL_SPECIES), TOTAL_SPECIES];
 
 function Sparkle({ x, y, s, delay }: { x: number; y: number; s: number; delay: number }) {
   const v = useSharedValue(0.3);
@@ -204,7 +206,13 @@ export function DiscoverCollectedScreen() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           {/* From a log screen, finishing returns to that log; jumping to another tab would strand it. */}
           {!fromStack ? (
-            <Pressable accessibilityRole="button" onPress={() => leave(() => { if (router.canDismiss()) router.dismissAll(); router.navigate("/dogam"); })} style={styles.secondary}>
+            <Pressable accessibilityRole="button" onPress={() =>
+                leave(() => {
+                  if (router.canDismiss()) router.dismissAll();
+                  // Land on the 도감 view with this species' detail open (뒤로 → 도감 목록).
+                  router.navigate({ pathname: "/dogam", params: sp?.catalog_no ? { view: "book", species: sp.catalog_no } : { view: "book" } });
+                })
+              } style={styles.secondary}>
               <Txt size={15} weight="bold">
                 도감에서 보기
               </Txt>

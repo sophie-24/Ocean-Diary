@@ -4,7 +4,7 @@
 #
 
 app = 'mola-api'
-primary_region = 'nrt'
+primary_region = 'sin'
 
 [build]
   dockerfile = 'infra/api.Dockerfile'

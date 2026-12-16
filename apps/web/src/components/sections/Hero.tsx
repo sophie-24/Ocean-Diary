@@ -10,6 +10,7 @@ import { Chip } from "@/components/ui/Chip";
  *   왼쪽: 라벨 칩 · 제목(핵심 단어 honey 강조) · 설명 · CTA
  *   오른쪽: 실제 앱 화면 두 개를 겹쳐 기울인 대표 비주얼 + 아래에서 빼꼼 나오는 Critter
  *   배경: 아주 옅은 거대 워드마크 (브랜드 흔적만 남김)
+ *   CTA 아래: 마스코트 몰리 + 말풍선 (public/brand/mascot)
  * 스타일/반응형은 app/globals.css 의 .hero-* 클래스.
  */
 export function Hero() {
@@ -34,6 +35,23 @@ export function Hero() {
             <Button href="#signup" tone="dark">
               출시 연락받기 →
             </Button>
+          </div>
+
+          {/* 마스코트 몰리 — 히어로에서 서비스를 직접 설명해 주는 안내자 */}
+          <div className="hero-guide">
+            <img
+              className="hero-guide-molly float-slow"
+              src="/brand/mascot/molly-wave-on-blue.svg"
+              alt="Mola 마스코트 몰리"
+              width={260}
+              height={260}
+            />
+            <p className="hero-guide-bubble">
+              <strong>안녕하세요, 저는 몰리예요!</strong>
+              바다 친구 이름, 몰라도 괜찮아요.
+              <br />
+              사진만 보여 주시면 제가 알려 드릴게요.
+            </p>
           </div>
         </div>
 

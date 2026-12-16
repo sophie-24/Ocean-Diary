@@ -89,9 +89,9 @@ const STEPS: Step[] = [
   },
 ];
 
-type Props = { onStart: () => void; onSkip: () => void };
+type Props = { onStart: () => void; onSkip: () => void; onImport?: () => void };
 
-export function LogbookOnboarding({ onStart, onSkip }: Props) {
+export function LogbookOnboarding({ onStart, onSkip, onImport }: Props) {
   const [page, setPage] = useState(0);
   const listRef = useRef<FlatList>(null);
   const isLast = page === STEPS.length - 1;
@@ -143,6 +143,14 @@ export function LogbookOnboarding({ onStart, onSkip }: Props) {
       ) : (
         <View style={{ height: 48 }} />
       )}
+
+      {onImport ? (
+        <Pressable accessibilityRole="button" onPress={onImport} style={styles.skip} hitSlop={8}>
+          <Txt size={13} weight="bold" color={colors.oceanBlue}>
+            다이브 컴퓨터 파일로 가져오기
+          </Txt>
+        </Pressable>
+      ) : null}
 
       {/* skip */}
       <Pressable accessibilityRole="button" onPress={onSkip} style={styles.skip} hitSlop={8}>

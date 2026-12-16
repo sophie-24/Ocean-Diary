@@ -60,6 +60,7 @@ export function PrivacyScreen() {
             자동 수집
           </Txt>
           <Bullet>서비스 이용 기록 (접속 일시, 오류 로그)</Bullet>
+          <Bullet>앱 이용 기록 (로그인한 경우, 홈 화면의 탭·소리 설정·머문 시간 같은 화면 이벤트. 사진·메모 내용은 포함하지 않음)</Bullet>
         </Section>
 
         <Section title="2. 이용 목적">
@@ -94,7 +95,7 @@ export function PrivacyScreen() {
 
         <Section title="6. 안전성 확보 조치">
           <Bullet>통신 암호화 (HTTPS/TLS)</Bullet>
-          <Bullet>비밀번호 저장 안 함 (OAuth 방식)</Bullet>
+          <Bullet>Mola 서버는 비밀번호를 저장하지 않음 (로그인은 Apple·Google·카카오 또는 인증 서비스 Supabase에서 처리)</Bullet>
           <Bullet>접근 권한 최소화 및 접근 로그 기록</Bullet>
         </Section>
 
@@ -106,8 +107,8 @@ export function PrivacyScreen() {
 
         <Section title="8. 개인정보 보호책임자">
           <Txt size={14}>
-            이름: 김규리{"\n"}
-            연락처: <Txt size={14} weight="bold">sophia.gyuri@gmail.com</Txt>
+            담당: Mola 개인정보 보호 담당{"\n"}
+            연락처: <Txt size={14} weight="bold">sophie24.dev@gmail.com</Txt>
           </Txt>
         </Section>
 
@@ -118,7 +119,7 @@ export function PrivacyScreen() {
         </Section>
 
         <Txt size={12} color={colors.ink2} align="center" style={styles.footer}>
-          전문은 https://today.mola.app/privacy 에서도 볼 수 있습니다.
+          전문은 https://mola-zeta.vercel.app/privacy 에서도 볼 수 있습니다.
         </Txt>
       </ScrollView>
     </SafeAreaView>

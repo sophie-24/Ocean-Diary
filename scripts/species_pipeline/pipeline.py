@@ -416,6 +416,8 @@ def step_build(http: Http, cfg: dict) -> None:
     catalog = load_json(CATALOG, {"species": []})
     existing = {s["sci_name"].strip().lower(): s["no"] for s in catalog["species"]}
     existing_ko = {s["name_ko"].strip(): s["no"] for s in catalog["species"]}
+    # 도감에 '속 spp.'처럼 속 단위로 묶인 항목이 있으면, 같은 속의 새 종은 중복일 수 있어요.
+    spp_genera = genus_level_entries(load_json(CATALOG))
     region_name = {r["id"]: r["name_ko"] for r in cfg["regions"]}
     rules = cfg["groups"]["rules"]
 
@@ -470,6 +472,7 @@ def step_build(http: Http, cfg: dict) -> None:
             for reason, bad in (
                 ("한국어 이름 없음", not e["name_ko"]),
                 ("한국어 이름이 도감의 다른 종과 같음", bool(e["name_ko"]) and not e["in_catalog"] and e["name_ko"].strip() in existing_ko),
+                ("도감에 같은 속(spp.) 항목 있음", not e["in_catalog"] and e["sci_name"].split()[0] in spp_genera),
                 ("영어 이름 없음", not e["name_en"]),
                 ("월별 자료 부족", not any(e["best_months"].values())),
             )
@@ -536,7 +539,18 @@ def step_build(http: Http, cfg: dict) -> None:
 
 # ───────────────────────── 7. 도감 반영 ─────────────────────────
 
-FACT_KEYS = ["family", "iucn", "size", "habitat", "depth", "food", "overview", "where", "season", "didYouKnow", "tip", "manner"]
+FACT_KEYS = ["family", "iucn", "size", "habitat", "depth", "food", "overview", "where", "season", "didYouKnow", "tip", "danger", "idMarks", "lookalikes", "behaviorNote"]
+
+def genus_level_entries(catalog: dict) -> dict:
+    """도감에서 'Pterois spp.'처럼 속 단위로 적힌 항목: {속 이름: 번호}"""
+    out = {}
+    for sp in catalog.get("species", []):
+        parts = (sp.get("sci_name") or "").replace("(", " ").split()
+        if len(parts) >= 2 and parts[1].rstrip(".").lower() in ("spp", "sp"):
+            out[parts[0]] = sp["no"]
+    return out
+
+
 REQUIRED = ["family", "size", "habitat", "depth", "food", "overview", "where", "season", "didYouKnow", "tip"]
 
 
@@ -557,6 +571,7 @@ def step_promote(http: Http, cfg: dict, dry_run: bool) -> None:
     have_sci = {s["sci_name"].strip().lower() for s in catalog["species"]}
     have_ko = {s["name_ko"].strip() for s in catalog["species"]}
     next_no = max(int(s["no"]) for s in catalog["species"]) + 1
+    spp_genera = genus_level_entries(catalog)
 
     added, skipped = [], []
     for r in approved:
@@ -570,6 +585,9 @@ def step_promote(http: Http, cfg: dict, dry_run: bool) -> None:
         if r["name_ko"].strip() in have_ko:
             skipped.append((r["sci_name"], f"한국어 이름 '{r['name_ko'].strip()}'이 이미 다른 종에 쓰임"))
             continue
+        genus = r["sci_name"].strip().split()[0]
+        if genus in spp_genera:
+            log(f"  ! {r['sci_name']}: 도감 {spp_genera[genus]}번이 '{genus} spp.'로 이미 있어요. 따로 넣어도 되는지 확인하세요.")
         d = drafts.get(aid)
         if not d or not d.get("reviewed"):
             skipped.append((r["sci_name"], "검수 끝난 설명 없음(reviewed: true 필요)"))

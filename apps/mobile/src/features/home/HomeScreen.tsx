@@ -132,7 +132,7 @@ export function HomeScreen() {
 
       {area > 0 ? (
         <HomeSheet height={sheetH} snap={snap} onSnap={setSnap} latest={latest} peekTitle={peekTitle}>
-          <HomeSheetContent latest={latest} collection={collection} />
+          <HomeSheetContent latest={latest} collection={collection} country={country} userId={userId} />
         </HomeSheet>
       ) : null}
     </View>

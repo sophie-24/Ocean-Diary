@@ -55,7 +55,7 @@ app.include_router(events_router)
 app.include_router(reports_router)
 app.include_router(admin_router)
 logger = logging.getLogger("ocean_diary.api")
-REQUIRED_DB_SCHEMA_REVISION = "0014_enable_rls"
+REQUIRED_DB_SCHEMA_REVISION = "0016_user_reports"
 RATE_LIMIT_RULES = {
     ("POST", "/v1/media/upload-intents"): (20, 600),
     ("POST", "/v1/identification-jobs"): (10, 600),

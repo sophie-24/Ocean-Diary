@@ -6,6 +6,36 @@
 
 ## 현재 단계
 
+### 2026-12-17 · 다이브 컴퓨터 가져오기 화면 (Claude 세션)
+
+- 새 화면 `app/log/import.tsx` → `src/features/log/LogImportScreen.tsx`: 파일 고르기(여러 개) → 다이브 목록 미리보기(날짜·장소·수심·시간·기체·작은 수심 그래프, 이미 있는 다이브는 "이미 있음"으로 선택 해제) → 빠진 지역·포인트 입력(같은 날 다이브는 지역이 함께 채워짐, 명소 이름과 같으면 스탬프) → 오래된 순으로 저장 → 완료.
+- 들어가는 곳: 로그북 헤더 ⬇ 버튼, 빈 로그북 안내 링크, 새 기록 화면 수중 기록 안내문의 "파일로 가져오기".
+- 로그 상세: `details.profile`이 있으면 "수심 그래프" 카드(`DepthProfile.tsx`).
+- 파일 고르기는 이미 설치된 `expo-file-system`의 `File.pickFileAsync` 사용 → **새 패키지·새 dev 빌드 필요 없음**(Metro 재시작만).
+- 확인: 컨테이너 tsc에서 새·변경 파일 오류 없음(기존 15개 그대로), `npm run test:import` 10개 통과.
+- **실기기 미확인**: Android content:// 파일 읽기, iOS 파일 앱 선택, 큰 Subsurface 파일 속도, 실제 기기에서 내보낸 UDDF/FIT.
+
+### 2026-12-16 · 다이브 컴퓨터 로그 가져오기: 1단계 파서 (Claude 세션)
+
+- 설계 문서 `docs/dive-computer-import.md` 신설: 파일 올리기(UDDF·Subsurface·FIT) = 지금 가능, 블루투스(libdivecomputer, LGPL) = 기술적으로 가능하나 출시 후, Garmin/Suunto 클라우드 = 제휴 승인 필요.
+- 파서 `src/features/log/import/` (순수 TS, 새 패키지 없음): `xml.ts`·`uddf.ts`·`subsurface.ts`·`fit.ts`(최소 FIT 디코더)·`index.ts`(`parseDiveFile`, `toLogDraft` → LogFormScreen과 같은 `details` 키). 좌표는 버림, 프로필은 120점으로 줄여 8 KB 제한 안. 중복은 시작 시각(분) 지문으로 앱에서 확인(서버 Idempotency-Key로는 안 씀: 포인트 이름이 바뀌면 409).
+- 테스트 `npm run test:import` (9개 통과, FIT 샘플은 Garmin 공식 SDK로 생성한 `__fixtures__/descent-nitrox.fit`).
+- **아직 화면 없음.** 다음 = 가져오기 화면 + `expo-document-picker`(네이티브 → 새 dev 빌드 필요).
+
+### 2026-12-16 · 앱 심사 체크리스트 점검 (Claude 세션)
+
+- 체크리스트 신설: `docs/app-review-checklist.md` (App Store + Google Play, 항목별 충족/수정/직접 할 일).
+- 고친 것: 제보하기가 항상 401로 실패하던 버그(`ReportScreen`이 없는 `session`을 읽음 → 공용 `api()` 사용), 제보 완료 화면의 없는 알림 약속 삭제, 그림일기 사진 저장이 SDK 58에서 조용히 실패하던 문제(`expo-media-library/legacy` + 저장 전용 권한), 지도 타일 출처 표기(OSM·Esri), 앱 처리방침의 깨진 주소·실명 교체 + 앱 이용 기록 항목, 웹 처리방침 동일 반영, `/support#delete-account`(Play 계정 삭제 URL), `app.json`에 사진 저장 권한 문구·iOS 개인정보 매니페스트·Android blockedPermissions.
+- 확인: 컨테이너 tsc에서 변경 파일 새 오류 없음(DiaryDecorateScreen 441행 오류는 기존).
+- 필요: `app.json` 변경은 새 빌드에서 적용. 웹 재배포. 스토어 콘솔 작업은 체크리스트 F절.
+
+### 2026-12-16 · 발견 → 도감 상세 바로 이동, 오늘의 바다 친구 다양화 (Claude 세션)
+
+- **발견 "도감에서 보기"**: 예전엔 도감 탭(기본=지도)으로만 이동했음. 이제 도감 탭을 **도감(생물) 뷰로 바꾸고 그 생물의 상세 화면을 바로 열어요**. 뒤로 가면 도감 목록. (`DiscoverCollectedScreen` → `router.navigate({ pathname: "/dogam", params: { view: "book", species: catalog_no } })`, `app/(tabs)/dogam.tsx`가 파라미터를 읽고 지운 뒤 `/species/[no]`를 push). 다른 화면에서도 같은 방식으로 쓸 수 있음.
+- **오늘의 바다 친구 확인 결과**: 날마다 바뀌긴 했지만 ① UTC 기준이라 한국 시간 오전 9시에 바뀌고, ② 도감 번호 순서대로 하나씩 넘어가서 비슷한 생물(같은 무리)이 며칠씩 이어지고, ③ 앱을 켜 둔 채 자정이 지나면 안 바뀌었음.
+- **개선** (`src/features/home/todayFriend.ts`, 순수 함수 + 테스트 `npm run test:home` 6개 통과): 내 시간 자정에 바뀜(앱 복귀 시에도 확인), 날마다 시드 랜덤(사용자마다 다름), **모든 후보가 한 번씩 나오기 전엔 반복 없음**, 어제와 같은 무리는 피함. 날마다 테마가 바뀜: **제철**(facts.season의 "5–10월" 같은 달 범위에 이번 달 포함) → **지난 다이빙 나라**(species.regions) → **아무나**. 카드에 이유 한 줄("12월에 만나기 좋아요", "필리핀에서 만날 수 있어요")과 테마에 맞는 설명(시기/장소/알고 있었나요). 다 만났으면 "다시 만나고 싶은 친구"로 계속 보여줌(예전엔 사라짐).
+- 확인: 컨테이너 tsc에서 바뀐 파일 오류 없음(기존 다른 파일 오류 17개는 그대로). JS만 변경이라 재빌드 불필요. **실기기 미확인**.
+
 ### 2026-12-16 · 나의 바다 MVP: 홈 = 전체 화면 바다 (Claude 세션)
 
 - **홈이 바다가 됨** (`src/features/home/HomeScreen.tsx`, `HomeSheet.tsx`): 파란 물 + 기본 산호초 + 자리돔 장식, 생물 약 12마리. 주민(기록한 종, 선명) ↔ 손님(못 만난 종, 흐릿·먼 층, 마지막 다이빙 나라 기준). 주민이 늘면 손님이 줄어 밀도 유지, 주민이 많으면 날마다 순환(최근 다이빙 종 고정). 아래 로그 요약 시트(접힘/반/전체).
@@ -34,6 +64,20 @@
 - 새 네이티브 의존성 없음 → 이 작업만으로는 dev 빌드 재생성 불필요(앞서 추가한 react-native-maps·expo-image-manipulator 때문에 필요한 빌드는 그대로).
 - 개인정보 처리방침에 "앱 이용 기록(화면 이벤트)" 항목 추가 필요(`privacy-policy-draft.md`에 초안 행 추가함, 공개 페이지 `/privacy`는 아직 그대로).
 - 종 파이프라인 `promote`가 새 필드(length_cm 등)를 아직 채우지 않음 → 신규 종은 앱 기본값 사용.
+
+### 2026-12-17 · 도감 설명 새 형식 + 신규 50종 추가 (Claude 세션)
+- 도감 364종(기존 314 + 신규 315~364). 신규 종은 파이프라인 promote로 추가했고, length_cm/behavior/school/regions도 채움. API는 `fly deploy` 때 seed_species가 새 종을 DB에 넣음.
+- species-facts-ko.json 새 필드: `idMarks`(구별 포인트), `lookalikes`(닮은 생물, no 또는 도감 이름으로 링크), `behaviorNote`(행동과 다이버 반응), `danger`(위험, 71종). `manner`(관찰 매너)는 사용자 결정으로 화면·데이터에서 뺌.
+- SpeciesDetailScreen 순서: 소개 → 구별 포인트 → 기본 정보 → 주의하세요(danger) → 어디서·언제 → 행동과 다이버 반응 → 닮은 생물 → 알고 있었나요 → 다이버 팁.
+- 형식 근거 문서: https://claude.ai/artifact/SyREEz34ptvdX3DfMi4L14
+- 남은 일: DiscoverCollectedScreen MILESTONES 끝값 314 → 364 확인 필요. 037 흰동가리(A. ocellaris) 이름 정리(한국 표준명 흰동가리는 A. clarkii) 미결정. 앱 내 WoRMS 출처 표기 필요.
+
+### 2026-12-16 · 파이프라인 1차 실행 결과 + 설명 초안 1묶음 (Claude 세션)
+- 사용자 로컬 실행으로 1~5단계 완료: review.csv 1,489행(새 종 1,446, 한국어 이름 있는 새 종 109).
+- `data/species/pipeline/drafts/facts-draft-001.json`: 다이버가 자주 보는 새 종 50종 설명 초안(전부 `reviewed: false`). review.csv memo에 "Claude 초안 있음" 표시.
+- build에 "도감에 같은 속(spp.) 항목 있음" 플래그 추가(예: Gymnothorax javanicus ↔ 030), promote는 같은 속이면 경고만 출력.
+- 이름 충돌 주의: Amphiprion clarkii가 '흰동가리'로 들어와 037과 겹침 → '클라크흰동가리' 제안. 파랑돔·보리멸·청새치도 기존 종과 이름 겹침(초안에서 제외).
+- 남은 일: 초안 검수 → reviewed:true, review.csv status '승인' → `promote --dry-run` → `promote`. 앱 내 WoRMS(CC BY) 출처 표기 필요.
 
 ### 2026-12-15 · 해양 생물 DB 확장 파이프라인 (Claude 세션)
 

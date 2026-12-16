@@ -39,6 +39,23 @@ export default function SupportPage() {
         </a>
       </p>
 
+      <h2 id="delete-account" className="mt-10 text-xl">
+        계정 및 데이터 삭제 요청
+      </h2>
+      <p className="mt-3">
+        앱에서 바로 삭제하려면 <b>설정 → 회원탈퇴</b>를 선택하세요. 계정과 다이빙 로그, 그림일기, 사진, 도감 기록,
+        앱 이용 기록이 모두 삭제되며 되돌릴 수 없습니다.
+      </p>
+      <p className="mt-2">
+        앱을 지웠거나 앱에 들어갈 수 없다면{" "}
+        <a className="font-bold underline" href={`mailto:${CONTACT}?subject=${encodeURIComponent("[Mola] 계정 삭제 요청")}`}>
+          {CONTACT}
+        </a>
+        로 &quot;계정 삭제 요청&quot;과 로그인에 쓴 방식(Apple, Google, 카카오)을 보내 주세요. 본인 확인 후 7일 이내에
+        같은 범위의 데이터를 삭제하고 결과를 회신드립니다. 법령상 보관 의무가 있는 정보가 생기면 해당 기간 분리 보관 후
+        파기합니다.
+      </p>
+
       <h2 className="mt-10 text-xl">자주 묻는 질문</h2>
       <dl className="mt-4 space-y-5">
         {FAQ.map((item) => (

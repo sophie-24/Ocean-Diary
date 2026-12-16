@@ -5,12 +5,13 @@ import Svg, { Path } from "react-native-svg";
 import { Critter } from "../../components/Critter";
 import { ChevronLeft, ChevronRight } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
-import { SPECIES_BY_NO } from "../../data/species";
+import { SPECIES, SPECIES_BY_NO } from "../../data/species";
 import { SPECIES_FACTS, REGULAR_BADGE_GOAL } from "../../data/facts";
 import { useCollection, useSpeciesEncounters } from "../../api/queries";
 import { colors } from "../../theme/tokens";
 
 const ENCOUNTER_PHOTO_BG = ["#1E4E86", "#27609A", "#1B4579"];
+const NO_BY_NAME_KO = new Map(SPECIES.map((s) => [s.nameKo, s.no]));
 
 export function SpeciesDetailScreen({ no }: { no: string }) {
   const router = useRouter();
@@ -139,6 +140,21 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
                   </Txt>
                 </View>
               ) : null}
+              {facts.idMarks?.length ? (
+                <View style={styles.section}>
+                  <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 8 }}>
+                    구별 포인트
+                  </Txt>
+                  {facts.idMarks.map((m) => (
+                    <View key={m} style={styles.bulletRow}>
+                      <View style={styles.bulletDot} />
+                      <Txt size={14} color={colors.ink2} style={{ flex: 1, lineHeight: 22 }}>
+                        {m}
+                      </Txt>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
               <View style={styles.section}>
                 <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 10 }}>
                   기본 정보
@@ -161,6 +177,22 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
                   </View>
                 ))}
               </View>
+              {facts.danger ? (
+                <View style={styles.danger} accessibilityRole="alert">
+                  <Svg width={20} height={20} viewBox="0 0 24 24" style={{ marginTop: 1 }}>
+                    <Path d="M12 3 L22 20 H2 Z" fill="none" stroke={colors.coral} strokeWidth={2} strokeLinejoin="round" />
+                    <Path d="M12 10 V14 M12 17 V17.5" stroke={colors.coral} strokeWidth={2} strokeLinecap="round" />
+                  </Svg>
+                  <View style={{ flex: 1 }}>
+                    <Txt size={13} weight="bold" color={colors.coral} style={{ lineHeight: 20 }}>
+                      주의하세요
+                    </Txt>
+                    <Txt size={13} color={colors.ink2} style={{ lineHeight: 20 }}>
+                      {facts.danger}
+                    </Txt>
+                  </View>
+                </View>
+              ) : null}
               {facts.where || facts.season ? (
                 <View style={styles.section}>
                   <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 10 }}>
@@ -188,6 +220,47 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
                   ) : null}
                 </View>
               ) : null}
+              {facts.behaviorNote ? (
+                <View style={styles.section}>
+                  <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 6 }}>
+                    행동과 다이버 반응
+                  </Txt>
+                  <Txt size={14} color={colors.ink2} style={{ lineHeight: 23 }}>
+                    {facts.behaviorNote}
+                  </Txt>
+                </View>
+              ) : null}
+              {facts.lookalikes?.length ? (
+                <View style={styles.section}>
+                  <Txt accessibilityRole="header" size={16} weight="bold" style={{ marginBottom: 8 }}>
+                    닮은 생물
+                  </Txt>
+                  {facts.lookalikes.map((l) => {
+                    const target = l.no && SPECIES_BY_NO[l.no] ? l.no : NO_BY_NAME_KO.get(l.name);
+                    const linked = !!target && target !== species.no;
+                    return (
+                      <Pressable
+                        key={l.name}
+                        disabled={!linked}
+                        accessibilityRole={linked ? "button" : undefined}
+                        accessibilityLabel={linked ? `${l.name} 도감 보기` : undefined}
+                        onPress={() => linked && router.push({ pathname: "/species/[no]", params: { no: target! } })}
+                        style={styles.lookRow}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Txt size={14} weight="bold" color={linked ? colors.oceanBlue : colors.navy}>
+                            {l.name}
+                          </Txt>
+                          <Txt size={13} color={colors.ink2} style={{ lineHeight: 20, marginTop: 1 }}>
+                            {l.diff}
+                          </Txt>
+                        </View>
+                        {linked ? <ChevronRight size={16} color={colors.ink3} /> : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
               <View style={[styles.section, styles.didYouKnow]}>
                 <Txt accessibilityRole="header" size={16} weight="bold" color={colors.oceanBlue} style={{ marginBottom: 6 }}>
                   알고 있었나요?
@@ -204,22 +277,6 @@ export function SpeciesDetailScreen({ no }: { no: string }) {
                   <Txt size={14} color={colors.ink2} style={{ lineHeight: 23 }}>
                     {facts.tip}
                   </Txt>
-                </View>
-              ) : null}
-              {facts.manner ? (
-                <View style={styles.manner}>
-                  <Svg width={20} height={20} viewBox="0 0 24 24" style={{ marginTop: 1 }}>
-                    <Path d="M12 3 L20 6.5 V12 C20 16.5 16.5 19.8 12 21 C7.5 19.8 4 16.5 4 12 V6.5 Z" fill="none" stroke={colors.oceanBlue} strokeWidth={2} strokeLinejoin="round" />
-                    <Path d="M8.5 12 L11 14.5 L15.5 10" fill="none" stroke={colors.oceanBlue} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-                  </Svg>
-                  <View style={{ flex: 1 }}>
-                    <Txt size={13} weight="bold" color={colors.navy} style={{ lineHeight: 20 }}>
-                      관찰 매너
-                    </Txt>
-                    <Txt size={13} color={colors.ink2} style={{ lineHeight: 20 }}>
-                      {facts.manner}
-                    </Txt>
-                  </View>
                 </View>
               ) : null}
             </>
@@ -350,7 +407,10 @@ const styles = StyleSheet.create({
   guideBlock: { marginTop: 4, marginBottom: 8 },
   dlRow: { flexDirection: "row", gap: 12, paddingVertical: 5 },
   didYouKnow: { backgroundColor: colors.sky },
-  manner: { flexDirection: "row", gap: 10, alignItems: "flex-start", paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white },
+  danger: { flexDirection: "row", gap: 10, alignItems: "flex-start", paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "#FEF2F2" },
+  bulletRow: { flexDirection: "row", gap: 8, alignItems: "flex-start", paddingVertical: 2 },
+  bulletDot: { width: 5, height: 5, borderRadius: 3, marginTop: 9, backgroundColor: colors.oceanBlue },
+  lookRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   tlRow: { flexDirection: "row", gap: 8 },
   tlRail: { width: 28, alignItems: "center" },

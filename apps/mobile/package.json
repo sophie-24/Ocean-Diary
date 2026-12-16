@@ -9,7 +9,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "typecheck": "tsc --noEmit",
-    "test:sea": "node --test --experimental-strip-types --no-warnings src/features/sea/composeSea.test.ts"
+    "test:sea": "node --test --experimental-strip-types --no-warnings src/features/sea/composeSea.test.ts",
+    "test:import": "node --test --experimental-strip-types --no-warnings src/features/log/import/importDives.test.ts",
+    "test:home": "node --test --experimental-strip-types --no-warnings src/features/home/todayFriend.test.ts"
   },
   "dependencies": {
     "@expo-google-fonts/gaegu": "^0.4.1",

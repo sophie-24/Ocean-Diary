@@ -316,6 +316,43 @@ html {
 .hero-chip-a { position: absolute; right: -1%; bottom: 44px; z-index: 4; } /* 뒤 폰 아래 파란 여백 */
 .hero-chip-b { position: absolute; left: -4%; top: 4px; z-index: 4; } /* 앞 폰 위 파란 여백 */
 
+/* 마스코트 몰리 — 비율 고정(정사각 SVG), 크기만 --molly 로 조절 */
+.hero-guide {
+  --molly: 260px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 -40px -18px;
+}
+.hero-guide-molly {
+  flex: none;
+  width: var(--molly);
+  height: var(--molly);
+  filter: drop-shadow(0 14px 18px rgba(8, 24, 58, 0.28));
+}
+.hero-guide-bubble {
+  position: relative;
+  flex: 0 1 auto;
+  margin: 0 0 0 -28px;
+  max-width: 300px;
+  padding: 16px 20px;
+  border-radius: 22px 22px 22px 6px;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+  box-shadow: 0 12px 30px rgba(14, 42, 92, 0.22);
+  word-break: keep-all;
+}
+.hero-guide-bubble strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--blue-700);
+  font-size: 18px;
+  font-weight: 700;
+}
+
 @media (max-width: 1100px) { .hero-phones { --s: 0.58; } }
 @media (max-width: 960px) {
   .hero-inner { grid-template-columns: 1fr; padding-top: 104px; }
@@ -324,6 +361,13 @@ html {
 @media (max-width: 520px) {
   .hero-phones { --s: 0.46; }
   .hero-chip-a, .hero-chip-b { display: none; }
+}
+
+@media (max-width: 960px) { .hero-guide { --molly: 220px; margin-bottom: 0; } }
+@media (max-width: 520px) {
+  .hero-guide { --molly: 150px; margin-left: -12px; }
+  .hero-guide-bubble { margin-left: -18px; font-size: 14px; padding: 12px 14px; }
+  .hero-guide-bubble strong { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

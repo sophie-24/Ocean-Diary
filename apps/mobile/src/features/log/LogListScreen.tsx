@@ -3,7 +3,7 @@ import { Pressable, SectionList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Critter } from "../../components/Critter";
-import { PlusIcon } from "../../components/icons";
+import { DownloadIcon, PlusIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { colors } from "../../theme/tokens";
 import { SPECIES } from "../../data/species";
@@ -58,9 +58,14 @@ export function LogListScreen() {
         <Txt accessibilityRole="header" size={26} weight="black" tracking={-0.02}>
           로그북
         </Txt>
-        <Pressable accessibilityRole="button" accessibilityLabel="새 다이빙 기록 쓰기" onPress={() => router.push("/log/new")} style={styles.addBtn}>
-          <PlusIcon />
-        </Pressable>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="다이브 컴퓨터 파일에서 가져오기" onPress={() => router.push("/log/import")} style={styles.importBtn}>
+            <DownloadIcon color={colors.oceanBlue} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="새 다이빙 기록 쓰기" onPress={() => router.push("/log/new")} style={styles.addBtn}>
+            <PlusIcon />
+          </Pressable>
+        </View>
       </View>
       <View style={styles.stats}>
         {(
@@ -128,7 +133,7 @@ export function LogListScreen() {
           ) : error && !data ? (
             <StateView error={error} onRetry={() => void refetch()} />
           ) : (
-            skippedOnboarding ? null : <LogbookOnboarding onStart={() => router.push('/log/new')} onSkip={() => setSkippedOnboarding(true)} />
+            skippedOnboarding ? null : <LogbookOnboarding onStart={() => router.push('/log/new')} onImport={() => router.push("/log/import")} onSkip={() => setSkippedOnboarding(true)} />
           )
         }
       />
@@ -214,6 +219,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
   addBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
+  importBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.pillLine, alignItems: "center", justifyContent: "center" },
   stats: { flexDirection: "row", gap: 16, marginTop: 14, marginHorizontal: 20 },
   segment: { flexDirection: "row", marginTop: 14, marginHorizontal: 20, padding: 4, borderRadius: 10, backgroundColor: colors.line },
   segItem: { flex: 1, height: 36, borderRadius: 7, alignItems: "center", justifyContent: "center" },

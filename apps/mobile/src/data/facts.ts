@@ -18,6 +18,15 @@ export type SpeciesFacts = {
   didYouKnow: string;
   /** 다이버 팁 */
   tip?: string;
+  /** 물속에서 알아보는 표시 2~3개 */
+  idMarks?: string[];
+  /** 헷갈리는 생물과 차이. no가 있거나 name이 도감 이름과 같으면 그 종으로 이동 */
+  lookalikes?: { name: string; no?: string; diff: string }[];
+  /** 행동과 다이버가 다가갈 때의 반응 */
+  behaviorNote?: string;
+  /** 독·쏘임·물림 등 위험 (해당될 때만) */
+  danger?: string;
+  /** 예전 '관찰 매너'. 2026-12-17부터 화면에 안 보여요 */
   manner?: string;
 };
 

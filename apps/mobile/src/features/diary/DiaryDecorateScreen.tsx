@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import * as Sharing from "expo-sharing";
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import { captureRef } from "react-native-view-shot";
 import { Canvas as SkiaCanvas, Path as SkiaPath } from "@shopify/react-native-skia";
 import Svg, { Path as SvgPath } from "react-native-svg";
@@ -257,7 +257,7 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
 
   const saveToGallery = async () => {
     try {
-      const { status } = await MediaLibrary.requestPermissionsAsync();
+      const { status } = await MediaLibrary.requestPermissionsAsync(true);
       if (status !== "granted") return;
       const uri = await captureImage();
       await MediaLibrary.saveToLibraryAsync(uri);

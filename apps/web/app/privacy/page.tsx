@@ -34,6 +34,10 @@ export default function PrivacyPage() {
         <h3 className="mt-4 font-bold">자동 수집</h3>
         <ul>
           <li>서비스 이용 기록(요청 일시, 오류 로그, 사용량 제한을 위한 요청 횟수)</li>
+          <li>
+            앱 이용 기록(로그인한 경우, 홈 화면의 탭·소리 설정·머문 시간 같은 화면 이벤트). 사진이나 메모 내용은
+            포함하지 않으며 서비스 개선 통계에만 사용하고, 회원 탈퇴 시 함께 삭제합니다.
+          </li>
         </ul>
       </Section>
 
@@ -43,6 +47,7 @@ export default function PrivacyPage() {
           <li>다이빙 로그와 사진의 저장·동기화</li>
           <li>AI 생물 식별 기능 제공</li>
           <li>서비스 안정성 확보, 오남용 방지, 오류 대응</li>
+          <li>기능 사용 통계를 통한 서비스 개선</li>
         </ul>
       </Section>
 
@@ -112,7 +117,7 @@ export default function PrivacyPage() {
       <Section title="6. 안전성 확보 조치">
         <ul>
           <li>모든 통신은 HTTPS/TLS로 암호화됩니다.</li>
-          <li>비밀번호를 저장하지 않으며 소셜 로그인만 사용합니다.</li>
+          <li>Mola 서버는 비밀번호를 저장하지 않습니다. 로그인은 Apple·Google·카카오 또는 인증 서비스(Supabase)에서 처리합니다.</li>
           <li>데이터베이스 접근 제한 및 서버 접근 권한 최소화</li>
         </ul>
       </Section>

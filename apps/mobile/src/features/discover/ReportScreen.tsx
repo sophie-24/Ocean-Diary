@@ -18,14 +18,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
-import { useAuth } from "../../api/auth";
+import { api } from "../../api/client";
 import { colors, fonts } from "../../theme/tokens";
 
 type ReportType = "species" | "site";
 
 export function ReportScreen() {
   const router = useRouter();
-  const { session } = useAuth();
   const [type, setType] = useState<ReportType>("species");
   const [sciName, setSciName] = useState("");
   const [note, setNote] = useState("");
@@ -38,22 +37,14 @@ export function ReportScreen() {
     if (!canSubmit) return;
     setSending(true);
     try {
-      const API = process.env.EXPO_PUBLIC_API_URL ?? "https://mola-api.fly.dev";
-      const res = await fetch(`${API}/v1/reports`, {
+      // Shared client: same API origin and the signed-in user's token (the old raw fetch read a
+      // `session` field that AuthState doesn't have, so every report went out unauthenticated → 401).
+      await api("/v1/reports", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-        },
-        body: JSON.stringify({
-          type,
-          sci_name: sciName.trim(),
-          note: note.trim() || undefined,
-        }),
+        body: { type, sci_name: sciName.trim(), note: note.trim() || undefined },
       });
-      if (!res.ok) throw new Error(`${res.status}`);
       setDone(true);
-    } catch (e: any) {
+    } catch {
       Alert.alert("전송 실패", "잠시 후 다시 시도해주세요.");
     } finally {
       setSending(false);
@@ -72,7 +63,7 @@ export function ReportScreen() {
           제보해주셔서 감사합니다
         </Txt>
         <Txt size={14} color={colors.ink2} align="center" style={{ marginTop: 8, paddingHorizontal: 32 }}>
-          검토 후 도감에 반영할게요.{"\n"}관리자가 확인하면 알림을 보내드릴게요.
+          검토 후 도감에 반영할게요.
         </Txt>
         <Pressable accessibilityRole="button" onPress={goBack} style={styles.cta}>
           <Txt size={15} weight="bold" color={colors.white}>
