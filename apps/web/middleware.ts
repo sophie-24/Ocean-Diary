@@ -14,7 +14,11 @@ import { NextRequest, NextResponse } from "next/server";
  *   ADMIN_ACCESS_TOKEN — Vercel에 등록할 비밀 토큰
  */
 
-const COOKIE_NAME = "mola_admin";
+// 주의: 로그인(비밀번호) 쿠키 "mola_admin"(app/admin/actions.ts)과 이름이 겹치면 안 됨.
+// 예전에는 둘 다 "mola_admin"이라 관리자 페이지가 접근 토큰을 비밀번호로 착각해
+// "세션이 만료됐어요"가 반복됐음.
+const COOKIE_NAME = "mola_admin_gate";
+const LEGACY_COOKIE = "mola_admin"; // 예전 게이트 쿠키(path "/")
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30일
 
 export function middleware(request: NextRequest) {
@@ -46,6 +50,8 @@ export function middleware(request: NextRequest) {
       maxAge: COOKIE_MAX_AGE,
       path: "/",
     });
+    // 예전 게이트 쿠키(같은 이름, path "/") 제거. 로그인 쿠키(path "/admin")는 그대로 둠.
+    response.cookies.set(LEGACY_COOKIE, "", { path: "/", maxAge: 0 });
     return response;
   }
 
