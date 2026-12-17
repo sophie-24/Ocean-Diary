@@ -1,0 +1,211 @@
+# ko	aliases(;)	nominatim query	country	kind	lat	lng
+세부	Cebu	Cebu Island	필리핀	island	10.32	123.75
+모알보알	Moalboal;페스카도르섬;Pescador	Moalboal	필리핀	area	9.94	123.39
+말라파스쿠아	Malapascua	Malapascua Island	필리핀	island	11.33	124.11
+막탄	Mactan;막탄섬	Mactan Island	필리핀	island	10.30	124.00
+오슬롭	Oslob;고래상어	Oslob, Cebu	필리핀	area	9.46	123.38
+보홀	Bohol;팡라오;Panglao	Panglao Island	필리핀	island	9.60	123.80
+발리카삭	Balicasag	Balicasag Island	필리핀	island	9.52	123.68
+아닐라오	Anilao	Anilao, Mabini, Batangas	필리핀	area	13.76	120.93
+바탕가스	Batangas	Batangas	필리핀	area	13.75	121.05
+푸에르토 갈레라	Puerto Galera;사방비치;Sabang	Puerto Galera	필리핀	area	13.51	120.95
+코론	Coron	Coron Island	필리핀	island	11.90	120.23
+엘니도	El Nido	El Nido, Palawan	필리핀	area	11.18	119.39
+팔라완	Palawan	Palawan	필리핀	island	9.83	118.74
+투바타하	Tubbataha;투바타하 리프	Tubbataha Reef	필리핀	point	8.90	119.93
+두마게테	Dumaguete;다윈;Dauin	Dumaguete	필리핀	area	9.31	123.31
+아포섬	Apo Island;아포 아일랜드	Apo Island	필리핀	island	9.08	123.27
+시키호르	Siquijor	Siquijor	필리핀	island	9.20	123.55
+보라카이	Boracay	Boracay	필리핀	island	11.97	121.92
+수빅	Subic;수빅만	Subic Bay	필리핀	area	14.78	120.24
+돈솔	Donsol	Donsol	필리핀	area	12.91	123.60
+발리	Bali;발리섬	Bali	인도네시아	island	-8.40	115.19
+툴람벤	Tulamben;리버티호	Tulamben	인도네시아	area	-8.27	115.59
+아메드	Amed	Amed, Bali	인도네시아	area	-8.34	115.64
+누사 페니다	Nusa Penida;만타 포인트;크리스탈베이	Nusa Penida	인도네시아	island	-8.74	115.53
+누사 렘봉안	Nusa Lembongan	Nusa Lembongan	인도네시아	island	-8.68	115.45
+멘장안	Menjangan	Menjangan Island	인도네시아	island	-8.10	114.52
+파당바이	Padang Bai	Padangbai	인도네시아	area	-8.53	115.51
+길리 제도	Gili Islands;길리;길리 트라왕안;Gili Trawangan	Gili Trawangan	인도네시아	island	-8.35	116.05
+롬복	Lombok	Lombok	인도네시아	island	-8.65	116.32
+코모도	Komodo;코모도 국립공원;라부안바조;Labuan Bajo	Komodo National Park	인도네시아	area	-8.55	119.49
+라자 암팟	Raja Ampat;라자암팟	Raja Ampat	인도네시아	area	-0.50	130.50
+렘베	Lembeh;렘베 해협;Lembeh Strait	Lembeh Strait	인도네시아	area	1.45	125.23
+부나켄	Bunaken;마나도;Manado	Bunaken	인도네시아	island	1.62	124.76
+와카토비	Wakatobi	Wakatobi	인도네시아	area	-5.50	123.70
+암본	Ambon	Ambon Island	인도네시아	island	-3.66	128.19
+알로르	Alor	Alor Island	인도네시아	island	-8.25	124.70
+반다 제도	Banda Islands;반다	Banda Islands	인도네시아	island	-4.53	129.90
+시파단	Sipadan;시파단섬	Sipadan	말레이시아	island	4.115	118.629
+마불	Mabul	Mabul Island	말레이시아	island	4.25	118.63
+카팔라이	Kapalai	Kapalai	말레이시아	island	4.22	118.69
+셈포르나	Semporna	Semporna	말레이시아	area	4.48	118.61
+라양라양	Layang-Layang;Swallow Reef	Layang-Layang	말레이시아	island	7.37	113.84
+티오만	Tioman;티오만섬	Tioman Island	말레이시아	island	2.80	104.17
+레당	Redang;르당	Redang Island	말레이시아	island	5.78	103.01
+페르헨티안	Perhentian	Perhentian Islands	말레이시아	island	5.91	102.74
+코타키나발루	Kota Kinabalu;사피섬;마누칸	Kota Kinabalu	말레이시아	area	5.98	116.07
+꼬따오	Koh Tao;코타오	Ko Tao	태국	island	10.09	99.84
+꼬사무이	Koh Samui;코사무이	Ko Samui	태국	island	9.51	100.01
+시밀란 제도	Similan Islands;시밀란	Similan Islands	태국	island	8.65	97.64
+꼬보나	Koh Bon	Ko Bon	태국	island	8.83	97.80
+꼬따차이	Koh Tachai	Ko Tachai	태국	island	9.08	97.80
+리첼리우 락	Richelieu Rock;리셜리유 락	Richelieu Rock	태국	point	9.36	98.02
+푸켓	Phuket	Phuket	태국	island	7.95	98.34
+피피섬	Phi Phi;코피피;Koh Phi Phi	Ko Phi Phi Don	태국	island	7.74	98.77
+꼬란타	Koh Lanta	Ko Lanta	태국	island	7.60	99.05
+꼬리페	Koh Lipe	Ko Lipe	태국	island	6.49	99.30
+파타야	Pattaya	Pattaya	태국	area	12.93	100.88
+수린 제도	Surin Islands	Mu Ko Surin	태국	island	9.42	97.87
+나트랑	Nha Trang;냐짱	Nha Trang	베트남	area	12.24	109.20
+푸꾸옥	Phu Quoc	Phu Quoc	베트남	island	10.23	103.96
+꼰다오	Con Dao	Con Dao	베트남	island	8.69	106.61
+호이안	Hoi An;참섬;Cham Islands	Cu Lao Cham	베트남	island	15.95	108.52
+다낭	Da Nang	Da Nang	베트남	area	16.05	108.22
+시하누크빌	Sihanoukville	Sihanoukville	캄보디아	area	10.63	103.52
+오키나와	Okinawa;오키나와 본섬	Okinawa Island	일본	island	26.50	127.93
+케라마 제도	Kerama;게라마;자마미;Zamami	Kerama Islands	일본	island	26.20	127.30
+아카지마	Akajima	Aka Island Okinawa	일본	island	26.20	127.28
+푸른동굴(오키나와)	마에다곶;Blue Cave;Maeda	Cape Maeda	일본	point	26.446	127.771
+이시가키	Ishigaki;이시가키섬;만타 스크램블	Ishigaki Island	일본	island	24.43	124.18
+미야코지마	Miyako;미야코섬	Miyakojima	일본	island	24.78	125.30
+요나구니	Yonaguni;해저유적	Yonaguni	일본	island	24.47	123.00
+이리오모테	Iriomote	Iriomote Island	일본	island	24.33	123.82
+아마미	Amami;아마미오시마	Amami Oshima	일본	island	28.33	129.42
+야쿠시마	Yakushima	Yakushima	일본	island	30.34	130.52
+이즈 반도	Izu;이즈;오세;Osezaki	Izu Peninsula	일본	area	34.92	138.96
+하치조지마	Hachijojima	Hachijojima	일본	island	33.10	139.80
+오가사와라	Ogasawara;Bonin	Chichijima	일본	island	27.07	142.21
+쓰시마	대마도;Tsushima	Tsushima Island	일본	island	34.40	129.32
+녹도	Green Island Taiwan;뤼다오	Green Island, Taiwan	대만	island	22.66	121.49
+난완	Kenting;컨딩	Kenting	대만	area	21.95	120.76
+샤오류추	Xiaoliuqiu;소유구	Xiaoliuqiu	대만	island	22.34	120.37
+하이난	Hainan;싼야;Sanya	Sanya	중국	area	18.25	109.51
+팔라우	Palau;코로르;Koror	Koror	팔라우	area	7.34	134.48
+블루코너	Blue Corner;팔라우 블루코너	Blue Corner Palau	팔라우	point	7.14	134.22
+저먼 채널	German Channel	German Channel Palau	팔라우	point	7.13	134.29
+울롱 채널	Ulong Channel	Ulong Channel	팔라우	point	7.28	134.25
+펠렐리우	Peleliu	Peleliu	팔라우	island	7.01	134.25
+젤리피쉬 레이크	Jellyfish Lake;해파리 호수	Jellyfish Lake Palau	팔라우	point	7.16	134.38
+추크	Chuuk;축;Truk;트럭 라군	Chuuk Lagoon	미크로네시아	area	7.42	151.78
+얍	Yap;야프	Yap	미크로네시아	island	9.55	138.13
+폰페이	Pohnpei	Pohnpei	미크로네시아	island	6.88	158.22
+코스라에	Kosrae	Kosrae	미크로네시아	island	5.32	162.98
+괌	Guam	Guam	미국(괌)	island	13.44	144.79
+사이판	Saipan;그로토;The Grotto	Saipan	북마리아나 제도	island	15.19	145.75
+티니안	Tinian	Tinian	북마리아나 제도	island	15.00	145.63
+로타	Rota	Rota Island	북마리아나 제도	island	14.15	145.21
+비키니 환초	Bikini Atoll	Bikini Atoll	마셜 제도	island	11.60	165.38
+몰디브	Maldives;말레	Malé	몰디브	area	4.18	73.51
+아리 환초	Ari Atoll;아리아톨	Ari Atoll	몰디브	island	3.88	72.83
+바 환초	Baa Atoll;하니파루;Hanifaru	Baa Atoll	몰디브	island	5.18	73.00
+라 환초	Raa Atoll	Raa Atoll	몰디브	island	5.62	72.94
+북말레 환초	North Male Atoll	North Malé Atoll	몰디브	island	4.44	73.54
+남말레 환초	South Male Atoll	South Malé Atoll	몰디브	island	3.97	73.43
+라스두	Rasdhoo	Rasdhoo	몰디브	island	4.26	72.99
+푸바물라	Fuvahmulah;타이거샤크	Fuvahmulah	몰디브	island	-0.30	73.42
+안다만 제도	Andaman;해브록;Havelock	Swaraj Dweep	인도	island	11.97	93.00
+스리랑카 트링코말리	Trincomalee	Trincomalee	스리랑카	area	8.58	81.23
+그레이트 배리어 리프	Great Barrier Reef;GBR;대보초	Great Barrier Reef	호주	area	-18.29	147.70
+케언스	Cairns	Cairns	호주	area	-16.92	145.77
+코럴 시	Coral Sea;오스프리 리프	Osprey Reef	호주	point	-13.90	146.65
+리저드 아일랜드	Lizard Island;코드홀;Cod Hole	Lizard Island	호주	island	-14.67	145.46
+닝갈루 리프	Ningaloo;엑스머스;Exmouth	Ningaloo Reef	호주	area	-22.56	113.67
+로드하우섬	Lord Howe Island	Lord Howe Island	호주	island	-31.55	159.08
+줄리안 록스	Julian Rocks;바이런베이;Byron Bay	Julian Rocks	호주	point	-28.61	153.63
+크리스마스섬	Christmas Island	Christmas Island	호주	island	-10.49	105.64
+뉴질랜드 푸어 나이츠	Poor Knights;푸어나이츠	Poor Knights Islands	뉴질랜드	island	-35.47	174.74
+피지	Fiji;베카 라군;Beqa	Beqa Lagoon	피지	area	-18.40	178.10
+타베우니	Taveuni;레인보우리프	Taveuni	피지	island	-16.85	-179.95
+바누아투	Vanuatu;에스피리투산토;Espiritu Santo	Espiritu Santo	바누아투	island	-15.38	166.96
+솔로몬 제도	Solomon Islands	Munda, Solomon Islands	솔로몬 제도	area	-8.33	157.26
+파푸아뉴기니 킴베	Kimbe Bay;킴베	Kimbe Bay	파푸아뉴기니	area	-5.40	150.20
+밀른 베이	Milne Bay	Milne Bay	파푸아뉴기니	area	-10.40	150.70
+타히티	Tahiti	Tahiti	프랑스령 폴리네시아	island	-17.67	-149.43
+랑기로아	Rangiroa;티푸타 패스	Rangiroa	프랑스령 폴리네시아	island	-15.13	-147.65
+파카라바	Fakarava	Fakarava	프랑스령 폴리네시아	island	-16.30	-145.60
+보라보라	Bora Bora	Bora Bora	프랑스령 폴리네시아	island	-16.50	-151.74
+모레아	Moorea	Moorea	프랑스령 폴리네시아	island	-17.53	-149.83
+뉴칼레도니아	New Caledonia;누메아	Nouméa	뉴칼레도니아	area	-22.27	166.44
+통가	Tonga;바바우;Vava'u	Vava'u	통가	island	-18.65	-173.98
+하와이 코나	Kona;만타 나이트다이브	Kailua-Kona	미국	area	19.64	-156.00
+마우이	Maui;몰로키니;Molokini	Molokini	미국	island	20.63	-156.50
+오아후	Oahu;Oahu Island	Oahu	미국	island	21.47	-157.98
+다합	Dahab;다합 블루홀	Dahab	이집트	area	28.50	34.51
+블루홀(다합)	Dahab Blue Hole;Blue Hole Dahab	Blue Hole, Dahab	이집트	point	28.572	34.537
+샤름 엘 셰이크	Sharm el-Sheikh;샴엘셰이크	Sharm El Sheikh	이집트	area	27.92	34.33
+라스 무하마드	Ras Mohammed	Ras Muhammad National Park	이집트	area	27.73	34.25
+티란 해협	Tiran;Tiran Strait	Strait of Tiran	이집트	area	28.00	34.46
+후르가다	Hurghada	Hurghada	이집트	area	27.26	33.81
+마르사 알람	Marsa Alam;엘핀스톤;Elphinstone	Marsa Alam	이집트	area	25.07	34.89
+브라더스 제도	Brothers Islands;브라더스	Brothers Islands Egypt	이집트	island	26.31	34.85
+다이달로스 리프	Daedalus Reef	Daedalus Reef	이집트	point	24.93	35.87
+엘리펀트 시	El Gouna;엘구나	El Gouna	이집트	area	27.40	33.68
+아카바	Aqaba	Aqaba	요르단	area	29.53	35.01
+에일랏	Eilat	Eilat	이스라엘	area	29.56	34.95
+수단 포트수단	Port Sudan;산가네브;Sanganeb	Sanganeb	수단	point	19.73	37.43
+지부티	Djibouti	Djibouti	지부티	area	11.59	43.15
+잔지바르	Zanzibar;음넴바	Zanzibar	탄자니아	island	-6.13	39.31
+마피아섬	Mafia Island	Mafia Island	탄자니아	island	-7.85	39.78
+모잠비크 토포	Tofo;토푸	Tofo	모잠비크	area	-23.85	35.55
+알리왈 숄	Aliwal Shoal	Aliwal Shoal	남아프리카 공화국	point	-30.26	30.83
+소드와나 베이	Sodwana Bay	Sodwana Bay	남아프리카 공화국	area	-27.54	32.68
+간스바이	Gansbaai;백상아리 케이지	Gansbaai	남아프리카 공화국	area	-34.58	19.35
+세이셸	Seychelles;마헤	Mahé	세이셸	island	-4.68	55.48
+모리셔스	Mauritius	Mauritius	모리셔스	island	-20.29	57.55
+레위니옹	Réunion;Reunion	Réunion	레위니옹	island	-21.11	55.53
+마다가스카르 노시베	Nosy Be	Nosy Be	마다가스카르	island	-13.33	48.27
+카보베르데	Cape Verde;살섬	Sal, Cape Verde	카보베르데	island	16.74	-22.94
+몰타	Malta	Malta	몰타	island	35.90	14.44
+고조	Gozo;블루홀 고조	Gozo	몰타	island	36.04	14.25
+코미노	Comino;블루라군	Comino	몰타	island	36.01	14.33
+키프로스 제노비아	Zenobia;라르나카;Larnaca	Larnaca	키프로스	area	34.90	33.65
+크레타	Crete	Crete	그리스	island	35.24	24.81
+산토리니	Santorini	Santorini	그리스	island	36.40	25.46
+코르시카	Corsica	Corsica	프랑스	island	42.04	9.01
+사르데냐	Sardinia	Sardinia	이탈리아	island	40.12	9.01
+시칠리아	Sicily	Sicily	이탈리아	island	37.60	14.02
+포르토피노	Portofino	Portofino	이탈리아	area	44.30	9.21
+메데스 제도	Medes Islands;에스타르티트	Illes Medes	스페인	island	42.05	3.22
+테네리페	Tenerife	Tenerife	스페인	island	28.29	-16.63
+란사로테	Lanzarote	Lanzarote	스페인	island	29.05	-13.63
+마요르카	Mallorca	Mallorca	스페인	island	39.62	2.98
+아조레스	Azores;아소르스	Azores	포르투갈	island	37.74	-25.67
+마데이라	Madeira	Madeira	포르투갈	island	32.76	-16.96
+실프라	Silfra;싱벨리르;Thingvellir	Silfra	아이슬란드	point	64.256	-21.117
+스캐파 플로	Scapa Flow	Scapa Flow	영국	area	58.90	-3.10
+크로아티아 비스	Vis;Vis Island	Vis	크로아티아	island	43.05	16.18
+코즈멜	Cozumel;코수멜	Cozumel	멕시코	island	20.42	-86.92
+칸쿤	Cancún;Cancun	Cancún	멕시코	area	21.16	-86.85
+플라야 델 카르멘	Playa del Carmen	Playa del Carmen	멕시코	area	20.63	-87.08
+툴룸 세노테	Tulum;세노테;Cenote;도스오호스	Tulum	멕시코	area	20.21	-87.46
+도스 오호스	Dos Ojos	Dos Ojos Cenote	멕시코	point	20.327	-87.391
+엘 피트	The Pit;El Pit	The Pit Cenote	멕시코	point	20.326	-87.394
+소코로 제도	Socorro;레비야히헤도;Revillagigedo	Socorro Island	멕시코	island	18.79	-110.98
+라 파스	La Paz;코르테스해	La Paz, Baja California Sur	멕시코	area	24.14	-110.31
+카보 풀모	Cabo Pulmo	Cabo Pulmo	멕시코	area	23.43	-109.43
+과달루페섬	Guadalupe Island	Guadalupe Island	멕시코	island	29.05	-118.28
+벨리즈 블루홀	Great Blue Hole;그레이트 블루홀;블루홀	Great Blue Hole	벨리즈	point	17.316	-87.535
+암버그리스 키	Ambergris Caye	Ambergris Caye	벨리즈	island	17.92	-87.96
+로아탄	Roatán;Roatan;베이 제도	Roatán	온두라스	island	16.33	-86.53
+우틸라	Utila	Utila	온두라스	island	16.10	-86.93
+코코스섬	Cocos Island;코코스	Cocos Island	코스타리카	island	5.53	-87.06
+코이바	Coiba	Coiba	파나마	island	7.47	-81.79
+보네르	Bonaire	Bonaire	네덜란드령 카리브	island	12.20	-68.26
+퀴라소	Curaçao;Curacao	Curaçao	퀴라소	island	12.17	-68.99
+아루바	Aruba	Aruba	아루바	island	12.52	-69.97
+그랜드 케이맨	Grand Cayman;케이맨	Grand Cayman	케이맨 제도	island	19.32	-81.24
+리틀 케이맨	Little Cayman;블러디베이	Little Cayman	케이맨 제도	island	19.69	-80.06
+바하마	Bahamas;나소;Nassau	Nassau	바하마	area	25.05	-77.35
+비미니	Bimini	Bimini	바하마	island	25.73	-79.28
+딘스 블루홀	Dean's Blue Hole	Dean's Blue Hole	바하마	point	23.106	-75.007
+플로리다 키스	Florida Keys;키라고;Key Largo	Key Largo	미국	area	25.09	-80.45
+몬테레이 베이	Monterey;몬테레이	Monterey Bay	미국	area	36.80	-121.90
+카탈리나섬	Catalina Island	Santa Catalina Island	미국	island	33.39	-118.42
+도미니카	Dominica	Dominica	도미니카 연방	island	15.41	-61.37
+세인트루시아	Saint Lucia	Saint Lucia	세인트루시아	island	13.91	-60.98
+버진아일랜드	Virgin Islands;BVI	Tortola	영국령 버진아일랜드	island	18.43	-64.62
+터크스 케이커스	Turks and Caicos	Providenciales	터크스 케이커스 제도	island	21.78	-72.27
+갈라파고스	Galápagos;Galapagos;다윈섬;울프섬	Galápagos Islands	에콰도르	island	-0.80	-91.10
+말펠로	Malpelo	Malpelo Island	콜롬비아	island	4.00	-81.61
+페르난두 지 노로냐	Fernando de Noronha	Fernando de Noronha	브라질	island	-3.85	-32.42

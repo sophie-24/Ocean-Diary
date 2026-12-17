@@ -62,6 +62,11 @@ export function PrivacyScreen() {
           <Bullet>서비스 이용 기록 (접속 일시, 오류 로그)</Bullet>
           <Bullet>앱 이용 기록 (로그인한 경우, 홈 화면의 탭·소리 설정·머문 시간 같은 화면 이벤트. 사진·메모 내용은 포함하지 않음)</Bullet>
           <Bullet>AI 식별 기록 (식별을 요청한 사진, AI가 제시한 후보, 이용자가 고른 결과, 결과를 기다린 시간·결과 화면에 머문 시간)</Bullet>
+
+          <Txt size={14} weight="bold" style={styles.subhead}>
+            수집하지 않는 위치 정보
+          </Txt>
+          <Bullet>로그 작성 화면에서 ‘현재 위치로 채우기’를 누를 때만 기기 위치를 한 번 확인해 가까운 다이빙 포인트 이름을 찾습니다. 위치(좌표)는 기기 안에서만 쓰고 서버로 보내거나 저장하지 않으며, 이용자가 고른 지역·포인트 이름만 로그에 남습니다.</Bullet>
         </Section>
 
         <Section title="2. 이용 목적">

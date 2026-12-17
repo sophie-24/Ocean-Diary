@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { CameraIcon, CheckIcon, ChevronRight, InfoIcon } from "../../components/icons";
+import * as Location from "expo-location";
+import { CameraIcon, CheckIcon, ChevronRight, InfoIcon, PinIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { colors } from "../../theme/tokens";
 import { ChipGroup, Field, KindToggle, MiniField, Section, Segmented } from "./formParts";
@@ -14,6 +15,9 @@ import { Image } from "expo-image";
 import { Critter } from "../../components/Critter";
 import { isCritterKind } from "../../data/illustrations";
 import { useRecentSaves } from "../discover/discoverStore";
+import { getPlaceIndex } from "../../data/places";
+import { SITE_COORDS } from "../../data/siteCoords";
+import { findNearby, formatKm, type NearbyPoint, type StampSite } from "./nearby";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const today = () => {
@@ -66,6 +70,10 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
   const [pointFocus, setPointFocus] = useState(false);
   /** Famous site picked from the suggestions; saving stamps it in the 도감. */
   const [site, setSite] = useState<{ id: string; name: string } | null>(null);
+  // "현재 위치로": nearby point names from one GPS fix. The fix itself is never kept or sent.
+  const [locating, setLocating] = useState(false);
+  const [nearby, setNearby] = useState<NearbyPoint[] | null>(null);
+  const [locMsg, setLocMsg] = useState("");
   const [buddy, setBuddy] = useState("");
   const [weather, setWeather] = useState<string[]>([]);
   const [dayNight, setDayNight] = useState<"day" | "night">("day");
@@ -111,6 +119,51 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
     if (!q || site?.name === point.trim()) return [];
     return (sites ?? []).filter((x) => x.name_ko.toLowerCase().includes(q) || x.name_en.toLowerCase().includes(q)).slice(0, 4);
   }, [point, sites, site]);
+
+  const fillFromLocation = async () => {
+    if (locating) return;
+    setLocating(true);
+    setLocMsg("");
+    setNearby(null);
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (!perm.granted) {
+        setLocMsg(perm.canAskAgain ? "위치를 허용하면 가까운 포인트를 찾아 드려요." : "설정 앱에서 Mola의 위치 권한을 켜 주세요.");
+        return;
+      }
+      const fix =
+        (await Location.getLastKnownPositionAsync({ maxAge: 5 * 60 * 1000, requiredAccuracy: 1000 })) ??
+        (await Promise.race([
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 15000)),
+        ]));
+      if (!fix) {
+        setLocMsg("위치를 잡지 못했어요. 하늘이 보이는 곳에서 다시 눌러 주세요.");
+        return;
+      }
+      const stampSites: StampSite[] = (sites ?? []).flatMap((x) => {
+        const c = SITE_COORDS[x.catalog_no];
+        return c ? [{ no: x.catalog_no, name: x.name_ko, country: x.country_ko, region: x.region_ko, ...c }] : [];
+      });
+      // Only names leave this function; the coordinates are dropped here.
+      const found = findNearby({ lat: fix.coords.latitude, lng: fix.coords.longitude }, getPlaceIndex().places, stampSites);
+      if (found.region && !region.trim()) setRegion(found.region);
+      if (found.points.length) setNearby(found.points);
+      else setLocMsg(found.region ? "근처에 아는 포인트가 없어요. 포인트 이름을 적어 주세요." : "근처에서 아는 지역을 찾지 못했어요. 직접 적어 주세요.");
+    } catch {
+      setLocMsg("위치를 가져오지 못했어요. 잠시 후 다시 눌러 주세요.");
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const pickNearby = (p: NearbyPoint) => {
+    setPoint(p.name);
+    const stamp = p.siteNo ? (sites ?? []).find((x) => x.catalog_no === p.siteNo) : undefined;
+    setSite(stamp ? { id: stamp.id, name: stamp.name_ko } : null);
+    if (!region.trim()) setRegion(p.region);
+    setNearby(null);
+  };
 
   const changePoint = (v: string) => {
     setPoint(v);
@@ -233,6 +286,48 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
                   error={submitted && !dateOk ? "2026.11.04처럼 입력해 주세요" : undefined}
                 />
               </View>
+            </View>
+            <View style={{ gap: 8 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="현재 위치로 지역과 포인트 찾기"
+                accessibilityHint="위치는 기기 안에서만 쓰고 저장하지 않아요"
+                accessibilityState={{ busy: locating }}
+                onPress={fillFromLocation}
+                style={styles.locBtn}
+              >
+                {locating ? <ActivityIndicator size="small" color={colors.oceanBlue} /> : <PinIcon size={16} color={colors.oceanBlue} />}
+                <Txt size={14} weight="bold" color={colors.oceanBlue}>
+                  {locating ? "가까운 포인트 찾는 중" : "현재 위치로 채우기"}
+                </Txt>
+                <Txt size={11} color={colors.ink3} style={{ marginLeft: "auto" }}>
+                  위치는 폰 안에서만 써요
+                </Txt>
+              </Pressable>
+              {nearby ? (
+                <View style={[styles.suggest, { marginTop: 0 }]} accessibilityRole="list" accessibilityLabel="근처 포인트">
+                  {nearby.map((p) => (
+                    <Pressable
+                      key={`${p.siteNo ?? ""}${p.name}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${p.name}, ${formatKm(p.km)}, 고르기`}
+                      onPress={() => pickNearby(p)}
+                      style={styles.suggestRow}
+                    >
+                      <Txt size={14} weight="bold" style={{ flexShrink: 1 }} numberOfLines={1}>
+                        {p.name}
+                      </Txt>
+                      <Txt size={12} color={p.siteNo ? colors.oceanBlue : colors.ink3}>
+                        {p.siteNo ? `명소 스탬프, ${formatKm(p.km)}` : formatKm(p.km)}
+                      </Txt>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : locMsg ? (
+                <Txt size={12} color={colors.ink2}>
+                  {locMsg}
+                </Txt>
+              ) : null}
             </View>
             <Field
               label="지역"
@@ -520,6 +615,7 @@ const styles = StyleSheet.create({
   diveNoHead: { paddingVertical: 4, backgroundColor: colors.ink2 },
   diveNoBody: { flex: 1, alignItems: "center", justifyContent: "center", paddingTop: 8, paddingBottom: 12, backgroundColor: colors.ghostBg },
   suggest: { marginTop: 6, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, overflow: "hidden" },
+  locBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderColor: colors.oceanBlue, backgroundColor: colors.white },
   suggestRow: { paddingVertical: 10, paddingHorizontal: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderBottomWidth: 1, borderBottomColor: colors.track },
   grid3: { flexDirection: "row", gap: 8 },
   note: { flexDirection: "row", gap: 6, alignItems: "flex-start" },

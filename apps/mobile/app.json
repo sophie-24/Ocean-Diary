@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.mola.ios.kr",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSPhotoLibraryAddUsageDescription": "Mola가 꾸민 그림일기를 사진 보관함에 저장할 수 있도록 허용해 주세요."
@@ -80,6 +80,17 @@
           "photosPermission": "Mola가 다이빙 사진 속 바다 생물을 찾고 기록할 수 있도록 사진 보관함에 접근합니다.",
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "로그를 쓸 때 '현재 위치로 채우기'를 누르면 가까운 다이빙 포인트를 찾아 지역·포인트 이름을 채워요. 위치는 기기 안에서만 쓰고 저장하거나 서버로 보내지 않아요.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       [

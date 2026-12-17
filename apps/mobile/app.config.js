@@ -79,7 +79,12 @@ if (
   );
 }
 
-if (isDistributionBuild) {
+// EAS CLI also evaluates this file on the developer's PC before upload, and there the EAS
+// environment variables are not always injected yet. Enforce the checks on the EAS build
+// machine (EAS_BUILD=true), where the real app bundle is produced.
+const onEasBuilder = process.env.EAS_BUILD === "true";
+
+if (isDistributionBuild && onEasBuilder) {
   const rawApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (!isPublicHttpsOrigin(rawApiUrl)) {
     throw new Error(
