@@ -108,10 +108,11 @@ function SeaCreatureBase({ actor, active, still, glow, onPress, label }: Props) 
   const source = SPECIES_ART[actor.art];
   const faded = role === "visitor";
   const far = layer === "far";
-  // Spec: visitors ~35 % saturation at 60 % opacity, far layer 45 % opacity + 1 px blur.
-  const opacity = far ? 0.45 : faded ? 0.6 : 1;
-  const haze = faded ? 0.62 : far ? 0.4 : 0;
-  const blur = far ? 1 : 0;
+  // Spec: visitors ~35 % saturation at 60 % opacity, far visitors 45 % opacity + 1 px blur.
+  // Residents and the 첫 친구 always stay vivid, even in the far layer (giants like a manta swim far).
+  const opacity = faded ? (far ? 0.45 : 0.6) : far ? 0.92 : 1;
+  const haze = faded ? 0.62 : 0;
+  const blur = faded && far ? 1 : 0;
   // A school is three fish of slightly different size, loosely stacked.
   const fish = count > 1 ? [{ x: 0, y: 0, k: 1 }, { x: w * 0.55, y: h * 0.55, k: 0.85 }, { x: w * 0.2, y: -h * 0.6, k: 0.75 }] : [{ x: 0, y: 0, k: 1 }];
 

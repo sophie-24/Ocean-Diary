@@ -33,7 +33,7 @@ export function PrivacyScreen() {
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <Txt size={13} color={colors.ink2}>
-          시행일: 2026년 11월 24일
+          시행일: 2026년 12월 17일
         </Txt>
 
         <Txt size={14} style={styles.intro}>
@@ -61,12 +61,14 @@ export function PrivacyScreen() {
           </Txt>
           <Bullet>서비스 이용 기록 (접속 일시, 오류 로그)</Bullet>
           <Bullet>앱 이용 기록 (로그인한 경우, 홈 화면의 탭·소리 설정·머문 시간 같은 화면 이벤트. 사진·메모 내용은 포함하지 않음)</Bullet>
+          <Bullet>AI 식별 기록 (식별을 요청한 사진, AI가 제시한 후보, 이용자가 고른 결과, 결과를 기다린 시간·결과 화면에 머문 시간)</Bullet>
         </Section>
 
         <Section title="2. 이용 목적">
           <Bullet>회원 가입 및 본인 확인</Bullet>
           <Bullet>다이빙 로그 저장·동기화</Bullet>
           <Bullet>AI 생물 식별 서비스 제공</Bullet>
+          <Bullet>AI 생물 식별의 정확도와 속도 개선 (관리자 인증을 거친 Mola 운영자가 식별을 요청한 사진과 결과를 열람할 수 있음. 저장하지 않은 사진은 7일 이내 삭제)</Bullet>
           <Bullet>서비스 품질 개선과 오류 대응</Bullet>
         </Section>
 
@@ -79,7 +81,7 @@ export function PrivacyScreen() {
         <Section title="4. 제3자 제공·위탁">
           <Txt size={14}>다음 서비스에 제한된 정보가 처리됩니다.</Txt>
           <Bullet>Supabase (인증·데이터 저장, 인도): 계정 정보, 이용자 입력 데이터</Bullet>
-          <Bullet>Fly.io (API 서버, 일본): 요청 처리 중 전송되는 항목</Bullet>
+          <Bullet>Fly.io (API 서버, 싱가포르): 요청 처리 중 전송되는 항목</Bullet>
           <Bullet>Cloudflare R2 (사진 저장): 이용자가 업로드한 사진</Bullet>
           <Bullet>Apple·Google·카카오 (로그인): 인증 정보</Bullet>
           <Bullet>OpenAI (AI 생물 식별, 미국): 식별을 요청한 사진. 저장 옵션을 끄고 전송하며, 사업자 정책에 따라 남용 방지 목적으로 일정 기간 보관될 수 있음</Bullet>

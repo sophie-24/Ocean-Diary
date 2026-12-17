@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-12 text-[15px] leading-7">
       <h1 className="text-3xl">개인정보 처리방침</h1>
-      <p className="mt-2 text-sm text-neutral-500">시행일: 2026년 11월 24일</p>
+      <p className="mt-2 text-sm text-neutral-500">시행일: 2026년 12월 17일</p>
 
       <p className="mt-6">
         Mola(이하 &quot;서비스&quot;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고 관련 권익을
@@ -38,6 +38,10 @@ export default function PrivacyPage() {
             앱 이용 기록(로그인한 경우, 홈 화면의 탭·소리 설정·머문 시간 같은 화면 이벤트). 사진이나 메모 내용은
             포함하지 않으며 서비스 개선 통계에만 사용하고, 회원 탈퇴 시 함께 삭제합니다.
           </li>
+          <li>
+            AI 식별 기록(식별을 요청한 사진, AI가 제시한 후보, 이용자가 고른 결과, 결과를 기다린 시간과 결과
+            화면에 머문 시간)
+          </li>
         </ul>
       </Section>
 
@@ -46,6 +50,7 @@ export default function PrivacyPage() {
           <li>회원 가입, 로그인, 본인 확인</li>
           <li>다이빙 로그와 사진의 저장·동기화</li>
           <li>AI 생물 식별 기능 제공</li>
+          <li>AI 생물 식별의 정확도와 속도 개선</li>
           <li>서비스 안정성 확보, 오남용 방지, 오류 대응</li>
           <li>기능 사용 통계를 통한 서비스 개선</li>
         </ul>
@@ -71,7 +76,7 @@ export default function PrivacyPage() {
               <tr className="border-b">
                 <td className="py-2 pr-3">Fly.io, Inc.</td>
                 <td className="py-2 pr-3">API 서버 운영 (요청 처리 중 전송되는 모든 항목)</td>
-                <td className="py-2">일본 (도쿄)</td>
+                <td className="py-2">싱가포르</td>
               </tr>
               <tr className="border-b">
                 <td className="py-2 pr-3">Cloudflare, Inc. (R2)</td>
@@ -95,6 +100,11 @@ export default function PrivacyPage() {
           AI 식별 기능은 이용자가 식별을 요청한 사진만 OpenAI에 전송하며, 전송 시 저장 옵션을 끄고 요청합니다.
           다만 OpenAI의 정책에 따라 남용 방지 목적으로 일정 기간 보관될 수 있습니다. 사진은 서비스 운영 외의
           목적으로 판매하거나 광고에 사용하지 않습니다.
+        </p>
+        <p className="mt-3">
+          AI 식별의 정확도를 높이기 위해, 관리자 인증을 거친 Mola 운영자가 식별을 요청한 사진과 AI 결과, 이용자가
+          고른 결과를 열람할 수 있습니다. 열람한 내용은 식별 품질 개선에만 사용합니다. 기록으로 저장하지 않은
+          사진은 7일 이내에 삭제되고, 저장한 사진은 이용자가 기록을 삭제하거나 회원 탈퇴를 하면 함께 삭제됩니다.
         </p>
       </Section>
 

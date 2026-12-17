@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { GearIcon } from "../../components/icons";
@@ -13,7 +13,8 @@ import { useOnboarding } from "../onboarding/onboardingStore";
 import { SeaView } from "../sea/SeaView";
 import { CreatureCard, SeaToast, SoundPill } from "../sea/SeaCards";
 import { useSeaSound } from "../sea/oceanSound";
-import { useStarter } from "../sea/starterStore";
+import { starterStore, useStarter } from "../sea/starterStore";
+import { StarterStep } from "../onboarding/StarterStep";
 import { lastDiveCountry, latestLog, useNewResidents, useSeaCast } from "../sea/useSea";
 import type { SeaActor } from "../sea/composeSea";
 import { HomeSheet, HomeSheetContent, SHEET_PEEK, type SheetSnap } from "./HomeSheet";
@@ -30,7 +31,7 @@ export function HomeScreen() {
   const nickname = savedNickname ?? "다이버";
   const { data: collection } = useCollection();
   const { data: logData } = useDiveLogs();
-  const { starterNo } = useStarter(userId);
+  const { starterNo, loaded: starterLoaded } = useStarter(userId);
   const onboarding = useOnboarding();
 
   const logs = logData?.logs;
@@ -47,8 +48,16 @@ export function HomeScreen() {
     setSelected(null);
   });
 
+  // Divers who saw the intro before the 첫 친구 step existed never picked one, so their sea was all
+  // faded visitors. Ask once on home (same picker as onboarding), after the profile has loaded.
+  const needStarter = Boolean(userId) && starterLoaded && !starterNo && !onboarding.open && focused;
+  const pickStarter = useCallback((no: string) => {
+    void starterStore.pick(no);
+    track("starter_picked", { species_no: no });
+  }, []);
+
   // Motion and sound stop when home is hidden, the sheet is fully up, or the intro is on top.
-  const active = focused && snap !== "full" && !onboarding.open;
+  const active = focused && snap !== "full" && !onboarding.open && !needStarter;
   const sound = useSeaSound(active);
 
   // New residents: glow once + toast.
@@ -135,6 +144,10 @@ export function HomeScreen() {
       {selected && snap === "peek" ? (
         <CreatureCard actor={selected} mark={collection?.get(selected.no)} onClose={() => setSelected(null)} bottom={aboveSheet + 48} />
       ) : null}
+
+      <Modal visible={needStarter} animationType="fade" statusBarTranslucent onRequestClose={() => undefined}>
+        <StarterStep initial={null} onDone={pickStarter} />
+      </Modal>
 
       {area > 0 ? (
         <HomeSheet height={sheetH} snap={snap} onSnap={setSnap} latest={latest} peekTitle={peekTitle}>

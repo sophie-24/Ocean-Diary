@@ -27,10 +27,13 @@ async function hydrate(userId: string) {
   set({ userId, loaded: false, no: null });
   const local = await AsyncStorage.getItem(keyFor(userId)).catch(() => null);
   if (state.userId !== userId) return;
-  set({ loaded: true, no: local });
+  // With no device copy, stay "not loaded" until the server answers, so home doesn't ask again
+  // for a 첫 친구 that a reinstall only lost locally.
+  if (local) set({ loaded: true, no: local });
   try {
     const remote = await api<Profile>("/v1/me/profile");
     if (state.userId !== userId) return;
+    set({ loaded: true });
     if (remote.starter_species_no && remote.starter_species_no !== local) {
       set({ no: remote.starter_species_no });
       void AsyncStorage.setItem(keyFor(userId), remote.starter_species_no).catch(() => undefined);
@@ -40,6 +43,7 @@ async function hydrate(userId: string) {
     }
   } catch {
     // Offline or old server: the device copy is enough.
+    if (state.userId === userId) set({ loaded: true });
   }
 }
 

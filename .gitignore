@@ -18,3 +18,5 @@ coverage/
 *.log
 .handoff/
 marketing/
+.claude-tmp/
+.claude-tmp/

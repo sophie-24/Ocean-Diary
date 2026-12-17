@@ -70,6 +70,8 @@ export function parseSubsurface(src: string): ParseResult {
     }
     const time = (dive.attrs.time ?? "00:00:00").padEnd(8, ":00").slice(0, 8);
     const site = sites.get(dive.attrs.divesiteid?.trim());
+    // Older Subsurface files (version 2) keep the place as text on the dive: "Sund Rock, Hoodsport, WA, USA".
+    const legacyPlace = textOf(child(dive, "location")).split(",").map((x) => x.trim()).filter(Boolean);
     const dc: XmlNode | undefined = child(dive, "divecomputer");
 
     const gases: ImportedGas[] = [];
@@ -117,8 +119,8 @@ export function parseSubsurface(src: string): ParseResult {
       tankStartBar: tankStartBar ?? firstP,
       tankEndBar: tankEndBar ?? lastP,
       diveNumber: dive.attrs.number ? Number(dive.attrs.number) : undefined,
-      siteName: site?.name,
-      siteLocation: site?.location,
+      siteName: site?.name ?? legacyPlace[0],
+      siteLocation: site?.location ?? (legacyPlace.length > 1 ? legacyPlace[legacyPlace.length - 1] : undefined),
       buddy: textOf(child(dive, "buddy")) || undefined,
       notes: textOf(child(dive, "notes")) || undefined,
       visibilityM: undefined,

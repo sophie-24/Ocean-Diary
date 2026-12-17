@@ -15,7 +15,7 @@ import { STARTER_CANDIDATES } from "../sea/starterStore";
  * The diver picks one of three first friends; it lights up and swims to the front. No skip.
  * The first friend is not counted in 도감.
  */
-export function StarterStep({ initial, onBack, onDone }: { initial: string | null; onBack: () => void; onDone: (no: string) => void }) {
+export function StarterStep({ initial, onBack, onDone }: { initial: string | null; onBack?: () => void; onDone: (no: string) => void }) {
   const [picked, setPicked] = useState<string | null>(initial);
   const sea = useMemo(
     () => composeSea({ catalog: SPECIES, collection: null, starterNo: picked, country: picked ? null : "필리핀", day: seaDay(), stage: SEA_STAGE }),
@@ -66,11 +66,13 @@ export function StarterStep({ initial, onBack, onDone }: { initial: string | nul
             첫 친구는 도감 수집 수에 들어가지 않아요.
           </Txt>
           <View style={styles.footer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="이전 단계" onPress={onBack} style={[styles.btn, styles.btnGhost]}>
-              <Txt size={15} weight="extraBold" color={colors.navy}>
-                이전
-              </Txt>
-            </Pressable>
+            {onBack ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="이전 단계" onPress={onBack} style={[styles.btn, styles.btnGhost]}>
+                <Txt size={15} weight="extraBold" color={colors.navy}>
+                  이전
+                </Txt>
+              </Pressable>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: !picked }}
