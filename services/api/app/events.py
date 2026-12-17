@@ -26,6 +26,8 @@ EventName = Literal[
     "sea_sound_set",
     "starter_picked",
     "sea_new_residents_shown",
+    # 사진으로 친구 찾기: one per photo when the diver decides (job id, outcome, wait/dwell ms).
+    "discover_result",
 ]
 MAX_BATCH = 50
 MAX_PROPS = 8

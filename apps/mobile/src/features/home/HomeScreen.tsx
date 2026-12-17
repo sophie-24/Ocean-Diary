@@ -8,6 +8,7 @@ import { useAuth } from "../../api/auth";
 import { useCollection, useDiveLogs } from "../../api/queries";
 import { colors } from "../../theme/tokens";
 import { track } from "../../lib/analytics";
+import { useTabReselect } from "../../lib/useTabReselect";
 import { useOnboarding } from "../onboarding/onboardingStore";
 import { SeaView } from "../sea/SeaView";
 import { CreatureCard, SeaToast, SoundPill } from "../sea/SeaCards";
@@ -40,6 +41,11 @@ export function HomeScreen() {
   const [snap, setSnap] = useState<SheetSnap>("peek");
   const [selected, setSelected] = useState<SeaActor | null>(null);
   const [area, setArea] = useState(0);
+  // Tapping 홈 again = back to the first view: sheet down (its list back at the top), card closed.
+  useTabReselect(() => {
+    setSnap("peek");
+    setSelected(null);
+  });
 
   // Motion and sound stop when home is hidden, the sheet is fully up, or the intro is on top.
   const active = focused && snap !== "full" && !onboarding.open;

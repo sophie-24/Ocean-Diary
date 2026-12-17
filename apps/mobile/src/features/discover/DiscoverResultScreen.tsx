@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
@@ -9,12 +10,14 @@ import { CheckIcon, ChevronLeft, PinIcon, SearchIcon } from "../../components/ic
 import { Txt } from "../../components/ui/Txt";
 import { isCritterKind } from "../../data/illustrations";
 import { errorMessage } from "../../api/client";
-import { localDate, saveObservation, searchSpecies } from "../../api/discover";
+import { discoverError, localDate, saveObservation, searchSpecies } from "../../api/discover";
 import { keys, useCollection, useDiveLogs } from "../../api/queries";
 import type { ApiSpecies } from "../../api/types";
 import { colors, fonts } from "../../theme/tokens";
-import { discoverStore, matchLog, useDiscover } from "./discoverStore";
+import { discoverStore, matchLog, recentSaves, useDiscover } from "./discoverStore";
 import { LogPickerSheet } from "./LogPickerSheet";
+import { runPhoto } from "./photoRunner";
+import { track } from "../../lib/analytics";
 
 const BAND: Record<string, { label: string; w: number }> = {
   high: { label: "높음", w: 92 },
@@ -32,15 +35,22 @@ function SpeciesArt({ sp, w, h }: { sp: ApiSpecies; w: number; h: number }) {
   );
 }
 
-export function DiscoverResultScreen() {
-  const router = useRouter();
+/**
+ * One photo's slide: its picture, the AI candidates and the confirm buttons. Every photo of a run
+ * has its own slide, analysed in parallel in the background (photoRunner), so the diver swipes
+ * through several sea friends instead of waiting for one photo at a time.
+ */
+function ResultPage({ id, width, height, active, total, onDone }: { id: string; width: number; height: number; active: boolean; total: number; onDone: () => void }) {
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
-  const { pickedCandidate, selected, current, work, manual, logChoice } = useDiscover();
+  const { photos, work, logChoice } = useDiscover();
   const [picker, setPicker] = useState(false);
-  const photo = discoverStore.currentPhoto();
-  const id = selected[current];
-  const w = id ? work[id] : undefined;
+  const photo = photos.find((p) => p.id === id);
+  const w = work[id];
+  const pickedCandidate = w?.picked ?? 0;
+  const manual = w?.manual ?? null;
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const candidates = useMemo(() => w?.candidates ?? [], [w]);
   const { data: collection } = useCollection();
   const { data: logData } = useDiveLogs();
@@ -49,6 +59,47 @@ export function DiscoverResultScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const search = useQuery({ queryKey: ["species-search", q.trim()], queryFn: () => searchSpecies(q.trim()), enabled: q.trim().length >= 1 });
+  const ready = !!w?.candidates;
+
+  // Usually already analysed by the background queue; otherwise wait for (or retry) this photo.
+  useEffect(() => {
+    if (!w || ready || w.skipped || w.saved) return;
+    let alive = true;
+    setLoadError(null);
+    runPhoto(id, qc).catch((e) => alive && setLoadError(discoverError(e) ?? errorMessage(e)));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, ready, attempt]);
+
+  // Admin timing: when the diver first looks at this slide, and when its result becomes visible.
+  useEffect(() => {
+    if (!active || !w) return;
+    const now = Date.now();
+    if (!w.seenAt) discoverStore.patchWork(id, { seenAt: now });
+    if (ready && !w.shownAt) discoverStore.patchWork(id, { shownAt: now });
+  }, [active, ready, id, w]);
+
+  useEffect(() => {
+    if (ready && !w?.manual) setSearchOpen((w?.candidates?.length ?? 0) === 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
+  const report = (outcome: "ai_top" | "ai_other" | "manual" | "unidentified" | "skipped") => {
+    const cur = discoverStore.get().work[id];
+    const now = Date.now();
+    const seen = cur?.seenAt ?? now;
+    const shown = cur?.shownAt ?? now;
+    track("discover_result", {
+      job: cur?.jobId ?? null,
+      outcome,
+      rank: outcome === "ai_top" || outcome === "ai_other" ? pickedCandidate + 1 : null,
+      wait_ms: Math.max(0, shown - seen),
+      dwell_ms: Math.max(0, now - Math.max(seen, shown)),
+      photos: total,
+    });
+  };
 
   const day = photo?.takenAt ? localDate(photo.takenAt) : null;
   const match = matchLog(photo, logData?.logs, logChoice);
@@ -77,8 +128,10 @@ export function DiscoverResultScreen() {
         w.saveKey,
       );
       discoverStore.patchWork(id, { saved: { ...res, species: unidentified ? null : chosen } });
+      recentSaves.add({ observationId: res.observation.id, species: unidentified ? null : chosen, photoUri: photo.uri, at: Date.now() });
+      report(unidentified ? "unidentified" : manual ? "manual" : pickedCandidate === 0 ? "ai_top" : "ai_other");
       for (const k of [keys.collection, keys.summary, keys.logs, keys.places, ["observations"]]) void qc.invalidateQueries({ queryKey: k });
-      router.replace("/discover/collected");
+      onDone();
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -88,8 +141,78 @@ export function DiscoverResultScreen() {
 
   const top = candidates[0];
 
+  const skip = () => {
+    report("skipped");
+    discoverStore.patchWork(id, { skipped: true });
+    onDone();
+  };
+
+  if (!w || !photo) return <View style={{ width, height }} />;
+
+  // Not analysed yet (or failed): the photo with a loading / retry card, so the diver can swipe on.
+  if (!ready || w.saved || w.skipped) {
+    const savedSp = w.saved?.species;
+    return (
+      <View style={[styles.root, { width, height }]}>
+        <View style={styles.media}>
+          <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        </View>
+        <View style={[styles.sheet, styles.center, { paddingBottom: 24 + insets.bottom }]}>
+          {w.saved ? (
+            <>
+              <Txt size={28} weight="black" color={colors.oceanBlue}>
+                ✓
+              </Txt>
+              <Txt size={19} weight="black" align="center">
+                {savedSp ? `${savedSp.common_name_ko}(으)로 기록했어요` : "사진만 기록했어요"}
+              </Txt>
+              <Txt size={13} color={colors.ink2} align="center">
+                옆으로 넘겨 다른 사진도 확인해 보세요
+              </Txt>
+            </>
+          ) : w.skipped ? (
+            <Txt size={17} weight="black" align="center">
+              이 사진은 건너뛰었어요
+            </Txt>
+          ) : loadError ? (
+            <>
+              <Txt size={19} weight="black" align="center">
+                잠깐 문제가 생겼어요
+              </Txt>
+              <Txt size={13} color={colors.ink2} align="center">
+                {loadError}
+              </Txt>
+              <View style={{ flexDirection: "row", gap: 10, alignSelf: "stretch", marginTop: 8 }}>
+                <Pressable accessibilityRole="button" onPress={skip} style={[styles.noBtn, { flex: 1 }]}>
+                  <Txt size={15} weight="bold">
+                    건너뛰기
+                  </Txt>
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={() => setAttempt((a) => a + 1)} style={styles.yesBtn}>
+                  <Txt size={15} weight="extraBold" color={colors.white}>
+                    다시 시도
+                  </Txt>
+                </Pressable>
+              </View>
+            </>
+          ) : (
+            <>
+              <ActivityIndicator color={colors.oceanBlue} />
+              <Txt size={17} weight="black" align="center">
+                이 사진 속 친구를 찾고 있어요…
+              </Txt>
+              <Txt size={13} color={colors.ink2} align="center">
+                여러 장을 동시에 살펴보고 있어요. 다른 사진을 먼저 확인해도 돼요.
+              </Txt>
+            </>
+          )}
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { width, height }]}>
       {/* Photo preview */}
       <View style={styles.media}>
         {photo ? <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
@@ -100,17 +223,6 @@ export function DiscoverResultScreen() {
             </Txt>
           </View>
         ) : null}
-        <SafeAreaView edges={["top"]} style={styles.topBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="사진 고르기로 돌아가기" onPress={() => (router.canGoBack() ? router.back() : router.replace("/discover"))} style={styles.glassBtn}>
-            <ChevronLeft color={colors.white} />
-          </Pressable>
-          <View style={styles.glassPill}>
-            <Txt size={13} weight="bold" color={colors.white}>
-              {selected.length || 1}개 중 {current + 1}번째, 사진
-            </Txt>
-          </View>
-          <View style={{ width: 44 }} />
-        </SafeAreaView>
       </View>
 
       {picker && logData ? (
@@ -160,7 +272,7 @@ export function DiscoverResultScreen() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
                   accessibilityLabel={`${i + 1}순위 ${sp.common_name_ko}, 일치도 ${band.label}. ${note}`}
-                  onPress={() => discoverStore.set({ pickedCandidate: i, manual: null })}
+                  onPress={() => discoverStore.patchWork(id, { picked: i, manual: null })}
                   style={[styles.cand, on ? styles.candOn : styles.candOff]}
                 >
                   <View style={styles.candArt}>
@@ -235,7 +347,7 @@ export function DiscoverResultScreen() {
                   key={sp.id}
                   accessibilityRole="button"
                   onPress={() => {
-                    discoverStore.set({ manual: sp });
+                    discoverStore.patchWork(id, { manual: sp });
                     setSearchOpen(false);
                     setQ("");
                   }}
@@ -297,6 +409,99 @@ export function DiscoverResultScreen() {
   );
 }
 
+export function DiscoverResultScreen() {
+  const router = useRouter();
+  const { selected, current, work } = useDiscover();
+  const { width } = useWindowDimensions();
+  const [height, setHeight] = useState(0);
+  const list = useRef<FlatList<string>>(null);
+  // Every photo of the run gets a slide, in the order the diver picked them.
+  const ids = useMemo(() => selected.filter((id) => work[id]), [selected, work]);
+  const index = Math.max(0, ids.indexOf(selected[current]));
+
+  const goTo = useCallback(
+    (i: number) => {
+      const id = ids[i];
+      if (!id) return;
+      discoverStore.set({ current: selected.indexOf(id) });
+      list.current?.scrollToIndex({ index: i, animated: true });
+    },
+    [ids, selected],
+  );
+
+  /** After a save or skip: slide to the next photo still waiting, or finish with the summary. */
+  const next = useCallback(() => {
+    const n = discoverStore.nextOpen(discoverStore.get().current);
+    if (n < 0) {
+      router.replace("/discover/collected");
+      return;
+    }
+    const i = ids.indexOf(discoverStore.get().selected[n]);
+    setTimeout(() => goTo(i), 350);
+  }, [goTo, ids, router]);
+
+  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const i = Math.round(e.nativeEvent.contentOffset.x / Math.max(width, 1));
+    const id = ids[i];
+    if (id && id !== selected[current]) discoverStore.set({ current: selected.indexOf(id) });
+  };
+
+  const doneCount = ids.filter((id) => work[id]?.saved || work[id]?.skipped).length;
+
+  return (
+    <View style={styles.root} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+      {height > 0 ? (
+        <FlatList
+          ref={list}
+          data={ids}
+          keyExtractor={(id) => id}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          initialScrollIndex={index}
+          getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+          onMomentumScrollEnd={onScrollEnd}
+          keyboardShouldPersistTaps="handled"
+          windowSize={3}
+          renderItem={({ item }) => (
+            <ResultPage id={item} width={width} height={height} active={item === selected[current]} total={ids.length} onDone={next} />
+          )}
+        />
+      ) : null}
+
+      <SafeAreaView edges={["top"]} style={styles.topBar} pointerEvents="box-none">
+        <Pressable accessibilityRole="button" accessibilityLabel="사진 고르기로 돌아가기" onPress={() => (router.canGoBack() ? router.back() : router.replace("/discover"))} style={styles.glassBtn}>
+          <ChevronLeft color={colors.white} />
+        </Pressable>
+        <View style={styles.glassPill}>
+          <Txt size={13} weight="bold" color={colors.white}>
+            {ids.length > 1 ? `${ids.length}장 중 ${index + 1}번째 · ${doneCount}장 완료` : "사진 1장"}
+          </Txt>
+        </View>
+        <View style={{ width: 44 }} />
+      </SafeAreaView>
+      {ids.length > 1 ? (
+        <View style={styles.dots} pointerEvents="box-none">
+          {ids.map((id, i) => {
+            const st = work[id];
+            const done = !!(st?.saved || st?.skipped);
+            return (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                accessibilityLabel={`${i + 1}번째 사진${done ? ", 완료" : st?.candidates ? ", 결과 나옴" : ", 분석 중"}`}
+                onPress={() => goTo(i)}
+                hitSlop={6}
+                style={[styles.dot, i === index && styles.dotOn, done && styles.dotDone]}
+              />
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.deepSea },
   row: { flexDirection: "row", alignItems: "center" },
@@ -326,6 +531,11 @@ const styles = StyleSheet.create({
   radioOn: { borderWidth: 7, borderColor: colors.oceanBlue },
   radioOff: { borderWidth: 2, borderColor: "#A9BEDD" },
   manual: { alignSelf: "center", height: 44, justifyContent: "center", marginTop: 4 },
+  center: { alignItems: "center", justifyContent: "center", gap: 8 },
+  dots: { position: "absolute", top: 384, left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.5)" },
+  dotOn: { width: 20, backgroundColor: colors.white },
+  dotDone: { backgroundColor: colors.sunny },
   searchBox: { marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, gap: 4 },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 10, borderRadius: 12, backgroundColor: colors.mist },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.navy },

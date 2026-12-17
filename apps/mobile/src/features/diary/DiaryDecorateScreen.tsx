@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -7,9 +7,9 @@ import * as Haptics from "expo-haptics";
 import * as Sharing from "expo-sharing";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { captureRef } from "react-native-view-shot";
-import { Canvas as SkiaCanvas, Path as SkiaPath } from "@shopify/react-native-skia";
+import { Canvas as SkiaCanvas, Path as SkiaPath, Skia } from "@shopify/react-native-skia";
 import Svg, { Path as SvgPath } from "react-native-svg";
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedStyle, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { GestureDetector, usePanGesture, usePinchGesture, useRotationGesture, useSimultaneousGestures, useTapGesture } from "react-native-gesture-handler";
 import { Critter } from "../../components/Critter";
 import { ChevronLeft, CloseIcon, DownloadIcon, ShareIcon } from "../../components/icons";
@@ -26,11 +26,55 @@ import { DRAW_H, DRAW_W, StickerArt, itemSize } from "./DiaryCanvas";
 import { Manuscript } from "./Manuscript";
 
 const INK = "#3B4C86";
-/** Polyfill for Array.findLastIndex (not available in all Hermes versions). */
-function findLastIndex<T>(arr: T[], pred: (item: T) => boolean): number {
-  for (let i = arr.length - 1; i >= 0; i--) if (pred(arr[i])) return i;
-  return -1;
+const SCALE_MIN = 0.35;
+const SCALE_MAX = 2.6;
+const ERASER_SIZES = [8, 14, 24];
+
+/** Points of a brush path ("M x y L x y …") as a flat [x0, y0, x1, y1, …] array. */
+function parsePoints(d: string): number[] {
+  return (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
 }
+const toPath = (pts: number[]) => pts.reduce((acc, v, i) => (i % 2 ? `${acc} ${v.toFixed(1)}` : `${acc}${i ? " L" : "M"}${v.toFixed(1)}`), "");
+
+function segDist2(ax: number, ay: number, bx: number, by: number, px: number, py: number) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = dx * dx + dy * dy;
+  const t = len ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
+  const qx = ax + t * dx - px;
+  const qy = ay + t * dy - py;
+  return qx * qx + qy * qy;
+}
+
+let pieceSeq = 0;
+/** Erase a circle from a stroke. Returns null when the stroke is untouched, else the remaining pieces (maybe none). */
+function eraseStroke(st: BrushStroke, pts: number[], cx: number, cy: number, r: number): BrushStroke[] | null {
+  const rr = (r + st.strokeWidth / 2) ** 2;
+  const n = pts.length / 2;
+  const hit = (i: number) => (pts[2 * i] - cx) ** 2 + (pts[2 * i + 1] - cy) ** 2 <= rr;
+  const out: number[][] = [];
+  let run: number[] = [];
+  let touched = false;
+  for (let i = 0; i < n; i++) {
+    if (hit(i)) {
+      touched = true;
+      if (run.length) out.push(run);
+      run = [];
+      continue;
+    }
+    run.push(pts[2 * i], pts[2 * i + 1]);
+    // A long segment can cross the eraser even when both of its ends are outside it.
+    if (i < n - 1 && !hit(i + 1) && segDist2(pts[2 * i], pts[2 * i + 1], pts[2 * i + 2], pts[2 * i + 3], cx, cy) <= rr) {
+      touched = true;
+      out.push(run);
+      run = [];
+    }
+  }
+  if (!touched) return null;
+  if (run.length) out.push(run);
+  return out.filter((p) => p.length >= 4).map((p) => ({ ...st, id: `${st.id}~${(pieceSeq++).toString(36)}`, path: toPath(p) }));
+}
+
 const BRUSH_COLORS = [INK, "#2563EB", "#DC2626", "#D97706", "#16A34A", "#1C1C1E", "#FFFFFF"];
 const BRUSH_SIZES = [2, 4, 8];
 
@@ -53,6 +97,10 @@ function PlacedItem({
   const s = useSharedValue(item.scale);
   const r = useSharedValue(item.rot);
   const start = useSharedValue({ x: 0, y: 0, s: 1, r: 0 });
+  // Size buttons change `item.scale` from outside the gesture.
+  useEffect(() => {
+    s.value = item.scale;
+  }, [item.scale, s]);
 
   const commit = (nx: number, ny: number, ns: number, nr: number) => onChange({ x: nx, y: ny, scale: ns, rot: nr });
 
@@ -79,7 +127,7 @@ function PlacedItem({
     },
     onUpdate: (e) => {
       "worklet";
-      s.value = Math.min(2.6, Math.max(0.35, start.value.s * e.scale));
+      s.value = Math.min(SCALE_MAX, Math.max(SCALE_MIN, start.value.s * e.scale));
     },
     onDeactivate: () => {
       "worklet";
@@ -152,11 +200,14 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
   const [layout, setLayout] = useState<PlacedSticker[]>(log?.layout ?? []);
   const [selected, setSelected] = useState<string | null>(null);
   const [cat, setCat] = useState<string>("mine");
-  const [tool, setTool] = useState<"sticker" | "brush">("sticker");
+  const [tool, setTool] = useState<"sticker" | "brush" | "eraser">("sticker");
   const [brushColor, setBrushColor] = useState(INK);
-  const [brushWidth, setBrushWidth] = useState(3);
-  const [activePath, setActivePath] = useState<string | null>(null);
-  const pathParts = useRef<string[]>([]);
+  const [brushWidth, setBrushWidth] = useState(4);
+  const [eraserSize, setEraserSize] = useState(ERASER_SIZES[1]);
+  const autosave = useUpdateDiveLog();
+  const savedLayout = useRef(layout);
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
   // Host element ref for react-native-view-shot.
   const pageRef = useRef<ComponentRef<typeof View>>(null);
 
@@ -187,54 +238,186 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
     });
   };
 
-  /* ── Brush drawing ── */
-  const startBrush = useCallback(
-    (bx: number, by: number) => {
-      setSelected(null);
-      pathParts.current = [`M${bx.toFixed(1)} ${by.toFixed(1)}`];
-      setActivePath(pathParts.current.join(" "));
-    },
-    [],
-  );
-  const extendBrush = useCallback((bx: number, by: number) => {
-    pathParts.current.push(`L${bx.toFixed(1)} ${by.toFixed(1)}`);
-    if (pathParts.current.length % 3 === 0) setActivePath(pathParts.current.join(" "));
+  /* ── Undo history (brush + eraser) ── */
+  const history = useRef<PlacedSticker[][]>([]);
+  const pushHistory = useCallback(() => {
+    history.current = [...history.current.slice(-29), layoutRef.current];
   }, []);
-  const finishBrush = useCallback(() => {
-    const d = pathParts.current.join(" ");
-    if (pathParts.current.length > 2) {
+  const undo = () => {
+    const prev = history.current.pop();
+    if (prev) setLayout(prev);
+  };
+  const clearSelection = useCallback(() => setSelected(null), []);
+
+  /* ── Brush ──
+   * The live stroke is built in a shared value on the UI thread and drawn by Skia straight from it, so a touch
+   * move costs no JS work and no React re-render (that per-move setState on the whole screen was the lag).
+   * Only the finished stroke goes into React state. */
+  const live = useSharedValue("");
+  const liveGen = useSharedValue(0);
+  const lastPt = useSharedValue({ x: 0, y: 0 });
+  const livePath = useDerivedValue(() => (live.value ? (Skia.Path.MakeFromSVGString(live.value) ?? Skia.Path.Make()) : Skia.Path.Make()));
+  const finishBrush = useCallback(
+    (d: string, gen: number) => {
+      pushHistory();
       const id = `brush_${Date.now()}`;
       setLayout((l) => [...l, { id, type: "brush" as const, path: d, color: brushColor, strokeWidth: brushWidth, x: 0, y: 0, scale: 1, rot: 0 }]);
-    }
-    pathParts.current = [];
-    setActivePath(null);
-  }, [brushColor, brushWidth]);
-  const undoBrush = () => {
-    setLayout((l) => {
-      const idx = findLastIndex(l, (it) => it.type === "brush");
-      return idx < 0 ? l : [...l.slice(0, idx), ...l.slice(idx + 1)];
-    });
-  };
+      // Keep the live stroke until the SVG copy has rendered, so the line never blinks.
+      setTimeout(() => {
+        if (liveGen.value === gen) live.value = "";
+      }, 80);
+    },
+    [brushColor, brushWidth, pushHistory, live, liveGen],
+  );
   const brushPan = usePanGesture({
     onBegin: (e: { x: number; y: number }) => {
       "worklet";
-      runOnJS(startBrush)(e.x, e.y);
+      liveGen.value += 1;
+      lastPt.value = { x: e.x, y: e.y };
+      live.value = `M${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+      runOnJS(clearSelection)();
     },
     onUpdate: (e: { x: number; y: number }) => {
       "worklet";
-      runOnJS(extendBrush)(e.x, e.y);
+      const dx = e.x - lastPt.value.x;
+      const dy = e.y - lastPt.value.y;
+      if (dx * dx + dy * dy < 2.25) return;
+      lastPt.value = { x: e.x, y: e.y };
+      live.value = `${live.value} L${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
     },
-    onDeactivate: () => {
+    onFinalize: () => {
       "worklet";
-      runOnJS(finishBrush)();
+      let d = live.value;
+      if (!d) return;
+      // A tap leaves a dot.
+      if (d.indexOf("L") < 0) d = `${d} L${(lastPt.value.x + 0.3).toFixed(1)} ${lastPt.value.y.toFixed(1)}`;
+      runOnJS(finishBrush)(d, liveGen.value);
     },
   });
+
+  /* ── Eraser: wipes brush strokes only (stickers have their own × button) ── */
+  const eraserX = useSharedValue(-999);
+  const eraserY = useSharedValue(-999);
+  const pointsCache = useRef(new Map<string, number[]>());
+  const eraseLast = useRef<{ x: number; y: number } | null>(null);
+  const erasePushed = useRef(false);
+  const eraseAt = useCallback(
+    (x: number, y: number) => {
+      // Sample along the finger path so a fast swipe doesn't skip over thin lines.
+      const from = eraseLast.current ?? { x, y };
+      eraseLast.current = { x, y };
+      const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / (eraserSize / 2)));
+      let cur = layoutRef.current;
+      let changed = false;
+      for (let k = 1; k <= steps; k++) {
+        const cx = from.x + ((x - from.x) * k) / steps;
+        const cy = from.y + ((y - from.y) * k) / steps;
+        const next: PlacedSticker[] = [];
+        for (const it of cur) {
+          if (it.type !== "brush") {
+            next.push(it);
+            continue;
+          }
+          let pts = pointsCache.current.get(it.id);
+          if (!pts) {
+            pts = parsePoints(it.path);
+            pointsCache.current.set(it.id, pts);
+          }
+          const pieces = eraseStroke(it, pts, cx, cy, eraserSize);
+          if (pieces === null) next.push(it);
+          else {
+            changed = true;
+            next.push(...pieces);
+          }
+        }
+        cur = next;
+      }
+      if (!changed) return;
+      if (!erasePushed.current) {
+        pushHistory();
+        erasePushed.current = true;
+      }
+      layoutRef.current = cur;
+      setLayout(cur);
+    },
+    [eraserSize, pushHistory],
+  );
+  const beginErase = useCallback(
+    (x: number, y: number) => {
+      setSelected(null);
+      eraseLast.current = null;
+      erasePushed.current = false;
+      eraseAt(x, y);
+    },
+    [eraseAt],
+  );
+  const eraserPan = usePanGesture({
+    onBegin: (e: { x: number; y: number }) => {
+      "worklet";
+      eraserX.value = e.x;
+      eraserY.value = e.y;
+      runOnJS(beginErase)(e.x, e.y);
+    },
+    onUpdate: (e: { x: number; y: number }) => {
+      "worklet";
+      eraserX.value = e.x;
+      eraserY.value = e.y;
+      runOnJS(eraseAt)(e.x, e.y);
+    },
+    onFinalize: () => {
+      "worklet";
+      eraserX.value = -999;
+      eraserY.value = -999;
+    },
+  });
+  const eraserCursor = useAnimatedStyle(() => ({
+    position: "absolute",
+    left: eraserX.value - eraserSize,
+    top: eraserY.value - eraserSize,
+    width: eraserSize * 2,
+    height: eraserSize * 2,
+    borderRadius: eraserSize,
+    opacity: eraserX.value < -900 ? 0 : 1,
+  }));
+
+  /* ── Sticker size buttons (pinch still works too) ── */
+  const selItem = layout.find((it) => it.id === selected && it.type !== "brush");
+  const resize = (dir: 1 | -1) => {
+    if (!selItem) return;
+    const next = Math.min(SCALE_MAX, Math.max(SCALE_MIN, Math.round((selItem.scale + dir * 0.15) * 100) / 100));
+    setLayout((l) => l.map((it) => (it.id === selItem.id ? ({ ...it, scale: next } as PlacedSticker) : it)));
+    void Haptics.selectionAsync().catch(() => undefined);
+  };
+
+  /* ── Saving / leaving ── */
+  const serialize = (l: PlacedSticker[]) => l.map((it) => ({ ...it, x: Math.round(it.x), y: Math.round(it.y) }));
+  /** Save decorations without finishing, so leaving this screen (글 고치기, back, 다이빙 기록) never loses them. */
+  const persistLayout = () => {
+    if (layout === savedLayout.current) return;
+    savedLayout.current = layout;
+    autosave.mutate({ id: logId, patch: { sticker_layout: serialize(layout) } });
+  };
+  /** Open the dive record as a fresh screen on top of the tabs (no older copy of it left underneath). */
+  const openLog = () => {
+    router.dismissAll();
+    router.push({ pathname: "/log/[id]", params: { id: logId, from: "diary" } });
+  };
+  const editText = () => {
+    setSelected(null);
+    persistLayout();
+    router.push({ pathname: "/diary/[logId]/write", params: { logId, mode: "edit" } });
+  };
 
   const done = () => {
     if (update.isPending) return;
     update.mutate(
-      { id: logId, patch: { sticker_layout: layout.map((it) => ({ ...it, x: Math.round(it.x), y: Math.round(it.y) })), is_draft: false } },
-      { onSuccess: () => router.replace({ pathname: "/log/[id]", params: { id: logId } }) },
+      { id: logId, patch: { sticker_layout: serialize(layout), is_draft: false } },
+      {
+        onSuccess: () => {
+          savedLayout.current = layout;
+          openLog();
+        },
+      },
     );
   };
 
@@ -278,7 +461,11 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="글쓰기로 돌아가기" onPress={() => router.back()} style={styles.hit}>
+        <Pressable accessibilityRole="button" accessibilityLabel="돌아가기" onPress={() => {
+          persistLayout();
+          if (router.canGoBack()) router.back();
+          else openLog();
+        }} style={styles.hit}>
           <ChevronLeft />
         </Pressable>
         <View accessibilityRole="tablist" accessibilityLabel="로그 보기" style={styles.tabs}>
@@ -290,7 +477,10 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected: false }}
-            onPress={() => router.replace({ pathname: "/log/[id]", params: { id: logId } })}
+            onPress={() => {
+              persistLayout();
+              openLog();
+            }}
             style={styles.tabItem}
           >
             <Txt size={13} weight="bold" color={colors.ink2}>
@@ -371,8 +561,15 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
                 <GestureDetector gesture={brushPan}>
                   <View style={[StyleSheet.absoluteFill, { zIndex: 10 }]}>
                     <SkiaCanvas style={{ flex: 1 }}>
-                      {activePath ? <SkiaPath path={activePath} color={brushColor} style="stroke" strokeWidth={brushWidth} strokeCap="round" strokeJoin="round" /> : null}
+                      <SkiaPath path={livePath} color={brushColor} style="stroke" strokeWidth={brushWidth} strokeCap="round" strokeJoin="round" />
                     </SkiaCanvas>
+                  </View>
+                </GestureDetector>
+              )}
+              {tool === "eraser" && (
+                <GestureDetector gesture={eraserPan}>
+                  <View style={[StyleSheet.absoluteFill, { zIndex: 10 }]}>
+                    <Animated.View pointerEvents="none" style={[styles.eraserCursor, eraserCursor]} />
                   </View>
                 </GestureDetector>
               )}
@@ -380,7 +577,7 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
             {layout.length === 0 ? (
               <View pointerEvents="none" style={styles.emptyHint}>
                 <Txt size={13} weight="bold" color={colors.ink3}>
-                  {tool === "brush" ? "손가락으로 그림을 그려 보세요" : "아래에서 스티커를 눌러 붙여 보세요"}
+                  {tool === "brush" ? "손가락으로 그림을 그려 보세요" : tool === "eraser" ? "지울 붓 그림이 없어요" : "아래에서 스티커를 눌러 붙여 보세요"}
                 </Txt>
               </View>
             ) : null}
@@ -390,9 +587,36 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           </View>
         </View>
       </View>
-      <Txt size={11} weight="bold" color={update.isError ? colors.coral : colors.ink2} align="center" style={{ marginTop: 8 }} accessibilityLiveRegion="polite">
-        {update.isError ? `${errorMessage(update.error)} 완료를 다시 눌러 주세요.` : "끌어서 옮기고, 두 손가락으로 크기와 방향을 바꿔요"}
-      </Txt>
+      {selItem && !update.isError && tool === "sticker" ? (
+        <View style={styles.sizeBar}>
+          <Txt size={12} weight="bold" color={colors.ink2}>
+            크기
+          </Txt>
+          <Pressable accessibilityRole="button" accessibilityLabel="스티커 작게" disabled={selItem.scale <= SCALE_MIN} onPress={() => resize(-1)} style={[styles.sizeBtn, selItem.scale <= SCALE_MIN && { opacity: 0.4 }]}>
+            <Txt size={18} weight="black" color={colors.oceanBlue}>
+              −
+            </Txt>
+          </Pressable>
+          <Txt size={12} weight="bold" align="center" style={{ width: 44, fontVariant: ["tabular-nums"] }} accessibilityLiveRegion="polite">
+            {`${Math.round(selItem.scale * 100)}%`}
+          </Txt>
+          <Pressable accessibilityRole="button" accessibilityLabel="스티커 크게" disabled={selItem.scale >= SCALE_MAX} onPress={() => resize(1)} style={[styles.sizeBtn, selItem.scale >= SCALE_MAX && { opacity: 0.4 }]}>
+            <Txt size={18} weight="black" color={colors.oceanBlue}>
+              +
+            </Txt>
+          </Pressable>
+        </View>
+      ) : (
+        <Txt size={11} weight="bold" color={update.isError ? colors.coral : colors.ink2} align="center" style={{ marginTop: 8 }} accessibilityLiveRegion="polite">
+          {update.isError
+            ? `${errorMessage(update.error)} 완료를 다시 눌러 주세요.`
+            : tool === "eraser"
+              ? "문지르면 붓 그림이 지워져요 (스티커는 눌러서 ×로 지워요)"
+              : tool === "brush"
+                ? "손가락으로 자유롭게 그려요"
+                : "스티커를 누르면 크기를 바꿀 수 있어요 · 두 손가락으로 크기·방향 조절"}
+        </Txt>
+      )}
 
       <View style={[styles.tray, { paddingBottom: 12 + insets.bottom }]}>
         <View style={styles.grabber} />
@@ -407,12 +631,12 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
               붓
             </Txt>
           </Pressable>
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: false }}
-            onPress={() => router.push({ pathname: "/diary/[logId]/write", params: { logId } })}
-            style={styles.tool}
-          >
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: tool === "eraser" }} onPress={() => setTool("eraser")} style={[styles.tool, tool === "eraser" && styles.toolOn]}>
+            <Txt size={14} weight={tool === "eraser" ? "black" : "bold"} color={tool === "eraser" ? colors.navy : colors.ink3}>
+              지우개
+            </Txt>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={editText} style={styles.tool}>
             <Txt size={14} weight="bold" color={colors.ink3}>
               글 고치기
             </Txt>
@@ -453,6 +677,34 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
               ))}
             </ScrollView>
           </>
+        ) : tool === "eraser" ? (
+          <View style={styles.brushTray}>
+            <View style={styles.brushSection}>
+              <Txt size={12} weight="bold" color={colors.ink2} style={{ marginBottom: 8 }}>
+                지우개 크기
+              </Txt>
+              <View style={styles.brushRow}>
+                {ERASER_SIZES.map((s) => (
+                  <Pressable
+                    key={s}
+                    accessibilityRole="button"
+                    accessibilityLabel={`지우개 크기 ${s}`}
+                    accessibilityState={{ selected: eraserSize === s }}
+                    onPress={() => setEraserSize(s)}
+                    style={[styles.sizeDot, eraserSize === s && styles.sizeDotOn]}
+                  >
+                    <View style={{ width: s + 6, height: s + 6, borderRadius: 99, borderWidth: 1.5, borderColor: colors.ink2, backgroundColor: colors.white }} />
+                  </Pressable>
+                ))}
+                <View style={{ flex: 1 }} />
+                <Pressable accessibilityRole="button" accessibilityLabel="되돌리기" onPress={undo} style={styles.undoBtn}>
+                  <Txt size={13} weight="bold" color={colors.oceanBlue}>
+                    되돌리기
+                  </Txt>
+                </Pressable>
+              </View>
+            </View>
+          </View>
         ) : (
           <View style={styles.brushTray}>
             <View style={styles.brushSection}>
@@ -488,7 +740,7 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
                   </Pressable>
                 ))}
                 <View style={{ flex: 1 }} />
-                <Pressable accessibilityRole="button" accessibilityLabel="붓 되돌리기" onPress={undoBrush} style={styles.undoBtn}>
+                <Pressable accessibilityRole="button" accessibilityLabel="되돌리기" onPress={undo} style={styles.undoBtn}>
                   <Txt size={13} weight="bold" color={colors.oceanBlue}>
                     되돌리기
                   </Txt>
@@ -534,5 +786,8 @@ const styles = StyleSheet.create({
   colorDotOn: { borderWidth: 3, borderColor: colors.oceanBlue, transform: [{ scale: 1.15 }] },
   sizeDot: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
   sizeDotOn: { borderColor: colors.oceanBlue, backgroundColor: colors.ghostBg },
+  sizeBar: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4, height: 36 },
+  sizeBtn: { width: 36, height: 32, borderRadius: 8, borderWidth: 1.5, borderColor: colors.oceanBlue, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  eraserCursor: { borderWidth: 1.5, borderColor: colors.ink2, backgroundColor: "rgba(255,255,255,0.45)" },
   undoBtn: { paddingHorizontal: 14, height: 36, borderRadius: 8, borderWidth: 1.5, borderColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
 });

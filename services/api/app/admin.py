@@ -571,27 +571,68 @@ def admin_user_detail(user_id: UUID, session: Session = Depends(get_session)):
 @router.get("/identifications", dependencies=[Depends(_require_admin)])
 def admin_identifications(
     status: str | None = Query(default=None, pattern=r"^[a-z_]{1,30}$"),
+    outcome: str | None = Query(default=None, pattern=r"^(correct|other|manual|unidentified|undecided)$"),
     limit: int = Query(default=30, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=100_000),
     session: Session = Depends(get_session),
 ):
-    params = {"status": status, "limit": limit, "offset": offset}
-    where = "(CAST(:status AS text) IS NULL OR j.status = CAST(:status AS text))"
+    """AI 식별 로그: 사진, AI 후보, 사용자가 고른 결과, 기다린 시간·화면에 머문 시간.
+
+    사용자 선택은 같은 사진(media)으로 저장된 관찰 기록에서 읽고, 시간은 앱이 보내는
+    `discover_result` 이벤트(props.job = 작업 id)에서 읽는다.
+    """
+    params = {"status": status, "outcome": outcome, "limit": limit, "offset": offset}
+    base = """
+        FROM identification_jobs j
+        LEFT JOIN LATERAL (
+            SELECT o.species_id, o.identified_by, o.created_at
+            FROM observations o
+            WHERE o.media_asset_id = j.media_asset_id AND o.deleted_at IS NULL
+            ORDER BY o.created_at DESC LIMIT 1
+        ) o ON true
+        LEFT JOIN LATERAL (
+            SELECT c.species_id FROM identification_candidates c WHERE c.job_id = j.id ORDER BY c.rank LIMIT 1
+        ) c1 ON true
+    """
+    outcome_sql = """
+        CASE
+            WHEN o.identified_by IS NULL THEN 'undecided'
+            WHEN o.identified_by = 'unidentified' THEN 'unidentified'
+            WHEN o.identified_by = 'user_selected' THEN 'manual'
+            WHEN o.species_id = c1.species_id THEN 'correct'
+            ELSE 'other'
+        END
+    """
+    where = f"""
+        (CAST(:status AS text) IS NULL OR j.status = CAST(:status AS text))
+        AND (CAST(:outcome AS text) IS NULL OR ({outcome_sql}) = CAST(:outcome AS text))
+    """
     total = session.execute(
-        text(f"SELECT count(*) FROM identification_jobs j WHERE {where}"), {"status": status}
+        text(f"SELECT count(*) {base} WHERE {where}"), {"status": status, "outcome": outcome}
     ).scalar_one()
     rows = session.execute(
         text(
             f"""
             SELECT j.id, j.user_id, u.email, j.status, j.provider, j.model_version, j.error_code,
                    j.created_at, j.started_at, j.completed_at,
-                   c.score, c.confidence_band, c.label_raw, s.common_name_ko
-            FROM identification_jobs j
+                   m.storage_key, m.status AS media_status,
+                   o.identified_by, os.common_name_ko AS chosen_name, ({outcome_sql}) AS outcome,
+                   (
+                       SELECT json_agg(json_build_object('rank', c.rank, 'name', coalesce(s.common_name_ko, c.label_raw),
+                                                         'confidence', c.confidence_band) ORDER BY c.rank)
+                       FROM identification_candidates c LEFT JOIN species s ON s.id = c.species_id
+                       WHERE c.job_id = j.id
+                   ) AS candidates,
+                   ev.props AS timing
+            {base}
             LEFT JOIN auth.users u ON u.id = j.user_id
+            LEFT JOIN media_assets m ON m.id = j.media_asset_id
+            LEFT JOIN species os ON os.id = o.species_id
             LEFT JOIN LATERAL (
-                SELECT * FROM identification_candidates c WHERE c.job_id = j.id ORDER BY c.rank LIMIT 1
-            ) c ON true
-            LEFT JOIN species s ON s.id = c.species_id
+                SELECT e.props FROM app_events e
+                WHERE e.name = 'discover_result' AND e.user_id = j.user_id AND e.props->>'job' = CAST(j.id AS text)
+                ORDER BY e.created_at DESC LIMIT 1
+            ) ev ON true
             WHERE {where}
             ORDER BY j.created_at DESC
             LIMIT :limit OFFSET :offset
@@ -602,9 +643,25 @@ def admin_identifications(
     statuses = [
         r[0] for r in session.execute(text("SELECT DISTINCT status FROM identification_jobs ORDER BY 1")).all()
     ]
+    accuracy = session.execute(
+        text(
+            f"""
+            SELECT ({outcome_sql}) AS outcome, count(*) AS n
+            {base}
+            WHERE j.status = 'succeeded' AND j.created_at > now() - interval '30 days'
+            GROUP BY 1
+            """
+        )
+    ).all()
+
+    def _ms(timing: dict | None, key: str) -> int | None:
+        value = (timing or {}).get(key)
+        return int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
     return {
         "total": total,
         "statuses": statuses,
+        "outcomes_30d": {r.outcome: r.n for r in accuracy},
         "items": [
             {
                 "id": str(r.id),
@@ -620,13 +677,39 @@ def admin_identifications(
                     if r.completed_at and r.started_at
                     else None
                 ),
-                "top_species": r.common_name_ko or r.label_raw,
-                "top_confidence": r.confidence_band,
-                "top_score": r.score,
+                "queue_ms": (
+                    int((r.started_at - r.created_at).total_seconds() * 1000)
+                    if r.started_at and r.created_at
+                    else None
+                ),
+                "photo_url": _media_url(r.storage_key) if r.media_status == "ready" else None,
+                "candidates": r.candidates or [],
+                "outcome": r.outcome,
+                "chosen_species": r.chosen_name,
+                "wait_ms": _ms(r.timing, "wait_ms"),
+                "dwell_ms": _ms(r.timing, "dwell_ms"),
+                "client_outcome": (r.timing or {}).get("outcome"),
+                # 하위 호환 (예전 화면)
+                "top_species": (r.candidates or [{}])[0].get("name") if r.candidates else None,
+                "top_confidence": (r.candidates or [{}])[0].get("confidence") if r.candidates else None,
+                "top_score": None,
             }
             for r in rows
         ],
     }
+
+
+def _media_url(key: str | None) -> str | None:
+    """사용자 사진 미리보기용 10분짜리 서명 URL (버킷은 비공개)."""
+    if not key:
+        return None
+    try:
+        return storage_client(public=True).generate_presigned_url(
+            "get_object", Params={"Bucket": settings.s3_bucket_name, "Key": key}, ExpiresIn=600
+        )
+    except Exception:  # noqa: BLE001 - 미리보기 실패가 목록 전체를 막으면 안 됨
+        logger.warning("could not presign identification photo", exc_info=True)
+        return None
 
 
 # ---------------------------------------------------------------------------

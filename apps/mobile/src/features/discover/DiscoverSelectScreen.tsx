@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter, useScrollToTop } from "expo-router";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +17,7 @@ import { LogPickerSheet } from "./LogPickerSheet";
 import { keepPhoto } from "./photoKeep";
 import { prefetchRun } from "./photoRunner";
 import { grantAiConsent, hasAiConsent, providerLabel } from "./aiConsent";
+import { requireAccount } from "../auth/LoginPrompt";
 
 const MAX_PICK = 10;
 const NO_DATE = "no-date";
@@ -40,6 +41,33 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
   const config = useQuery({ queryKey: ["client-config"], queryFn: getClientConfig, staleTime: 5 * 60_000 });
   const [error, setError] = useState<string | null>(null);
   const [askConsent, setAskConsent] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- RN's list ref types don't match useScrollToTop's
+  const scrollRef = useRef<any>(null);
+  useScrollToTop(scrollRef);
+
+  /**
+   * 닫기: on the 발견 tab with photos picked, go back to the tab's first screen (사진 고르기 안내)
+   * instead of leaving the tab. With nothing picked (or opened from a log), go back to where the
+   * diver came from — the tab bar keeps history, so that is the previous tab, not always 홈.
+   */
+  // Leaving this screen without running 바닷속 친구 찾기 keeps no record of the picked photos.
+  // (Starting a run registers the photos first, so going on to the analysis keeps them.)
+  useFocusEffect(
+    useCallback(() => {
+      return () => discoverStore.discardUnstarted();
+    }, []),
+  );
+
+  const close = () => {
+    if (!standalone && photos.length > 0) {
+      discoverStore.reset();
+      setError(null);
+      return;
+    }
+    discoverStore.discardUnstarted();
+    if (router.canGoBack()) router.back();
+    else router.navigate("/");
+  };
 
   const groups = useMemo(() => {
     const byDate = new Map<string, PickedPhoto[]>();
@@ -65,6 +93,8 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
 
   const pick = async () => {
     setError(null);
+    // 회원가입 없이 둘러보기: identification saves to the account, so ask to log in first.
+    if (!userId) return requireAccount("discover");
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
       setError("사진 보관함 접근을 허용해야 사진을 고를 수 있어요. 설정에서 바꿀 수 있어요.");
@@ -129,7 +159,7 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => (router.canGoBack() ? router.back() : router.navigate("/"))} style={styles.hit}>
+        <Pressable accessibilityRole="button" accessibilityLabel={!standalone && photos.length > 0 ? "고른 사진 비우고 처음으로" : "닫기"} onPress={close} style={styles.hit}>
           <CloseIcon />
         </Pressable>
         <Txt accessibilityRole="header" size={17} weight="black">
@@ -186,7 +216,7 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
           ) : null}
         </View>
       ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: 180 + insets.bottom }}>
+        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 180 + insets.bottom }}>
           {groups.map((g) => (
             <View key={g.id}>
               <View style={styles.groupHead}>
@@ -209,7 +239,13 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
               </View>
               <View style={styles.grid}>
                 {g.items.map((m) => (
-                  <Thumb key={m.id} photo={m} order={selected.indexOf(m.id)} onPress={() => discoverStore.toggle(m.id)} />
+                  <Thumb
+                    key={m.id}
+                    photo={m}
+                    order={selected.indexOf(m.id)}
+                    onPress={() => discoverStore.toggle(m.id)}
+                    onRemove={work[m.id] ? undefined : () => discoverStore.removePhoto(m.id)}
+                  />
                 ))}
               </View>
             </View>
@@ -231,6 +267,11 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
             <Pressable accessibilityRole="button" onPress={() => discoverStore.set({ selected: [] })} hitSlop={8} style={{ height: 44, justifyContent: "center" }}>
               <Txt size={13} weight="bold" color={colors.oceanBlue}>
                 선택 해제
+              </Txt>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="고른 사진 모두 지우기" onPress={() => discoverStore.discardUnstarted()} hitSlop={8} style={{ height: 44, justifyContent: "center", marginLeft: 14 }}>
+              <Txt size={13} weight="bold" color={colors.coral}>
+                모두 지우기
               </Txt>
             </Pressable>
           </View>
@@ -299,7 +340,7 @@ export function DiscoverSelectScreen({ standalone = false }: { standalone?: bool
   );
 }
 
-function Thumb({ photo, order, onPress }: { photo: PickedPhoto; order: number; onPress: () => void }) {
+function Thumb({ photo, order, onPress, onRemove }: { photo: PickedPhoto; order: number; onPress: () => void; onRemove?: () => void }) {
   const on = order >= 0;
   const { width } = useWindowDimensions();
   const size = Math.floor((width - 4) / 3);
@@ -313,6 +354,11 @@ function Thumb({ photo, order, onPress }: { photo: PickedPhoto; order: number; o
     >
       <Image source={{ uri: photo.uri }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
       {on ? <View style={styles.ring} pointerEvents="none" /> : null}
+      {onRemove ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="이 사진 지우기" onPress={onRemove} hitSlop={6} style={styles.remove}>
+          <CloseIcon size={14} color={colors.white} />
+        </Pressable>
+      ) : null}
       <View style={[styles.num, on ? styles.numOn : styles.numOff]}>
         {on ? (
           <Txt size={12} weight="extraBold" color={colors.white}>
@@ -349,6 +395,7 @@ const styles = StyleSheet.create({
   ring: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderWidth: 4, borderColor: colors.oceanBlue, backgroundColor: "rgba(37,99,235,0.14)" },
   num: { position: "absolute", top: 7, right: 7, width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.white, alignItems: "center", justifyContent: "center" },
   numOn: { backgroundColor: colors.oceanBlue },
+  remove: { position: "absolute", top: 7, left: 7, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(15,32,50,0.6)", alignItems: "center", justifyContent: "center" },
   numOff: { backgroundColor: "rgba(15,32,50,0.25)" },
   sheet: {
     position: "absolute",

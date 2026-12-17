@@ -3,6 +3,7 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "../src/api/auth";
 import { OnboardingOverlay } from "../src/features/onboarding/OnboardingOverlay";
+import { LoginPromptSheet, requireAccount, type AccountReason } from "../src/features/auth/LoginPrompt";
 import { ApiError } from "../src/api/client";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -29,17 +30,40 @@ const queryClient = new QueryClient({
   },
 });
 
+/**
+ * Routes a guest (회원가입 없이 둘러보기) may not open, by first path segment. Everything else
+ * (홈·도감·탐험 지도·생물/명소 상세·나의 바다) stays browsable without an account.
+ */
+const ACCOUNT_ONLY: Record<string, AccountReason> = {
+  log: "log",
+  diary: "diary",
+  discover: "discover",
+  profile: "profile",
+  "nickname-edit": "profile",
+  nickname: "profile",
+};
+
 /** Sends signed-out users to the login screen (only when Supabase login is configured). */
 function AuthGate() {
-  const { loading, signedIn, profileReady } = useAuth();
+  const { loading, signedIn, profileReady, guest } = useAuth();
   const segments = useSegments();
   const router = useRouter();
   const onLogin = segments[0] === "login";
   const onNickname = segments[0] === "nickname";
+  const accountOnly = segments[0] ? ACCOUNT_ONLY[segments[0]] : undefined;
   useEffect(() => {
     if (loading) return;
     // 로그인 → 닉네임 설정 → (앱 소개 팝업) → 홈
     if (!signedIn) {
+      if (guest) {
+        // Guests browse freely; account features bounce back with a login / sign-up sheet.
+        if (accountOnly) {
+          if (router.canGoBack()) router.back();
+          else router.replace("/");
+          requireAccount(accountOnly);
+        }
+        return;
+      }
       if (!onLogin) router.replace("/login");
       return;
     }
@@ -48,7 +72,7 @@ function AuthGate() {
       return;
     }
     if (onLogin || onNickname) router.replace("/");
-  }, [loading, signedIn, profileReady, onLogin, onNickname, router]);
+  }, [loading, signedIn, profileReady, guest, accountOnly, onLogin, onNickname, router]);
   return null;
 }
 
@@ -97,6 +121,7 @@ export default function RootLayout() {
         <Stack.Screen name="sea/place/[id]" options={{ animation: "fade" }} />
       </Stack>
       <OnboardingOverlay />
+      <LoginPromptSheet />
       </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

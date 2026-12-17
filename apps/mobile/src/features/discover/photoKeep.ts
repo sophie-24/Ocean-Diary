@@ -31,3 +31,16 @@ export function forgetKeptPhotos() {
     // Nothing to clean up, or the OS already did.
   }
 }
+
+/** Delete our copy of one photo the diver removed before analysing it. */
+export function forgetPhoto(uri: string) {
+  if (Platform.OS === "web") return;
+  try {
+    const dir = folder();
+    if (!uri.startsWith(dir.uri)) return;
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // Already gone.
+  }
+}

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isCritterKind, type CritterKind } from "../data/illustrations";
 import type { DiveLog, LogKind, PlacedSticker } from "../features/log/logStore";
-import { api, newIdempotencyKey } from "./client";
+import { api, currentToken, newIdempotencyKey } from "./client";
 import type {
   ApiCollection,
   ApiDiveLog,
@@ -96,10 +96,21 @@ export function toCollection(c: ApiCollection): Map<string, CollectionMark> {
 
 // ---------- queries ----------
 
+/**
+ * 회원가입 없이 둘러보기: a guest has no token, so account data reads as an empty account
+ * (no logs, nothing collected) instead of failing with AUTH_REQUIRED. AuthProvider refetches
+ * everything when the account changes, so these fill in right after sign-in.
+ */
+function accountGet<T>(path: string, empty: T): Promise<T> {
+  return currentToken() ? api<T>(path) : Promise.resolve(empty);
+}
+
+const NO_COUNTS = { scuba: 0, free: 0, snorkel: 0 };
+
 export function useDiveLogs() {
   return useQuery({
     queryKey: keys.logs,
-    queryFn: () => api<ApiDiveLogList>("/v1/dive-logs?limit=50"),
+    queryFn: () => accountGet<ApiDiveLogList>("/v1/dive-logs?limit=50", { items: [], next_cursor: null, counts: NO_COUNTS }),
     select: (data) => ({ logs: data.items.map(toUiLog), counts: data.counts, nextCursor: data.next_cursor }),
   });
 }
@@ -119,8 +130,9 @@ export function useSpeciesEncounters(speciesId: string | undefined) {
   return useQuery({
     queryKey: ["observations", "species", speciesId],
     queryFn: () =>
-      api<{ items: { id: string; observed_at: string; region_label: string | null; dive_log_id: string | null }[] }>(
+      accountGet<{ items: { id: string; observed_at: string; region_label: string | null; dive_log_id: string | null }[] }>(
         `/v1/observations?limit=50&species_id=${speciesId}`,
+        { items: [] },
       ),
     enabled: !!speciesId,
     select: (d): Encounter[] =>
@@ -131,17 +143,29 @@ export function useSpeciesEncounters(speciesId: string | undefined) {
 }
 
 export function useCollection() {
-  return useQuery({ queryKey: keys.collection, queryFn: () => api<ApiCollection>("/v1/collection"), select: toCollection });
+  return useQuery({ queryKey: keys.collection, queryFn: () => accountGet<ApiCollection>("/v1/collection", { items: [], unidentified_count: 0, total_species: 0 }), select: toCollection });
 }
 
 export function useSummary() {
-  return useQuery({ queryKey: keys.summary, queryFn: () => api<ApiSummary>("/v1/me/summary") });
+  return useQuery({
+    queryKey: keys.summary,
+    queryFn: () =>
+      accountGet<ApiSummary>("/v1/me/summary", {
+        collected_species: 0,
+        total_species: 0,
+        encounter_count: 0,
+        log_counts: NO_COUNTS,
+        stamp_count: 0,
+        total_sites: 0,
+        visited_regions: 0,
+      }),
+  });
 }
 
 export function useSiteStamps() {
   return useQuery({
     queryKey: keys.stamps,
-    queryFn: () => api<ApiSiteStamp[]>("/v1/site-stamps"),
+    queryFn: () => accountGet<ApiSiteStamp[]>("/v1/site-stamps", []),
     select: (rows) => new Map(rows.map((r) => [r.site.catalog_no, r.stamped_on])),
   });
 }
@@ -151,7 +175,7 @@ export function useDiveSites() {
 }
 
 export function usePlaces() {
-  return useQuery({ queryKey: keys.places, queryFn: () => api<ApiPlace[]>("/v1/places") });
+  return useQuery({ queryKey: keys.places, queryFn: () => accountGet<ApiPlace[]>("/v1/places", []) });
 }
 
 // ---------- mutations ----------

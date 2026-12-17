@@ -96,8 +96,10 @@ def get_current_user_id(
     if is_local_dev_identity:
         return user_id
 
+    # Shared: account deletion takes this lock exclusively; ordinary requests only need to
+    # not overlap a deletion, not each other or the photo worker (which also holds it shared).
     session.execute(
-        text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))"),
+        text("SELECT pg_advisory_xact_lock_shared(hashtextextended(:lock_key, 0))"),
         {"lock_key": user_lifecycle_lock_key(user_id)},
     )
     tombstone = session.get(AccountDeletionTombstone, user_id)

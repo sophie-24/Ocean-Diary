@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Critter } from "../../components/Critter";
-import { CheckIcon, ChevronLeft } from "../../components/icons";
+import { CheckIcon, ChevronLeft, CloseIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { SPECIES } from "../../data/species";
 import { colors } from "../../theme/tokens";
@@ -35,6 +35,10 @@ export function LogDetailScreen({ id }: { id: string }) {
   const router = useRouter();
   const { data: log, isLoading, error, refetch } = useDiveLog(id);
   const goBack = () => (router.canGoBack() ? router.back() : router.navigate("/log"));
+  // Opened right after finishing/leaving the picture diary: show a clear "닫기" that leaves the whole flow.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const fromDiary = from === "diary";
+  const close = () => (router.canDismiss() ? router.dismissAll() : router.navigate("/log"));
   const remove = useDeleteDiveLog();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const doDelete = () =>
@@ -79,8 +83,8 @@ export function LogDetailScreen({ id }: { id: string }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="로그북 목록으로" onPress={goBack} style={styles.hit}>
-          <ChevronLeft />
+        <Pressable accessibilityRole="button" accessibilityLabel={fromDiary ? "닫기" : "로그북 목록으로"} onPress={fromDiary ? close : goBack} style={styles.hit}>
+          {fromDiary ? <CloseIcon /> : <ChevronLeft />}
         </Pressable>
         <Txt size={16} weight="bold" numberOfLines={1} style={{ flex: 1, textAlign: "center" }}>
           다이빙 기록

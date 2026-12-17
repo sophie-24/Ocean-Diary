@@ -58,6 +58,8 @@ export function DiscoverAnalyzingScreen() {
       try {
         setError(null);
         const w = discoverStore.get().work[id];
+        // Admin timing: the diver starts waiting for this photo now (result slide records the end).
+        if (w && !w.seenAt) discoverStore.patchWork(id, { seenAt: Date.now() });
         // Usually already analysed in the background (prefetchRun); then this is instant.
         const ready = !!w?.candidates;
         if (!ready) {

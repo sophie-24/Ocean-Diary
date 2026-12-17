@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
-import { Pressable, SectionList, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Modal, Pressable, SectionList, StyleSheet, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter, useScrollToTop } from "expo-router";
 import { Critter } from "../../components/Critter";
 import { DownloadIcon, PlusIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
@@ -11,6 +12,21 @@ import { logStats, type DiveLog, type LogKind } from "./logStore";
 import { useDiveLogs } from "../../api/queries";
 import { StateView } from "../../components/ui/StateView";
 import { LogbookOnboarding } from "./LogbookOnboarding";
+import { useAuth } from "../../api/auth";
+import { requireAccount } from "../auth/LoginPrompt";
+
+/**
+ * The big 3-step intro shows only until the diver has started (wrote/imported a log or tapped 건너뛰기).
+ * Remembered on the device so it never comes back once there are logs — an empty first fetch
+ * (still signing in, network hiccup) used to bring it back and made logs look lost.
+ */
+const INTRO_KEY = "mola:logbook-intro-done";
+let introDone: boolean | null = null;
+const markIntroDone = () => {
+  if (introDone) return;
+  introDone = true;
+  void AsyncStorage.setItem(INTRO_KEY, "1").catch(() => undefined);
+};
 
 type Filter = "all" | LogKind;
 
@@ -27,13 +43,48 @@ SPECIES.forEach((sp) => {
 
 export function LogListScreen() {
   const router = useRouter();
-  const { data, isLoading, error, refetch, isRefetching } = useDiveLogs();
+  const { data, isLoading, isFetching, error, refetch, isRefetching } = useDiveLogs();
+  const { userId } = useAuth();
+  const insets = useSafeAreaInsets();
+  const [chooser, setChooser] = useState(false);
   const logs = useMemo(() => data?.logs ?? [], [data]);
   const counts = data?.counts ?? { scuba: 0, free: 0, snorkel: 0 };
   const stats = logStats(logs);
   const [filter, setFilter] = useState<Filter>("all");
-  const [skippedOnboarding, setSkippedOnboarding] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- RN's list ref types don't match useScrollToTop's
+  const listRef = useRef<any>(null);
+  useScrollToTop(listRef);
+  const [showIntro, setShowIntro] = useState<boolean | null>(introDone === null ? null : !introDone);
   const total = counts.scuba + counts.free + counts.snorkel;
+
+  useEffect(() => {
+    if (introDone !== null) return;
+    void AsyncStorage.getItem(INTRO_KEY)
+      .then((v) => {
+        introDone = introDone || v === "1";
+        setShowIntro(!introDone);
+      })
+      .catch(() => setShowIntro(true));
+  }, []);
+  useEffect(() => {
+    if (logs.length > 0 || total > 0) {
+      markIntroDone();
+      setShowIntro(false);
+    }
+  }, [logs.length, total]);
+
+  /** Guests are asked to log in first (회원가입 없이 둘러보기). */
+  const go = (path: "/log/new" | "/log/import") => {
+    if (!userId) return requireAccount("log");
+    markIntroDone();
+    setChooser(false);
+    router.push(path);
+  };
+  /** + : a diver can always pull dives from a dive computer, not only the first time. */
+  const add = () => {
+    if (!userId) return requireAccount("log");
+    setChooser(true);
+  };
 
   const sections = useMemo(() => {
     const items = logs.filter((l) => filter === "all" || l.kind === filter);
@@ -58,23 +109,21 @@ export function LogListScreen() {
         <Txt accessibilityRole="header" size={26} weight="black" tracking={-0.02}>
           로그북
         </Txt>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="다이브 컴퓨터 파일에서 가져오기" onPress={() => router.push("/log/import")} style={styles.importBtn}>
-            <DownloadIcon color={colors.oceanBlue} />
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="새 다이빙 기록 쓰기" onPress={() => router.push("/log/new")} style={styles.addBtn}>
-            <PlusIcon />
-          </Pressable>
-        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="다이빙 기록 추가: 다이브 컴퓨터에서 가져오기 또는 새로 쓰기" onPress={add} style={styles.addBtn}>
+          <PlusIcon />
+        </Pressable>
       </View>
       <View style={styles.stats}>
+        {/* 총 다이빙 = every kind. Bottom time / max depth only once some log has them (no bare "—"). */}
         {(
           [
-            ["총 다이빙", `${counts.scuba}회`],
-            ["누적", stats.time],
-            ["최대", stats.maxDepth],
+            ["총 다이빙", `${total}회`],
+            ["총 수중 시간", stats.time],
+            ["최대 수심", stats.maxDepth],
           ] as const
-        ).map(([k, v]) => (
+        )
+          .filter(([, v]) => v !== "—")
+          .map(([k, v]) => (
           <Txt key={k} size={13} color={colors.ink2}>
             {k + " "}
             <Txt size={15} weight="black">
@@ -107,6 +156,7 @@ export function LogListScreen() {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <SectionList
+        ref={listRef}
         sections={sections}
         keyExtractor={(l) => l.id}
         ListHeaderComponent={header}
@@ -128,15 +178,69 @@ export function LogListScreen() {
         refreshing={isRefetching}
         onRefresh={() => void refetch()}
         ListEmptyComponent={
-          isLoading ? (
+          isLoading || showIntro === null || (isFetching && !logs.length) ? (
             <StateView loading />
           ) : error && !data ? (
             <StateView error={error} onRetry={() => void refetch()} />
-          ) : (
-            skippedOnboarding ? null : <LogbookOnboarding onStart={() => router.push('/log/new')} onImport={() => router.push("/log/import")} onSkip={() => setSkippedOnboarding(true)} />
-          )
+          ) : showIntro ? (
+            <LogbookOnboarding
+              onStart={() => go("/log/new")}
+              onImport={() => go("/log/import")}
+              onSkip={() => {
+                markIntroDone();
+                setShowIntro(false);
+              }}
+            />
+          ) : filter === "all" ? (
+            <View style={styles.empty}>
+              <Txt size={15} weight="bold" color={colors.ink2} align="center">
+                아직 다이빙 기록이 없어요
+              </Txt>
+              <Pressable accessibilityRole="button" onPress={add} style={styles.emptyCta}>
+                <Txt size={15} weight="extraBold" color={colors.white}>
+                  기록 추가하기
+                </Txt>
+              </Pressable>
+            </View>
+          ) : undefined
         }
       />
+
+      <Modal visible={chooser} transparent animationType="fade" onRequestClose={() => setChooser(false)} statusBarTranslucent>
+        <Pressable accessibilityRole="button" accessibilityLabel="닫기" style={styles.scrim} onPress={() => setChooser(false)} />
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]} accessibilityViewIsModal>
+          <View style={styles.grabber} />
+          <Txt accessibilityRole="header" size={18} weight="black">
+            다이빙 기록 추가
+          </Txt>
+          <Pressable accessibilityRole="button" onPress={() => go("/log/import")} style={styles.option}>
+            <View style={styles.optionIcon}>
+              <DownloadIcon color={colors.oceanBlue} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt size={15} weight="extraBold">
+                다이브 컴퓨터에서 가져오기
+              </Txt>
+              <Txt size={12} color={colors.ink2}>
+                UDDF·Subsurface·Garmin FIT 파일로 여러 다이빙을 한 번에
+              </Txt>
+            </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => go("/log/new")} style={styles.option}>
+            <View style={styles.optionIcon}>
+              <PlusIcon color={colors.oceanBlue} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt size={15} weight="extraBold">
+                새로 기록하기
+              </Txt>
+              <Txt size={12} color={colors.ink2}>
+                날짜·장소·수심을 직접 입력해요
+              </Txt>
+            </View>
+          </Pressable>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -219,7 +323,13 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20 },
   addBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
-  importBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.pillLine, alignItems: "center", justifyContent: "center" },
+  empty: { alignItems: "center", gap: 14, paddingVertical: 48, paddingHorizontal: 20 },
+  emptyCta: { height: 48, paddingHorizontal: 24, borderRadius: 12, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
+  scrim: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(10,25,50,0.45)" },
+  sheet: { position: "absolute", left: 0, right: 0, bottom: 0, gap: 10, paddingHorizontal: 20, paddingTop: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: colors.white },
+  grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: 6 },
+  option: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.line },
+  optionIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.sky, alignItems: "center", justifyContent: "center" },
   stats: { flexDirection: "row", gap: 16, marginTop: 14, marginHorizontal: 20 },
   segment: { flexDirection: "row", marginTop: 14, marginHorizontal: 20, padding: 4, borderRadius: 10, backgroundColor: colors.line },
   segItem: { flex: 1, height: 36, borderRadius: 7, alignItems: "center", justifyContent: "center" },

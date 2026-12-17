@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { AppState, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
@@ -42,8 +42,11 @@ export function HomeSheet({
   const y = useSharedValue(stops[snap]);
   const start = useSharedValue(0);
 
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     y.value = withSpring(stops[snap], SPRING);
+    // Folded away: next time it opens, it starts from the top.
+    if (snap === "peek") scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [snap, stops, y]);
 
   const pan = usePanGesture({
@@ -110,7 +113,7 @@ export function HomeSheet({
           </Pressable>
         </View>
       </GestureDetector>
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} scrollEnabled={snap !== "peek"}>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 40 }} scrollEnabled={snap !== "peek"}>
         {children}
       </ScrollView>
     </Animated.View>

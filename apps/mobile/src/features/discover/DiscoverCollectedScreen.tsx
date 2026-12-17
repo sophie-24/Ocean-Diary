@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Pressable, Share, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
@@ -80,9 +80,14 @@ export function DiscoverCollectedScreen() {
     else router.navigate("/");
   };
   const art = sp?.art_key && isCritterKind(sp.art_key) ? sp.art_key : null;
+  // Several photos in one run: show every friend recorded this time as slides, not only the last.
+  const savedAll = selected.map((id) => work[id]?.saved).filter((x): x is NonNullable<typeof x> => !!x);
+  const multi = savedAll.length > 1;
+  const newCount = savedAll.filter((x) => x.species_summary?.is_new_species_for_user).length;
   const next = () => {
     discoverStore.set({ current: nextIndex, pickedCandidate: 0, manual: null });
-    router.replace("/discover/analyzing");
+    // Results are usually ready already (analysed in parallel); the slides open straight away.
+    router.replace(discoverStore.get().work[selected[nextIndex]]?.candidates ? "/discover/result" : "/discover/analyzing");
   };
 
   const stamp = useSharedValue(reduced ? 1 : 2.4);
@@ -108,6 +113,42 @@ export function DiscoverCollectedScreen() {
         </Pressable>
       </View>
 
+      {multi ? (
+        <>
+          <Animated.View entering={FadeIn.duration(400)} style={styles.headline}>
+            <Txt accessibilityRole="header" size={22} weight="black" align="center">
+              {`사진 ${savedAll.length}장으로 친구를 기록했어요!`}
+            </Txt>
+            <Txt size={14} color={colors.ink2} align="center">
+              {newCount ? `그중 ${newCount}마리는 도감에 처음 들어왔어요` : "옆으로 넘겨 이번에 만난 친구들을 확인해 보세요"}
+            </Txt>
+          </Animated.View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={232} decelerationRate="fast" contentContainerStyle={styles.slides}>
+            {savedAll.map((x, i) => {
+              const s2 = x.species;
+              const a2 = s2?.art_key && isCritterKind(s2.art_key) ? s2.art_key : null;
+              const fresh = !!x.species_summary?.is_new_species_for_user;
+              return (
+                <Animated.View key={x.observation.id} entering={reduced ? undefined : FadeInDown.delay(120 * i)} style={styles.slide}>
+                  <View style={styles.slideArt}>{a2 ? <Critter kind={a2} width={190} height={92} /> : null}</View>
+                  {s2?.catalog_no ? (
+                    <Txt size={11} weight="bold" color={colors.ink2}>
+                      No.{s2.catalog_no}
+                    </Txt>
+                  ) : null}
+                  <Txt size={17} weight="black" align="center">
+                    {s2?.common_name_ko ?? "이름 모를 친구"}
+                  </Txt>
+                  <Txt size={12} weight="bold" color={fresh ? colors.coral : colors.ink2}>
+                    {fresh ? "첫 만남!" : s2 ? `${x.species_summary?.discovery_count ?? 1}번째 만남` : "사진만 기록"}
+                  </Txt>
+                </Animated.View>
+              );
+            })}
+          </ScrollView>
+        </>
+      ) : (
+        <>
       <Animated.View entering={FadeIn.duration(400)} style={styles.headline}>
         {sp?.catalog_no ? (
           <Txt size={12} weight="bold" tracking={0.08} color={colors.ink2}>
@@ -157,6 +198,9 @@ export function DiscoverCollectedScreen() {
           </Animated.View>
         ) : null}
       </Animated.View>
+
+        </>
+      )}
 
       <Animated.View entering={reduced ? undefined : FadeInDown.delay(500)} style={styles.extras}>
         <View style={styles.quest}>
@@ -258,6 +302,9 @@ const styles = StyleSheet.create({
   metaCell: { flex: 1, alignItems: "center" },
   metaMid: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: colors.track },
   stamp: { position: "absolute", right: -14, top: 104, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderColor: colors.coral, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.85)", alignItems: "center" },
+  slides: { paddingHorizontal: 30, paddingTop: 20, gap: 12 },
+  slide: { width: 220, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.white, alignItems: "center", gap: 4 },
+  slideArt: { width: 196, height: 120, borderRadius: 10, backgroundColor: colors.ghostBg, alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 6 },
   extras: { marginTop: 18, marginHorizontal: 20, gap: 8 },
   quest: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "#FFF7DC" },
   questBadge: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderStyle: "dashed", borderColor: colors.navy, backgroundColor: colors.sunny, alignItems: "center", justifyContent: "center" },

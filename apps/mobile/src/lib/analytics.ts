@@ -16,7 +16,9 @@ export type EventName =
   | "sea_visitor_site_click"
   | "sea_sound_set"
   | "starter_picked"
-  | "sea_new_residents_shown";
+  | "sea_new_residents_shown"
+  // 사진으로 친구 찾기: one per photo when the diver decides (admin AI 식별 로그 timing).
+  | "discover_result";
 
 export type EventProps = Record<string, string | number | boolean | null>;
 

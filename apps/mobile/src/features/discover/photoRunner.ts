@@ -4,12 +4,13 @@ import { discoverStore } from "./discoverStore";
 
 /**
  * Upload + identify for the photos of a 발견 run, shared by the analysing screen and a background
- * queue. When a run starts, every selected photo is queued (two at a time), so while the diver
+ * queue. When a run starts, every selected photo is queued (three at a time), so while the diver
  * confirms photo 1 the next ones are already analysed and open instantly. One promise per photo:
  * the screen and the queue never upload or identify the same photo twice.
  */
 const inflight = new Map<string, Promise<void>>();
-const CONCURRENCY = 2;
+// The server identifies several photos at once (worker concurrency 4), so keep 3 in flight.
+const CONCURRENCY = 3;
 
 export function runPhoto(id: string, qc: QueryClient): Promise<void> {
   const existing = inflight.get(id);

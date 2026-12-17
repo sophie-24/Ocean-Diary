@@ -94,34 +94,23 @@ function ResidentBody({ no, mark, starter, onOpenSpecies }: { no: string; mark?:
 }
 
 function VisitorBody({ no, onOpenSpecies }: { no: string; onOpenSpecies: (no: string) => void }) {
-  const router = useRouter();
-  const { line, site } = whereToMeet(no);
+  // The species lives in many places, so the card opens its detail (서식지·만나는 곳 included)
+  // rather than sending the diver to one dive site.
+  const { line } = whereToMeet(no);
   return (
     <>
       <Txt size={13} color={colors.darkInkSoft} style={{ lineHeight: 20 }}>
         {line ? `${line} 만나면 이 바다의 주민이 돼요.` : "다이빙에서 만나면 이 바다의 주민이 돼요."}
       </Txt>
-      <View style={{ flexDirection: "row", gap: 8, alignSelf: "stretch" }}>
-        {site ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              track("sea_visitor_site_click", { species_no: no, site_no: site.no });
-              router.push({ pathname: "/site/[no]", params: { no: site.no } });
-            }}
-            style={[styles.cta, { flex: 1 }]}
-          >
-            <Txt size={13} weight="bold" color={colors.white} numberOfLines={1}>
-              {site.nameKo} 보기
-            </Txt>
-          </Pressable>
-        ) : null}
-        <Pressable accessibilityRole="button" onPress={() => onOpenSpecies(no)} style={[styles.ghostBtn, !site && { flex: 1 }]}>
-          <Txt size={13} weight="bold" color={colors.white}>
-            도감
-          </Txt>
-        </Pressable>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onOpenSpecies(no)}
+        style={[styles.cta, { alignSelf: "stretch" }]}
+      >
+        <Txt size={13} weight="bold" color={colors.white}>
+          생물 자세히 보기
+        </Txt>
+      </Pressable>
     </>
   );
 }
@@ -195,7 +184,6 @@ const styles = StyleSheet.create({
   facts: { flexDirection: "row", gap: 8 },
   fact: { flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: "rgba(169,210,255,0.14)" },
   cta: { height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center", alignSelf: "flex-start" },
-  ghostBtn: { height: 40, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: "rgba(169,210,255,0.5)", alignItems: "center", justifyContent: "center" },
   pillWrap: { position: "absolute", right: 16, alignItems: "flex-end", gap: 8 },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 12, borderRadius: 999, ...glass, backgroundColor: "rgba(8,24,58,0.55)" },
   pillOn: { backgroundColor: "rgba(255,255,255,0.92)" },

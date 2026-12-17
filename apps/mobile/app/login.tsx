@@ -18,13 +18,20 @@ const MOLA_LOGO = require("../assets/icon.png");
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { signInWith, signInWithApple, signInWithPassword } = useAuth();
+  const { signInWith, signInWithApple, signInWithPassword, startGuest } = useAuth();
   const [emailOpen, setEmailOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [oauthBusy, setOauthBusy] = useState<null | "google" | "kakao" | "apple" | "email">(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 회원가입 없이 둘러보기: browse 홈·도감·탐험; account features ask to log in later.
+  const browse = () => {
+    if (oauthBusy) return;
+    startGuest();
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  };
 
   // Pre-warm the auth tab so the first social login opens instantly.
   useEffect(() => {
@@ -190,6 +197,17 @@ export default function LoginScreen() {
               {error}
             </Txt>
           ) : null}
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={browse}
+            hitSlop={6}
+            style={{ alignItems: "center", paddingVertical: 10, marginTop: 4 }}
+          >
+            <Txt size={14} weight="bold" color={colors.ink2} style={{ textDecorationLine: "underline" }}>
+              회원가입 없이 둘러보기
+            </Txt>
+          </Pressable>
 
           {/* Legal + sign-up notice. Supabase OAuth auto-creates the account on first
               login, so we tell the diver up-front and link the privacy policy they're

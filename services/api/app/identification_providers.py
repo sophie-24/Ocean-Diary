@@ -52,16 +52,23 @@ def identify_with_configured_provider(
     if not species_catalog:
         return []
 
-    labels = [
-        {
-            "slug": item.slug,
-            "common_name_ko": item.common_name_ko,
-            "scientific_name": item.scientific_name,
-            **({"common_name_en": item.common_name_en} if item.common_name_en else {}),
-            **({"group": item.group_ko} if item.group_ko else {}),
-        }
+    # One compact line per species ("slug | 한국어 | scientific | English | group") instead of a
+    # JSON object each: the same information in far fewer prompt tokens, which is most of the
+    # model's input with ~360 species. The text stays identical between calls so the provider's
+    # prompt cache can reuse it (cached input is faster and 10x cheaper).
+    catalog_lines = "\n".join(
+        " | ".join(
+            part
+            for part in (
+                item.slug,
+                item.common_name_ko,
+                item.scientific_name,
+                item.common_name_en or "",
+                item.group_ko or "",
+            )
+        ).rstrip(" |")
         for item in species_catalog
-    ]
+    )
     allowed_slugs = [item.slug for item in species_catalog]
     schema = {
         "type": "object",
@@ -87,7 +94,10 @@ def identify_with_configured_provider(
     payload = {
         "model": settings.openai_model,
         "store": False,
-        "max_output_tokens": 300,
+        # Reasoning tokens count against this limit, so leave room beyond the short JSON answer.
+        "max_output_tokens": 1500,
+        # Same key for every call so requests land where the long catalog prefix is cached.
+        "prompt_cache_key": "mola-species-id-v1",
         "instructions": (
             "Identify marine organisms in underwater photographs. Return only plausible matches from "
             "the supplied marine species field-guide catalog. Do not guess when the subject is unclear, "
@@ -103,7 +113,8 @@ def identify_with_configured_provider(
                         "text": (
                             "Identify up to three likely visible marine species. If no catalog entry is a "
                             "defensible match, return an empty candidates list. Do not infer a species from "
-                            "location or metadata. Catalog:\n" + json.dumps(labels, ensure_ascii=False)
+                            "location or metadata. Catalog (slug | Korean name | scientific name | English name | group):\n"
+                            + catalog_lines
                         ),
                     },
                     {"type": "input_image", "image_url": image_data_url, "detail": "high"},
@@ -119,6 +130,11 @@ def identify_with_configured_provider(
             }
         },
     }
+    effort = settings.openai_reasoning_effort.strip().lower()
+    if effort:
+        # gpt-6-luna reasons at "medium" by default, which is most of the wait for a short
+        # pick-from-a-list task. "low" keeps accuracy for this job and answers much sooner.
+        payload["reasoning"] = {"effort": effort}
     request = Request(
         "https://api.openai.com/v1/responses",
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),

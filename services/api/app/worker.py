@@ -1,6 +1,8 @@
 """PostgreSQL-backed identification worker."""
 
 import logging
+import os
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
@@ -306,9 +308,12 @@ def run_one_job() -> bool:
                 if retry_after:
                     raise IdentificationProviderError("AI_PROVIDER_CIRCUIT_OPEN")
             # Serialize photo processing with account deletion. The xact lock
-            # remains held through object read and provider processing.
+            # remains held through object read and provider processing. It is the
+            # shared form: account deletion takes it exclusively and waits for us,
+            # while the same user's other photos and API requests (which also take
+            # it shared) keep going instead of queueing behind a 5-20 s AI call.
             session.execute(
-                text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))"),
+                text("SELECT pg_advisory_xact_lock_shared(hashtextextended(:lock_key, 0))"),
                 {"lock_key": user_lifecycle_lock_key(user_id)},
             )
             tombstone = session.get(AccountDeletionTombstone, user_id)
@@ -424,6 +429,10 @@ def main() -> None:
             .values(status="failed", error_code="WORKER_INTERRUPTED", completed_at=now)
         )
         session.commit()
+    # Extra job loops; the main loop below also runs jobs between cleanups.
+    for index in range(WORKER_CONCURRENCY - 1):
+        threading.Thread(target=_job_loop, name=f"identify-{index + 1}", daemon=True).start()
+    logger.info("identification concurrency=%s", WORKER_CONCURRENCY)
     next_cleanup = time.monotonic()
     while True:
         if time.monotonic() >= next_cleanup:
@@ -454,8 +463,30 @@ def main() -> None:
             except Exception:
                 logger.exception("aged deletion data cleanup failed")
             next_cleanup = time.monotonic() + 60
-        if not run_one_job():
-            time.sleep(0.4)
+        if not _run_one_job_safely():
+            time.sleep(IDLE_SLEEP_SECONDS)
+
+
+# Photos are identified in parallel: one OpenAI call takes seconds, so with a single loop a
+# diver's 5 photos (and every other user's) waited in one line. Jobs are claimed with
+# SKIP LOCKED, so several loops never take the same job.
+WORKER_CONCURRENCY = max(1, min(8, int(os.getenv("WORKER_CONCURRENCY", "4"))))
+IDLE_SLEEP_SECONDS = 0.3
+
+
+def _run_one_job_safely() -> bool:
+    try:
+        return run_one_job()
+    except Exception:
+        logger.exception("identification loop error")
+        time.sleep(2)
+        return False
+
+
+def _job_loop() -> None:
+    while True:
+        if not _run_one_job_safely():
+            time.sleep(IDLE_SLEEP_SECONDS)
 
 
 if __name__ == "__main__":

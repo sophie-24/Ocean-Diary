@@ -55,6 +55,8 @@ class Settings:
     ai_provider_timeout_seconds: int = int(os.getenv("AI_PROVIDER_TIMEOUT_SECONDS", "45"))
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+    # Empty = provider default. "low" is much faster for picking from the catalog list.
+    openai_reasoning_effort: str = os.getenv("OPENAI_REASONING_EFFORT", "low")
     admin_secret: str = os.getenv("ADMIN_SECRET", "")
 
 

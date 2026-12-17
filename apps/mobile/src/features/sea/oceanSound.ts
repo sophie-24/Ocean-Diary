@@ -19,7 +19,8 @@ const SOURCES: Record<OceanTrack, number> = {
 export const SOUND_LABEL: Record<SeaSoundChoice, string> = { scuba: "스쿠버 호흡음", bubbles: "물방울 소리", off: "끄기" };
 
 const KEY = "mola:sea-sound";
-const VOLUME = 0.6;
+// The loops are mastered quiet (about -26 dB average), so play them at full player volume.
+const VOLUME = 1;
 const FADE_MS = 500;
 
 let choice: SeaSoundChoice = "off";
@@ -62,12 +63,18 @@ export const oceanSound = {
   },
 };
 
-let modeSet = false;
-function ensureAudioMode() {
-  if (modeSet) return;
-  modeSet = true;
-  // Respect the silent switch and never stop the diver's own music: ambience mixes in.
-  void setAudioModeAsync({ playsInSilentMode: false, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => undefined);
+let modeReady: Promise<void> | null = null;
+/**
+ * The diver picked a sound on purpose, so it must play even with the iPhone's silent switch on
+ * (most phones are on silent; with playsInSilentMode false iOS muted it completely, which is why
+ * the pill looked broken). It still mixes with the diver's own music instead of stopping it.
+ * Awaited before play() so the first play already uses this session.
+ */
+function ensureAudioMode(): Promise<void> {
+  modeReady ??= setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => {
+    modeReady = null;
+  });
+  return modeReady;
 }
 
 /** Plays `player` (with a short fade-in) while `shouldPlay` and the app is in the foreground. */
@@ -80,10 +87,12 @@ function useFadePlayer(player: AudioPlayer, shouldPlay: boolean) {
   }, [player]);
 
   useEffect(() => {
-    const apply = () => {
+    let cancelled = false;
+    const apply = async () => {
       if (fade.current) clearInterval(fade.current);
       if (shouldPlay && appActive.current) {
-        ensureAudioMode();
+        await ensureAudioMode();
+        if (cancelled || !appActive.current) return;
         player.volume = 0;
         player.play();
         const started = Date.now();
@@ -96,12 +105,13 @@ function useFadePlayer(player: AudioPlayer, shouldPlay: boolean) {
         player.pause();
       }
     };
-    apply();
+    void apply();
     const sub = AppState.addEventListener("change", (s) => {
       appActive.current = s === "active";
-      apply();
+      void apply();
     });
     return () => {
+      cancelled = true;
       sub.remove();
       if (fade.current) clearInterval(fade.current);
     };

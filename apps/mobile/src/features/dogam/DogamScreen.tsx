@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useScrollToTop } from "expo-router";
 import { ChevronRight, CloseIcon, SearchIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { SPECIES, SPECIES_GROUPS, TOTAL_SPECIES, type SpeciesEntry } from "../../data/species";
@@ -28,6 +28,10 @@ type DogamScreenProps = { mapBookTab?: { active: MapBookTab; onChange: (tab: Map
 export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
   const router = useRouter();
   const [book, setBook] = useState<Book>("species");
+  // One ref for whichever list is showing (only one is mounted): tapping 탐험 again scrolls it to the top.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const listRef = useRef<any>(null);
+  useScrollToTop(listRef);
   const [group, setGroup] = useState(ALL);
   const [siteCat, setSiteCat] = useState(ALL);
   const [searchQ, setSearchQ] = useState("");
@@ -251,6 +255,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
     <SafeAreaView edges={["top"]} style={styles.root}>
       {book === "species" ? (
         <FlatList<SpeciesEntry>
+          ref={listRef}
           key="species"
           data={speciesItems}
           keyExtractor={(s) => s.no}
@@ -278,6 +283,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
         />
       ) : book === "sites" ? (
         <FlatList<SiteEntry & { collectedOn: string | null }>
+          ref={listRef}
           key="sites"
           data={siteItems}
           keyExtractor={(s) => s.no}
@@ -294,7 +300,7 @@ export function DogamScreen({ mapBookTab }: DogamScreenProps = {}) {
           ListFooterComponent={<StateView error={stampsQuery.error} onRetry={() => void stampsQuery.refetch()} />}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+        <ScrollView ref={listRef} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
           {stickerHeader}
           {/* 기본 스티커 (먼저) */}
           <Txt size={14} weight="bold" color={colors.navy} style={styles.stickerSection}>

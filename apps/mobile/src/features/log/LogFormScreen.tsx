@@ -7,8 +7,13 @@ import { Txt } from "../../components/ui/Txt";
 import { colors } from "../../theme/tokens";
 import { ChipGroup, Field, KindToggle, MiniField, Section, Segmented } from "./formParts";
 import { nextLabel, type LogKind } from "./logStore";
-import { errorMessage } from "../../api/client";
-import { newIdempotencyKey, useCreateDiveLog, useDiveLogs, useDiveSites } from "../../api/queries";
+import { api, errorMessage } from "../../api/client";
+import { keys, newIdempotencyKey, useCreateDiveLog, useDiveLogs, useDiveSites } from "../../api/queries";
+import { useQueryClient } from "@tanstack/react-query";
+import { Image } from "expo-image";
+import { Critter } from "../../components/Critter";
+import { isCritterKind } from "../../data/illustrations";
+import { useRecentSaves } from "../discover/discoverStore";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const today = () => {
@@ -48,6 +53,10 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
   const { data: sites } = useDiveSites();
   const logs = useMemo(() => logData?.logs ?? [], [logData]);
   const create = useCreateDiveLog();
+  const qc = useQueryClient();
+  // Species confirmed from photos while this form is open ("사진으로 생물 추가" → 확정).
+  const openedAt = useRef(Date.now());
+  const metFromPhotos = useRecentSaves(openedAt.current);
   // One key per form: a retry after a lost response returns the same log instead of a duplicate.
   const saveKey = useRef(newIdempotencyKey("log"));
   const [kind, setKind] = useState<LogKind>(initialKind);
@@ -144,6 +153,14 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
       {
         onSuccess: (log) => {
           saveKey.current = newIdempotencyKey("log");
+          // The photos were saved before this log existed: attach them to it now.
+          if (metFromPhotos.length) {
+            void Promise.allSettled(
+              metFromPhotos.map((m) => api(`/v1/observations/${m.observationId}`, { method: "PATCH", body: { dive_log_id: log.id } })),
+            ).then(() => {
+              for (const k of [keys.logs, keys.collection, ["observations"]]) void qc.invalidateQueries({ queryKey: k });
+            });
+          }
           if (draftOnly) router.replace("/log");
           else if (thenDiary) router.replace({ pathname: "/diary/[logId]/write", params: { logId: log.id } });
           else router.replace({ pathname: "/log/[id]", params: { id: log.id } });
@@ -407,13 +424,41 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
 
           {kind !== "snorkel" ? (
             <Section title="만난 생물" optional>
+              {metFromPhotos.length ? (
+                <View style={styles.metList} accessibilityLabel={`사진으로 확정한 생물 ${metFromPhotos.length}개`}>
+                  {metFromPhotos.map((m) => {
+                    const art = m.species?.art_key && isCritterKind(m.species.art_key) ? m.species.art_key : null;
+                    return (
+                      <View key={m.observationId} style={styles.metRow}>
+                        <View style={styles.metThumb}>
+                          {art ? <Critter kind={art} width={44} height={28} /> : <Image source={{ uri: m.photoUri }} style={{ width: "100%", height: "100%" }} contentFit="cover" />}
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Txt size={14} weight="bold">
+                            {m.species?.common_name_ko ?? "이름 모를 친구"}
+                          </Txt>
+                          {m.species?.scientific_name ? (
+                            <Txt size={12} color={colors.ink2} style={{ fontStyle: "italic" }}>
+                              {m.species.scientific_name}
+                            </Txt>
+                          ) : null}
+                        </View>
+                        <CheckIcon size={16} color={colors.oceanBlue} />
+                      </View>
+                    );
+                  })}
+                  <Txt size={12} color={colors.ink2}>
+                    저장하면 이 로그에 함께 기록돼요
+                  </Txt>
+                </View>
+              ) : null}
               <Pressable accessibilityRole="button" onPress={() => router.push("/discover/pick")} style={styles.addSpecies}>
                 <View style={styles.addIcon}>
                   <CameraIcon color={colors.oceanBlue} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Txt size={14} weight="bold">
-                    사진으로 생물 추가
+                    {metFromPhotos.length ? "사진으로 생물 더 추가" : "사진으로 생물 추가"}
                   </Txt>
                   <Txt size={12} color={colors.ink2}>
                     확정한 생물은 그림일기 스티커로도 쓸 수 있어요
@@ -481,6 +526,9 @@ const styles = StyleSheet.create({
   dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.ghostLine },
   dotOn: { backgroundColor: colors.oceanBlue, borderColor: colors.oceanBlue },
   addSpecies: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.line, backgroundColor: colors.white },
+  metList: { gap: 8, marginBottom: 10 },
+  metRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.sky, borderWidth: 1.5, borderColor: colors.oceanBlue },
+  metThumb: { width: 48, height: 40, borderRadius: 8, backgroundColor: colors.white, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   addIcon: { width: 40, height: 40, borderRadius: 8, backgroundColor: colors.ghostBg, alignItems: "center", justifyContent: "center" },
   footer: {
     position: "absolute",

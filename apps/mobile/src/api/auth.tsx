@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase, supabaseEnabled } from "../lib/supabase";
 import { DEV_AUTH_TOKEN, configureApiAuth } from "./client";
 import { discoverStore } from "../features/discover/discoverStore";
@@ -27,6 +29,10 @@ type AuthState = {
   /** Stable id of the signed-in account ("dev" for the local development token). */
   userId: string | null;
   usingDevToken: boolean;
+  /** 회원가입 없이 둘러보기: browsing without an account (never true while signed in). */
+  guest: boolean;
+  /** Enter guest browsing from the login screen. Cleared again by any sign-in or sign-out. */
+  startGuest: () => void;
   /** True when this account has a Sign in with Apple identity (tokens must be revoked on delete). */
   hasAppleIdentity: boolean;
   sendCode: (email: string) => Promise<void>;
@@ -40,6 +46,9 @@ type AuthState = {
 };
 
 const AuthContext = createContext<AuthState | null>(null);
+
+/** Device flag so a guest who closes the app comes back to browsing, not the login screen. */
+const GUEST_KEY = "mola:guest.v1";
 
 /** user_metadata key. Not "nickname": providers such as Kakao may already write that one. */
 const NICKNAME_KEY = "mola_nickname";
@@ -59,6 +68,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(supabaseEnabled);
   const usingDevToken = !supabaseEnabled && !!DEV_AUTH_TOKEN;
+  const queryClient = useQueryClient();
+  const [guestFlag, setGuestFlag] = useState(false);
+  const [guestLoaded, setGuestLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void AsyncStorage.getItem(GUEST_KEY)
+      .then((v) => active && setGuestFlag(v === "1"))
+      .catch(() => undefined)
+      .finally(() => active && setGuestLoaded(true));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const setGuest = (on: boolean) => {
+    setGuestFlag(on);
+    void (on ? AsyncStorage.setItem(GUEST_KEY, "1") : AsyncStorage.removeItem(GUEST_KEY)).catch(() => undefined);
+  };
+
+  // A real account replaces guest browsing for good.
+  useEffect(() => {
+    if (session && guestFlag) setGuest(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, guestFlag]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -87,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      loading,
+      loading: loading || !guestLoaded,
       signedIn: !!session || usingDevToken,
       email: session?.user.email ?? null,
       nickname: savedNickname(session),
@@ -96,6 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileReady: usingDevToken || (!!session && !!savedNickname(session)),
       userId: session?.user.id ?? (usingDevToken ? "dev" : null),
       usingDevToken,
+      guest: guestFlag && !session && !usingDevToken,
+      startGuest: () => setGuest(true),
       hasAppleIdentity:
         !!session?.user.identities?.some((identity) => identity.provider === "apple")
         || !!(session?.user.app_metadata?.providers as string[] | undefined)?.includes("apple"),
@@ -136,16 +172,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signOut() {
         if (supabase) await supabase.auth.signOut();
         discoverStore.reset(true);
+        setGuest(false);
         setSession(null);
       },
     }),
-    [loading, session, usingDevToken],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loading, guestLoaded, guestFlag, session, usingDevToken],
   );
 
   // Bring back an interrupted 발견 session for this account.
   useEffect(() => {
     if (value.userId) void discoverStore.hydrate(value.userId);
   }, [value.userId]);
+
+  // Account data read as empty while browsing as a guest (see accountGet in queries.ts):
+  // refetch everything whenever the account changes, e.g. right after a guest signs up.
+  const prevUser = useRef(value.userId);
+  useEffect(() => {
+    if (prevUser.current === value.userId) return;
+    prevUser.current = value.userId;
+    void queryClient.invalidateQueries();
+  }, [value.userId, queryClient]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

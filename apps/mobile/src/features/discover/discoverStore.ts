@@ -4,7 +4,7 @@ import type { ApiSpecies } from "../../api/types";
 import type { Candidate, PickedPhoto, SaveResult } from "../../api/discover";
 import { localDate } from "../../api/discover";
 import type { DiveLog } from "../log/logStore";
-import { forgetKeptPhotos } from "./photoKeep";
+import { forgetKeptPhotos, forgetPhoto } from "./photoKeep";
 
 /**
  * Shared state for the 발견 flow (select → analyzing → result → collected), one photo at a time.
@@ -21,6 +21,12 @@ export type PhotoWork = {
   candidates?: Candidate[];
   saved?: SaveResult & { species: ApiSpecies | null };
   skipped?: boolean;
+  /** This photo's choice on its result slide: index into `candidates`, or a species found by name. */
+  picked?: number;
+  manual?: ApiSpecies | null;
+  /** Timing for the admin log (ms since epoch): first time the diver saw this photo's slide, and when its result showed. */
+  seenAt?: number;
+  shownAt?: number;
 };
 
 /** Per shooting date: the dive log the diver picked, or null for "don't link". */
@@ -55,7 +61,9 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function persist() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const done = state.photos.length === 0;
+    // Only a started 친구 찾기 run is kept for resuming. Photos that were just picked (never
+    // analysed) leave no record: next time the diver starts from an empty picker.
+    const done = state.photos.length === 0 || Object.keys(state.work).length === 0;
     const write = done ? AsyncStorage.removeItem(STORAGE_KEY) : AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     void write.catch(() => undefined);
   }, 300);
@@ -81,7 +89,7 @@ export const discoverStore = {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       const saved = raw ? (JSON.parse(raw) as DiscoverState) : null;
-      if (saved && saved.owner === owner && Array.isArray(saved.photos)) {
+      if (saved && saved.owner === owner && Array.isArray(saved.photos) && saved.work && Object.keys(saved.work).length > 0) {
         state = { ...initial, ...saved, manual: null, pickedCandidate: 0 };
       } else {
         state = { ...initial, owner };
@@ -98,6 +106,28 @@ export const discoverStore = {
     if (clearOwner) hydratedFor = null;
     forgetKeptPhotos();
     emit();
+  },
+  /** Take a photo out of the picker (e.g. not a diving photo). Only photos not yet in a run. */
+  removePhoto(id: string) {
+    if (state.work[id]) return;
+    const photo = state.photos.find((p) => p.id === id);
+    if (photo) forgetPhoto(photo.uri);
+    discoverStore.set({ photos: state.photos.filter((p) => p.id !== id), selected: state.selected.filter((x) => x !== id) });
+  },
+  /**
+   * Leaving the picker without running 바닷속 친구 찾기: drop the photos that were never analysed.
+   * With no run at all the whole session goes; a started run keeps only its own photos.
+   */
+  discardUnstarted() {
+    const started = new Set(Object.keys(state.work));
+    if (started.size === 0) {
+      if (state.photos.length) discoverStore.reset();
+      return;
+    }
+    const drop = state.photos.filter((p) => !started.has(p.id));
+    if (!drop.length) return;
+    drop.forEach((p) => forgetPhoto(p.uri));
+    discoverStore.set({ photos: state.photos.filter((p) => started.has(p.id)), selected: state.selected.filter((x) => started.has(x)) });
   },
   toggle(id: string) {
     const i = state.selected.indexOf(id);
@@ -182,4 +212,32 @@ export function matchLog(photo: PickedPhoto | undefined, logs: DiveLog[] | undef
     }
   }
   return { log: best ?? sameDay[0], sameDay, guessed: !best || bestScore > 0 };
+}
+
+/**
+ * Species the diver confirmed from photos in this app session, newest last. The new-log form
+ * shows the ones confirmed while it was open (between "만난 생물" and "사진으로 생물 추가"), so
+ * returning from the photo flow visibly lists 환도상어 instead of looking like nothing happened,
+ * and links those observations to the log once it is saved. Memory only: the form lives briefly.
+ */
+export type RecentSave = { observationId: string; species: ApiSpecies | null; photoUri: string; at: number };
+let recent: RecentSave[] = [];
+const recentListeners = new Set<() => void>();
+
+export const recentSaves = {
+  add(item: RecentSave) {
+    recent = [...recent.filter((r) => r.observationId !== item.observationId), item].slice(-50);
+    recentListeners.forEach((l) => l());
+  },
+  get: () => recent,
+  subscribe(l: () => void) {
+    recentListeners.add(l);
+    return () => recentListeners.delete(l);
+  },
+};
+
+/** Photo-confirmed species saved at or after `since` (ms). */
+export function useRecentSaves(since: number): RecentSave[] {
+  const all = useSyncExternalStore(recentSaves.subscribe, recentSaves.get, recentSaves.get);
+  return all.filter((r) => r.at >= since);
 }

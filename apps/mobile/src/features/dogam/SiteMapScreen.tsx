@@ -3,7 +3,7 @@ import { FlatList, Platform, Pressable, StyleSheet, TextInput, View } from "reac
 import MapView, { Marker, PROVIDER_DEFAULT, UrlTile, type Region } from "react-native-maps";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useScrollToTop } from "expo-router";
 import { CloseIcon, SearchIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
 import { SITES, type SiteEntry } from "../../data/sites";
@@ -28,6 +28,9 @@ export function SiteMapScreen({ mapBookTab }: Props = {}) {
   const router = useRouter();
   const mapRef = useRef<MapView>(null);
   const [sat, setSat] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- RN's list ref types don't match useScrollToTop's
+  const listRef = useRef<any>(null);
+  useScrollToTop(listRef);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -175,6 +178,7 @@ export function SiteMapScreen({ mapBookTab }: Props = {}) {
             다이빙 명소 {listed.length}
           </Txt>
           <FlatList
+            ref={listRef}
             data={listed}
             keyExtractor={(s) => s.no}
             contentContainerStyle={{ paddingBottom: 16 }}

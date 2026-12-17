@@ -18,7 +18,11 @@ const formatDate = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso : `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
 };
 
-export function DiaryWriteScreen({ logId }: { logId: string }) {
+/**
+ * Diary text step. `editOnly` = opened from 꾸미기 "글 고치기": only the text is saved and we pop back to
+ * the decorate screen that is still mounted underneath, so stickers/brush strokes are kept.
+ */
+export function DiaryWriteScreen({ logId, editOnly = false }: { logId: string; editOnly?: boolean }) {
   const { data: log, isLoading, error, refetch } = useDiveLog(logId);
   if (!log) {
     return (
@@ -27,10 +31,10 @@ export function DiaryWriteScreen({ logId }: { logId: string }) {
       </SafeAreaView>
     );
   }
-  return <DiaryWriteInner key={log.id} log={log} />;
+  return <DiaryWriteInner key={log.id} log={log} editOnly={editOnly} />;
 }
 
-function DiaryWriteInner({ log }: { log: DiveLog }) {
+function DiaryWriteInner({ log, editOnly }: { log: DiveLog; editOnly: boolean }) {
   const logId = log.id;
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -43,6 +47,18 @@ function DiaryWriteInner({ log }: { log: DiveLog }) {
 
   const finish = (withText: boolean) => {
     if (update.isPending) return;
+    if (editOnly) {
+      update.mutate(
+        { id: logId, patch: { diary_text: text } },
+        {
+          onSuccess: () => {
+            if (router.canGoBack()) router.back();
+            else router.replace({ pathname: "/diary/[logId]/decorate", params: { logId } });
+          },
+        },
+      );
+      return;
+    }
     update.mutate(
       { id: logId, patch: withText ? { diary_text: text, is_draft: true } : { is_draft: false } },
       {
@@ -57,27 +73,33 @@ function DiaryWriteInner({ log }: { log: DiveLog }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="로그로 돌아가기" onPress={() => router.back()} style={styles.hit}>
+        <Pressable accessibilityRole="button" accessibilityLabel={editOnly ? "고치지 않고 돌아가기" : "로그로 돌아가기"} onPress={() => router.back()} style={styles.hit}>
           <ChevronLeft />
         </Pressable>
         <View style={{ alignItems: "center" }}>
           <Txt accessibilityRole="header" size={16} weight="black">
-            그림일기 쓰기
+            {editOnly ? "글 고치기" : "그림일기 쓰기"}
           </Txt>
           <Txt size={11} color={colors.ink2}>
-            {`${log.kind === "scuba" ? `다이브 ${log.label}` : log.label} 저장됨`}
+            {editOnly ? "꾸민 그림은 그대로 남아요" : `${log.kind === "scuba" ? `다이브 ${log.label}` : log.label} 저장됨`}
           </Txt>
         </View>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate("/log")} style={[styles.hit, { width: 64, alignItems: "flex-end" }]}>
-          <Txt size={14} weight="medium" color={colors.ink2}>
-            나중에
-          </Txt>
-        </Pressable>
+        {editOnly ? (
+          <View style={[styles.hit, { width: 64 }]} />
+        ) : (
+          <Pressable accessibilityRole="button" onPress={() => router.navigate("/log")} style={[styles.hit, { width: 64, alignItems: "flex-end" }]}>
+            <Txt size={14} weight="medium" color={colors.ink2}>
+              나중에
+            </Txt>
+          </Pressable>
+        )}
       </View>
-      <View style={styles.progress}>
-        <View style={[styles.bar, { backgroundColor: colors.oceanBlue }]} />
-        <View style={[styles.bar, { backgroundColor: colors.oceanBlue }]} />
-      </View>
+      {editOnly ? null : (
+        <View style={styles.progress}>
+          <View style={[styles.bar, { backgroundColor: colors.oceanBlue }]} />
+          <View style={[styles.bar, { backgroundColor: colors.oceanBlue }]} />
+        </View>
+      )}
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 100 + insets.bottom }]} keyboardShouldPersistTaps="handled">
@@ -136,22 +158,24 @@ function DiaryWriteInner({ log }: { log: DiveLog }) {
             {errorMessage(update.error)}
           </Txt>
         ) : null}
-        <Pressable accessibilityRole="button" onPress={() => finish(false)} style={styles.secondary}>
-          <Txt size={14} weight="bold">
-            글 없이 저장
-          </Txt>
-        </Pressable>
+        {editOnly ? null : (
+          <Pressable accessibilityRole="button" onPress={() => finish(false)} style={styles.secondary}>
+            <Txt size={14} weight="bold">
+              글 없이 저장
+            </Txt>
+          </Pressable>
+        )}
         <Pressable
           accessibilityRole="button"
           onPress={() => finish(true)}
-          style={[styles.primary, !text.trim() && { opacity: 0.5 }]}
-          disabled={!text.trim()}
-          accessibilityState={{ disabled: !text.trim() }}
+          style={[styles.primary, !editOnly && !text.trim() && { opacity: 0.5 }]}
+          disabled={!editOnly && !text.trim()}
+          accessibilityState={{ disabled: !editOnly && !text.trim() }}
         >
           <Txt size={15} weight="black" color={colors.white}>
-            {update.isPending ? "저장 중…" : "그림일기 만들기"}
+            {update.isPending ? "저장 중…" : editOnly ? "고치기 완료" : "그림일기 만들기"}
           </Txt>
-          <ChevronRight color={colors.white} />
+          {editOnly ? null : <ChevronRight color={colors.white} />}
         </Pressable>
       </View>
     </SafeAreaView>

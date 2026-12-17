@@ -61,7 +61,7 @@ function TabIcon({ tab, color }: { tab: TabKey; color: string }) {
 }
 
 /** Flat four-tab bar. Selected tab = ocean-blue icon + label; all tabs identical. */
-export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
+export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const activeName = state.routes[state.index]?.name;
   // 발견 is a full-screen capture task with its own bottom sheet — hide the bar there.
   if (activeName === "discover") return null;
@@ -87,7 +87,10 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           const focused = i === state.index;
           const fg = focused ? colors.oceanBlue : colors.ink3;
           const onPress = () => {
-            if (!focused) {
+            // Same event the stock tab bar sends: screens using useScrollToTop jump back to the top
+            // when their already-selected tab is tapped again.
+            const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            if (!focused && !event.defaultPrevented) {
               void Haptics.selectionAsync().catch(() => undefined);
               navigateToTab(route.key);
             }
