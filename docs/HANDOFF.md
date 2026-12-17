@@ -33,10 +33,9 @@
 
 ## 4. 빌드/배포 주의 (중요)
 - **Windows라 iOS 로컬 빌드 불가** → **EAS 클라우드 빌드만** (`eas build -p ios --profile development`). 모든 expo/eas 명령은 `apps/mobile`에서.
-- **OTA 없음** (expo-updates 미설치) → JS 변경도 새 빌드 또는 Metro 연결 없이는 기존 앱에 반영 안 됨. 개발 루프 = dev 빌드 1회 + `npx expo start --dev-client`(Fast Refresh).
+- **OTA 있음 (2026-12-17, iOS 빌드 5부터)**: expo-updates + EAS Update. JS만 바뀐 수정은 `npm run update:prod -- "메시지"`로 심사 없이 배포(그냥 `eas update` 금지, 로컬 .env가 섞임). 네이티브 변경은 app.json `version`을 올리고 새 빌드. 개발 루프 = dev 빌드 1회 + `npx expo start --dev-client`(Fast Refresh).
 - **네이티브 추가/변경 시에만** dev 빌드 재생성. JS만 바뀌면 재빌드 불필요.
 - Android Google Maps 키 = **제한 키(package com.molalog.app + SHA-1 + Maps SDK for Android) + env**. iOS는 Apple 지도 베이스라 키 불필요.
-- (선택) TestFlight에 JS를 빌드 없이 밀고 싶으면 **expo-updates 세팅** 후 `eas update`.
 
 ## 5. 소스 오브 트루스 (이게 핸드오프의 핵심)
 - **코드 = git 레포**. 반드시 **커밋+푸시**해서 새 환경이 받게 할 것.

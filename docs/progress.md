@@ -6,6 +6,15 @@
 
 ## 현재 단계
 
+### 2026-12-17 · EAS Update(OTA) 도입 + iOS 빌드 5 (Claude 세션)
+
+- **결정(사용자)**: 빌드 4는 심사에 내지 않고, 로그인 버튼 폭 수정(`app/login.tsx`) + expo-updates를 넣은 **빌드 5(1.0.0)**로 심사.
+- `expo-updates ~58.0.24` 추가(package.json, 로컬 `npm install` 필요). `app.json`: `runtimeVersion {policy: appVersion}`, `updates.url = u.expo.dev/<projectId>`, `checkAutomatically ON_LOAD`, `fallbackToCacheTimeout 0`(앱은 바로 뜨고, 새 업데이트는 받아 두었다가 다음 실행 때 적용). `ios.buildNumber` 4→5.
+- `eas.json` 빌드 프로필마다 채널: development / preview / production.
+- **OTA 보내기**: `npm run update:prod -- "메시지"` (`scripts/publish-update.mjs`). 로컬 `.env`·`.env.local`을 끄고(EXPO_NO_DOTENV=1) expo.dev production 환경변수만 씀. **그냥 `eas update`를 치면 안 됨**: 로컬 `.env`의 `EXPO_PUBLIC_DEV_AUTH_TOKEN`·LAN API 주소가 번들에 들어갈 수 있음.
+- **규칙**: JS·이미지·데이터만 바뀐 수정 = OTA 가능. 네이티브 변경(새 네이티브 패키지, app.json 플러그인/권한)은 `version`을 올려(예: 1.0.1) 새 스토어 빌드. runtimeVersion = 앱 버전이라 버전을 안 올리고 네이티브를 바꾼 뒤 OTA를 보내면 기존 앱이 깨질 수 있음.
+- 확인: 설정 파일만 바꿈. **실기기 미확인**(빌드 5에서 첫 OTA 수신).
+
 ### 2026-12-17 · 로그 작성 "현재 위치로 채우기" (위치는 기기 안에서만) (Claude 세션)
 
 - **결정(사용자)**: GPS 좌표는 저장하지 않고, 폰 안에서만 위치를 써서 가까운 포인트 이름을 채운다. 서버(`dive_log_schemas.py`의 좌표 키 거부)·App Store 개인정보 라벨은 그대로(기기 안에서만 처리 = Apple 기준 "수집" 아님).

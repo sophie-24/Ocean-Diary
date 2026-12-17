@@ -13,7 +13,9 @@
     "test:import": "node --test --experimental-strip-types --no-warnings src/features/log/import/importDives.test.ts",
     "test:home": "node --test --experimental-strip-types --no-warnings src/features/home/todayFriend.test.ts",
     "test:places": "node --test --experimental-strip-types --no-warnings src/data/placeSearch.test.ts",
-    "test:nearby": "node --test --experimental-strip-types --no-warnings src/features/log/nearby.test.ts"
+    "test:nearby": "node --test --experimental-strip-types --no-warnings src/features/log/nearby.test.ts",
+    "update:prod": "node scripts/publish-update.mjs production",
+    "update:preview": "node scripts/publish-update.mjs preview"
   },
   "dependencies": {
     "@expo-google-fonts/gaegu": "^0.4.1",
@@ -44,6 +46,7 @@
     "expo-splash-screen": "~58.0.13",
     "expo-status-bar": "~58.0.4",
     "expo-store-review": "~58.0.3",
+    "expo-updates": "~58.0.24",
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.0.8",
     "hermes-parser": "^0.36.1",

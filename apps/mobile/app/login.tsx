@@ -107,12 +107,15 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.buttons}>
+          {/* Social buttons sit in a narrower column, about as wide as the headline's
+              first line, so they don't stretch edge to edge. */}
+          <View style={styles.socialColumn}>
           {/* Apple requires its own button component; keep it at least as prominent as the others. */}
           {appleAvailable ? (
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
               buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-              cornerRadius={16}
+              cornerRadius={12}
               onPress={signInApple}
               style={[styles.appleButton, oauthBusy && { opacity: 0.6 }]}
             />
@@ -149,6 +152,7 @@ export default function LoginScreen() {
               {oauthBusy === "google" ? "Google로 이동 중…" : "Google로 계속하기"}
             </Txt>
           </Pressable>
+          </View>
 
           <Pressable
             accessibilityRole="button"
@@ -160,7 +164,7 @@ export default function LoginScreen() {
             </Txt>
           </Pressable>
           {emailOpen ? (
-            <View style={{ gap: 8 }}>
+            <View style={[styles.socialColumn, { gap: 8 }]}>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
@@ -237,9 +241,11 @@ const styles = StyleSheet.create({
   hero: { alignItems: "center" },
   logo: { width: 120, height: 120, borderRadius: 12 },
   buttons: { gap: 12 },
-  logoSlot: { position: "absolute", left: 20, height: 54, justifyContent: "center" },
-  appleButton: { height: 54, width: "100%" },
-  social: { height: 54, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  // ~ width of "바다에서 만난 친구들을" at 28pt black. Apple HIG minimum is 140x30pt.
+  socialColumn: { width: "100%", maxWidth: 280, alignSelf: "center", gap: 12 },
+  logoSlot: { position: "absolute", left: 18, height: 50, justifyContent: "center" },
+  appleButton: { height: 50, width: "100%" },
+  social: { height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   kakao: { backgroundColor: "#FEE500" },
   google: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.line },
   input: { height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14, fontSize: 15 },
