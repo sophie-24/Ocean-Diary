@@ -93,6 +93,13 @@ export default function PrivacyPage() {
                 <td className="py-2">미국</td>
               </tr>
               <tr className="border-b">
+                <td className="py-2 pr-3">OpenStreetMap Foundation (Nominatim)</td>
+                <td className="py-2 pr-3">
+                  지도 장소 검색: 탐험 지도에서 ‘지도에서 찾기’로 검색한 검색어 (위치·계정 정보는 보내지 않음)
+                </td>
+                <td className="py-2">영국 (OSMF 서버)</td>
+              </tr>
+              <tr className="border-b">
                 <td className="py-2 pr-3">Apple / Google / Kakao</td>
                 <td className="py-2 pr-3">소셜 로그인 인증</td>
                 <td className="py-2">각 사 처리방침에 따름</td>

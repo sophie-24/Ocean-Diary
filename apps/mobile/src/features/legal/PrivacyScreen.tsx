@@ -90,6 +90,7 @@ export function PrivacyScreen() {
           <Bullet>Cloudflare R2 (사진 저장): 이용자가 업로드한 사진</Bullet>
           <Bullet>Apple·Google·카카오 (로그인): 인증 정보</Bullet>
           <Bullet>OpenAI (AI 생물 식별, 미국): 식별을 요청한 사진. 저장 옵션을 끄고 전송하며, 사업자 정책에 따라 남용 방지 목적으로 일정 기간 보관될 수 있음</Bullet>
+          <Bullet>OpenStreetMap Foundation (Nominatim 지도 장소 검색, 영국): 탐험 지도에서 &apos;지도에서 찾기&apos;로 검색한 검색어. 위치·계정 정보는 보내지 않음</Bullet>
         </Section>
 
         <Section title="5. 이용자 권리">
