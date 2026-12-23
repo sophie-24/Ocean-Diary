@@ -81,7 +81,12 @@ export function DiscoverCollectedScreen() {
   };
   const art = sp?.art_key && isCritterKind(sp.art_key) ? sp.art_key : null;
   // Several photos in one run: show every friend recorded this time as slides, not only the last.
-  const savedAll = selected.map((id) => work[id]?.saved).filter((x): x is NonNullable<typeof x> => !!x);
+  // A photo with several animals adds each recorded friend (saved + extra).
+  const savedPhotos = selected.filter((id) => work[id]?.saved).length;
+  const savedAll = selected.flatMap((id) => {
+    const w = work[id];
+    return w?.saved ? [w.saved, ...(w.extra ?? [])] : [];
+  });
   const multi = savedAll.length > 1;
   const newCount = savedAll.filter((x) => x.species_summary?.is_new_species_for_user).length;
   const next = () => {
@@ -117,7 +122,9 @@ export function DiscoverCollectedScreen() {
         <>
           <Animated.View entering={FadeIn.duration(400)} style={styles.headline}>
             <Txt accessibilityRole="header" size={22} weight="black" align="center">
-              {`사진 ${savedAll.length}장으로 친구를 기록했어요!`}
+              {savedAll.length > savedPhotos
+                ? `사진 ${savedPhotos}장에서 친구 ${savedAll.length}종을 기록했어요!`
+                : `사진 ${savedAll.length}장으로 친구를 기록했어요!`}
             </Txt>
             <Txt size={14} color={colors.ink2} align="center">
               {newCount ? `그중 ${newCount}마리는 도감에 처음 들어왔어요` : "옆으로 넘겨 이번에 만난 친구들을 확인해 보세요"}

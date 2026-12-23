@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { getClientConfig, identify, uploadPhoto } from "../../api/discover";
+import { getClientConfig, identify, organismsOf, uploadPhoto } from "../../api/discover";
 import { discoverStore } from "./discoverStore";
 
 /**
@@ -32,7 +32,7 @@ export function runPhoto(id: string, qc: QueryClient): Promise<void> {
     }
     if (stop()) return;
     const job = await identify(mediaId, w.identifyKey, stop);
-    if (same()) discoverStore.patchWork(id, { jobId: job.job_id, candidates: job.candidates });
+    if (same()) discoverStore.patchWork(id, { jobId: job.job_id, candidates: job.candidates, organisms: organismsOf(job) });
   })().finally(() => inflight.delete(id));
   inflight.set(id, run);
   return run;

@@ -17,6 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -145,6 +146,44 @@ class IdentificationJob(Base):
     candidates: Mapped[list["IdentificationCandidate"]] = relationship(
         back_populates="job", cascade="all, delete-orphan", order_by="IdentificationCandidate.rank"
     )
+    detections: Mapped[list["IdentificationDetection"]] = relationship(
+        back_populates="job", cascade="all, delete-orphan", order_by="IdentificationDetection.position"
+    )
+
+
+class IdentificationDetection(Base):
+    """One organism (or school of one kind) found in a photo. Candidates hang off it by rank.
+
+    Jobs from before multi-organism identification have no detections; their candidates have
+    detection_id NULL and are read as a single organism.
+    """
+
+    __tablename__ = "identification_detections"
+    __table_args__ = (
+        CheckConstraint("position BETWEEN 1 AND 12", name="ck_identification_detections_position"),
+        CheckConstraint("count >= 1", name="ck_identification_detections_count"),
+        UniqueConstraint("job_id", "position", name="uq_identification_detections_job_position"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    job_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("identification_jobs.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    # Box on a 0-1000 scale of the upright photo; all NULL when the model gave none.
+    box_ymin: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    box_xmin: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    box_ymax: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    box_xmax: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    group_label: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    count: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=1)
+    job: Mapped[IdentificationJob] = relationship(back_populates="detections")
+    candidates: Mapped[list["IdentificationCandidate"]] = relationship(
+        back_populates="detection", order_by="IdentificationCandidate.rank"
+    )
 
 
 class IdentificationCandidate(Base):
@@ -155,7 +194,21 @@ class IdentificationCandidate(Base):
             "confidence_band IN ('high', 'medium', 'low')",
             name="ck_identification_candidates_confidence",
         ),
-        UniqueConstraint("job_id", "rank", name="uq_identification_candidates_job_rank"),
+        # Rank is per organism: unique per detection, and per job for old single-organism rows.
+        Index(
+            "uq_identification_candidates_job_rank",
+            "job_id",
+            "rank",
+            unique=True,
+            postgresql_where=text("detection_id IS NULL"),
+        ),
+        Index(
+            "uq_identification_candidates_detection_rank",
+            "detection_id",
+            "rank",
+            unique=True,
+            postgresql_where=text("detection_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -168,11 +221,18 @@ class IdentificationCandidate(Base):
     species_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("species.id", ondelete="SET NULL"), nullable=True
     )
+    detection_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("identification_detections.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     rank: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
     confidence_band: Mapped[str] = mapped_column(String(20), nullable=False)
     label_raw: Mapped[str | None] = mapped_column(String(200), nullable=True)
     job: Mapped[IdentificationJob] = relationship(back_populates="candidates")
+    detection: Mapped["IdentificationDetection | None"] = relationship(back_populates="candidates")
     species: Mapped[Species | None] = relationship()
 
 

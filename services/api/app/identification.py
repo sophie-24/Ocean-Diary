@@ -15,8 +15,9 @@ from app.identification_schemas import (
     IdentificationCandidateResponse,
     IdentificationJobCreateRequest,
     IdentificationJobResponse,
+    IdentificationOrganismResponse,
 )
-from app.models import IdentificationCandidate, IdentificationJob, MediaAsset, Species
+from app.models import IdentificationCandidate, IdentificationDetection, IdentificationJob, MediaAsset, Species
 from app.settings import EXTERNAL_AI_DISCLOSURE_VERSION, settings
 from app.schemas import SpeciesResponse
 from app.species import species_response
@@ -25,22 +26,45 @@ router = APIRouter(prefix="/v1/identification-jobs", tags=["identification"])
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
+def _candidate_responses(candidates: list[IdentificationCandidate]) -> list[IdentificationCandidateResponse]:
+    return [
+        IdentificationCandidateResponse(
+            rank=candidate.rank,
+            confidence_band=candidate.confidence_band,
+            species=SpeciesResponse.model_validate(species_response(candidate.species)),
+        )
+        for candidate in sorted(candidates, key=lambda c: c.rank)
+        if candidate.species is not None and candidate.species.is_active
+    ]
+
+
 def _job_response(job: IdentificationJob) -> IdentificationJobResponse:
-    candidates = []
-    for candidate in job.candidates:
-        if candidate.species is None or not candidate.species.is_active:
+    organisms: list[IdentificationOrganismResponse] = []
+    for detection in job.detections:
+        box = [detection.box_ymin, detection.box_xmin, detection.box_ymax, detection.box_xmax]
+        candidates = _candidate_responses(detection.candidates)
+        if not candidates and not detection.group_label:
             continue
-        candidates.append(
-            IdentificationCandidateResponse(
-                rank=candidate.rank,
-                confidence_band=candidate.confidence_band,
-                species=SpeciesResponse.model_validate(species_response(candidate.species)),
+        organisms.append(
+            IdentificationOrganismResponse(
+                position=detection.position,
+                box=box if all(v is not None for v in box) else None,
+                group_label=detection.group_label,
+                count=detection.count,
+                candidates=candidates,
             )
         )
+    if not job.detections:
+        # Jobs from before multi-organism identification: all candidates are one organism.
+        legacy = _candidate_responses([c for c in job.candidates if c.detection_id is None])
+        if legacy:
+            organisms.append(IdentificationOrganismResponse(position=1, candidates=legacy))
+    first_with_candidates = next((o for o in organisms if o.candidates), None)
     return IdentificationJobResponse(
         job_id=job.id,
         status=job.status,
-        candidates=candidates,
+        candidates=first_with_candidates.candidates if first_with_candidates else [],
+        organisms=organisms,
         error_code=job.error_code,
     )
 
@@ -51,7 +75,11 @@ def _load_job(session: Session, job_id: UUID, user_id: UUID) -> IdentificationJo
         .options(
             selectinload(IdentificationJob.candidates)
             .joinedload(IdentificationCandidate.species)
-            .joinedload(Species.artwork)
+            .joinedload(Species.artwork),
+            selectinload(IdentificationJob.detections)
+            .selectinload(IdentificationDetection.candidates)
+            .joinedload(IdentificationCandidate.species)
+            .joinedload(Species.artwork),
         )
         .where(IdentificationJob.id == job_id, IdentificationJob.user_id == user_id)
     )

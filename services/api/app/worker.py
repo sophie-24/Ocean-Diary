@@ -5,7 +5,7 @@ import os
 import threading
 import time
 from datetime import datetime, timedelta, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException
@@ -27,6 +27,7 @@ from app.identification_providers import (
 from app.models import (
     AccountDeletionTombstone,
     IdentificationCandidate,
+    IdentificationDetection,
     IdentificationJob,
     MediaAsset,
     Observation,
@@ -377,26 +378,42 @@ def run_one_job() -> bool:
         if job is None or job.status != "running":
             return True
         if final_status == "succeeded" and predictions:
+            slugs = {c.slug for organism in predictions for c in organism.candidates}
             species_by_slug = {
                 row.slug: row
-                for row in session.scalars(
-                    select(Species).where(Species.slug.in_([item.slug for item in predictions]))
+                for row in session.scalars(select(Species).where(Species.slug.in_(slugs)))
+            } if slugs else {}
+            for position, organism in enumerate(predictions, start=1):
+                box = organism.box or (None, None, None, None)
+                detection = IdentificationDetection(
+                    id=uuid4(),
+                    job_id=job.id,
+                    position=position,
+                    box_ymin=box[0],
+                    box_xmin=box[1],
+                    box_ymax=box[2],
+                    box_xmax=box[3],
+                    group_label=organism.group_ko,
+                    count=organism.count,
                 )
-            }
-            for rank, prediction in enumerate(predictions, start=1):
-                species = species_by_slug.get(prediction.slug)
-                if species is None:
-                    continue
-                session.add(
-                    IdentificationCandidate(
-                        job_id=job.id,
-                        species_id=species.id,
-                        rank=rank,
-                        score=None,
-                        confidence_band=prediction.confidence_band,
-                        label_raw=prediction.slug,
+                session.add(detection)
+                rank = 0
+                for prediction in organism.candidates:
+                    species = species_by_slug.get(prediction.slug)
+                    if species is None:
+                        continue
+                    rank += 1
+                    session.add(
+                        IdentificationCandidate(
+                            job_id=job.id,
+                            detection_id=detection.id,
+                            species_id=species.id,
+                            rank=rank,
+                            score=None,
+                            confidence_band=prediction.confidence_band,
+                            label_raw=prediction.slug,
+                        )
                     )
-                )
         job.status = final_status
         job.error_code = error_code
         job.completed_at = datetime.now(timezone.utc)

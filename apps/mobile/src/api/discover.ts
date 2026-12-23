@@ -21,13 +21,33 @@ export type ClientConfig = {
 };
 
 export type Candidate = { rank: number; confidence_band: "high" | "medium" | "low"; species: ApiSpecies };
+/**
+ * One animal (or a school of one kind) the AI found in the photo, most prominent identifiable one
+ * first. `box` is [ymin, xmin, ymax, xmax] on a 0-1000 scale of the photo; `group_label` is a short
+ * Korean group name ("나비고기류") that still says what it probably is when no species matched.
+ */
+export type Organism = {
+  position: number;
+  box: [number, number, number, number] | null;
+  group_label: string | null;
+  count: number;
+  candidates: Candidate[];
+};
 export type IdentificationJob = {
   job_id: string;
   status: "queued" | "running" | "succeeded" | "failed";
+  /** The first organism's candidates (servers before multi-organism ID only send this). */
   candidates: Candidate[];
+  organisms?: Organism[];
   fallback_available: boolean;
   error_code: string | null;
 };
+
+/** Organisms of a finished job; an older server's single candidate list becomes one organism. */
+export function organismsOf(job: { candidates?: Candidate[]; organisms?: Organism[] }): Organism[] {
+  if (job.organisms?.length) return job.organisms;
+  return job.candidates?.length ? [{ position: 1, box: null, group_label: null, count: 1, candidates: job.candidates }] : [];
+}
 
 export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png"]);

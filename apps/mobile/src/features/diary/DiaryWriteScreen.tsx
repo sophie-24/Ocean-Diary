@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ChevronLeft, ChevronRight } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
+import { KeyboardAwareScrollView } from "../../components/ui/KeyboardAware";
 import { colors, fonts } from "../../theme/tokens";
 import type { DiveLog } from "../log/logStore";
 import { useDiveLog, useUpdateDiveLog } from "../../api/queries";
 import { errorMessage } from "../../api/client";
 import { StateView } from "../../components/ui/StateView";
+import { goToLogbook } from "../../lib/nav";
 
 export const DIARY_MAX = 500;
 const PROMPTS = ["처음 본 생물", "가장 기억나는 순간", "버디와 있었던 일", "다음엔 꼭"];
@@ -52,19 +54,19 @@ function DiaryWriteInner({ log, editOnly }: { log: DiveLog; editOnly: boolean })
         { id: logId, patch: { diary_text: text } },
         {
           onSuccess: () => {
-            if (router.canGoBack()) router.back();
-            else router.replace({ pathname: "/diary/[logId]/decorate", params: { logId } });
+            // Back to 꾸미기 (still mounted underneath, so stickers stay) and show the finished page.
+            router.dismissTo({ pathname: "/diary/[logId]/decorate", params: { logId, show: "done" } });
           },
         },
       );
       return;
     }
     update.mutate(
-      { id: logId, patch: withText ? { diary_text: text, is_draft: true } : { is_draft: false } },
+      { id: logId, patch: withText ? { diary_text: text, is_draft: false } : { is_draft: false } },
       {
         onSuccess: () => {
           if (withText) router.replace({ pathname: "/diary/[logId]/decorate", params: { logId } });
-          else router.replace({ pathname: "/log/[id]", params: { id: logId } });
+          else router.replace({ pathname: "/log/[id]", params: { id: logId, from: "saved" } });
         },
       },
     );
@@ -87,7 +89,7 @@ function DiaryWriteInner({ log, editOnly }: { log: DiveLog; editOnly: boolean })
         {editOnly ? (
           <View style={[styles.hit, { width: 64 }]} />
         ) : (
-          <Pressable accessibilityRole="button" onPress={() => router.navigate("/log")} style={[styles.hit, { width: 64, alignItems: "flex-end" }]}>
+          <Pressable accessibilityRole="button" onPress={() => goToLogbook(router)} style={[styles.hit, { width: 64, alignItems: "flex-end" }]}>
             <Txt size={14} weight="medium" color={colors.ink2}>
               나중에
             </Txt>
@@ -101,8 +103,7 @@ function DiaryWriteInner({ log, editOnly }: { log: DiveLog; editOnly: boolean })
         </View>
       )}
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 100 + insets.bottom }]} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: 100 + insets.bottom }]}>
           {log ? (
             <View style={styles.metaRow}>
               {[formatDate(log.date), `${log.region}, ${log.point}`, Array.isArray(log.details.weather) ? (log.details.weather as string[]).join(", ") : ""].filter(Boolean).map((m) => (
@@ -149,8 +150,7 @@ function DiaryWriteInner({ log, editOnly }: { log: DiveLog; editOnly: boolean })
             </View>
           </View>
 
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
 
       <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
         {update.isError ? (

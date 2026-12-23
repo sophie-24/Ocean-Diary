@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ApiSpecies } from "../../api/types";
-import type { Candidate, PickedPhoto, SaveResult } from "../../api/discover";
+import type { Candidate, Organism, PickedPhoto, SaveResult } from "../../api/discover";
 import { localDate } from "../../api/discover";
 import type { DiveLog } from "../log/logStore";
 import { forgetKeptPhotos, forgetPhoto } from "./photoKeep";
@@ -19,7 +19,15 @@ export type PhotoWork = {
   mediaId?: string;
   jobId?: string;
   candidates?: Candidate[];
-  saved?: SaveResult & { species: ApiSpecies | null };
+  /** Every animal the AI found in this photo (missing on sessions saved by an older app). */
+  organisms?: Organism[];
+  /** Index into `organisms` the diver is confirming now (several animals in one photo). */
+  org?: number;
+  /** Per organism index: what the diver decided ("skipped" = not recorded). */
+  orgDone?: Record<number, SavedFriend | "skipped">;
+  /** First friend recorded from this photo; `extra` holds the others when it had several. */
+  saved?: SavedFriend;
+  extra?: SavedFriend[];
   skipped?: boolean;
   /** This photo's choice on its result slide: index into `candidates`, or a species found by name. */
   picked?: number;
@@ -28,6 +36,8 @@ export type PhotoWork = {
   seenAt?: number;
   shownAt?: number;
 };
+
+export type SavedFriend = SaveResult & { species: ApiSpecies | null };
 
 /** Per shooting date: the dive log the diver picked, or null for "don't link". */
 export type LogChoice = Record<string, string | null>;

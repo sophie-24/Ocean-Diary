@@ -1,15 +1,16 @@
 import { useMemo, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import { CameraIcon, CheckIcon, ChevronRight, InfoIcon, PinIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
+import { KeyboardAwareScrollView } from "../../components/ui/KeyboardAware";
 import { colors } from "../../theme/tokens";
 import { ChipGroup, Field, KindToggle, MiniField, Section, Segmented } from "./formParts";
-import { nextLabel, type LogKind } from "./logStore";
+import { nextLabel, type DiveLog, type LogKind } from "./logStore";
 import { api, errorMessage } from "../../api/client";
-import { keys, newIdempotencyKey, useCreateDiveLog, useDiveLogs, useDiveSites } from "../../api/queries";
+import { keys, newIdempotencyKey, useCreateDiveLog, useDiveLogs, useDiveSites, useUpdateDiveLog } from "../../api/queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { Critter } from "../../components/Critter";
@@ -18,6 +19,7 @@ import { useRecentSaves } from "../discover/discoverStore";
 import { getPlaceIndex } from "../../data/places";
 import { SITE_COORDS } from "../../data/siteCoords";
 import { findNearby, formatKm, type NearbyPoint, type StampSite } from "./nearby";
+import { goToLogbook } from "../../lib/nav";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const today = () => {
@@ -50,38 +52,72 @@ type Chips = Record<string, string[]>;
 const pick = <T,>(src: Record<string, T>, keys: string[]) =>
   Object.fromEntries(keys.filter((k) => src[k] !== undefined && src[k] !== "").map((k) => [k, src[k]])) as Record<string, T>;
 
-export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind }) {
+/** details keys this form writes. When editing, other keys (dive-computer profile, import info…) are kept. */
+const FORM_DETAIL_KEYS = [
+  "when", "waterClarity", "memo", "weather", "buddy", "condition", "dayNight",
+  "bestDepth", "longest", "dives", "waterTemp", "vis", "weight", "eq", "discipline", "freePlace", "freeSafety",
+  "surfTemp", "interval", "timeIn", "barIn", "bottom", "avgDepth", "maxDepth", "timeOut", "barOut", "o2",
+  "safety", "weightType", "wave", "current", "tank", "gas", "suit", "suitAdd", "gear", "type",
+];
+const NUM_KEYS = ["bestDepth", "longest", "dives", "waterTemp", "vis", "weight", "eq", "surfTemp", "interval", "timeIn", "barIn", "bottom", "avgDepth", "maxDepth", "timeOut", "barOut", "o2"];
+const CHIP_KEYS = ["discipline", "freePlace", "freeSafety", "safety", "weightType", "wave", "current", "tank", "gas", "suit", "suitAdd", "gear", "type"];
+
+/** Reads a saved log back into the form's state shape (수정). */
+function fromLog(log: DiveLog) {
+  const d = log.details ?? {};
+  const str = (k: string) => (d[k] === undefined || d[k] === null || Array.isArray(d[k]) ? "" : String(d[k]));
+  const arr = (k: string) => (Array.isArray(d[k]) ? (d[k] as string[]) : d[k] ? [String(d[k])] : []);
+  return {
+    date: log.date.replace(/-/g, "."),
+    num: Object.fromEntries(NUM_KEYS.filter((k) => str(k)).map((k) => [k, str(k)])) as Record<string, string>,
+    chips: Object.fromEntries(CHIP_KEYS.filter((k) => arr(k).length).map((k) => [k, arr(k)])) as Chips,
+    weather: arr("weather"),
+    dayNight: (d.dayNight === "night" ? "night" : "day") as "day" | "night",
+    buddy: str("buddy"),
+    memo: str("memo"),
+    snorkel: { when: str("when") || "낮", vis: str("waterClarity") || "맑음" },
+    condition: typeof d.condition === "number" ? d.condition : 4,
+  };
+}
+
+export function LogFormScreen({ initialKind = "scuba", editLog }: { initialKind?: LogKind; editLog?: DiveLog }) {
+  const editing = !!editLog;
+  const initial = useMemo(() => (editLog ? fromLog(editLog) : null), [editLog]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: logData } = useDiveLogs();
   const { data: sites } = useDiveSites();
   const logs = useMemo(() => logData?.logs ?? [], [logData]);
   const create = useCreateDiveLog();
+  const update = useUpdateDiveLog();
+  const busy = create.isPending || update.isPending;
   const qc = useQueryClient();
   // Species confirmed from photos while this form is open ("사진으로 생물 추가" → 확정).
   const openedAt = useRef(Date.now());
   const metFromPhotos = useRecentSaves(openedAt.current);
   // One key per form: a retry after a lost response returns the same log instead of a duplicate.
   const saveKey = useRef(newIdempotencyKey("log"));
-  const [kind, setKind] = useState<LogKind>(initialKind);
-  const [date, setDate] = useState(today());
-  const [region, setRegion] = useState("");
-  const [point, setPoint] = useState("");
+  const [kind, setKind] = useState<LogKind>(editLog?.kind ?? initialKind);
+  const [date, setDate] = useState(initial?.date ?? today());
+  const [region, setRegion] = useState(editLog?.region ?? "");
+  const [point, setPoint] = useState(editLog?.point ?? "");
   const [pointFocus, setPointFocus] = useState(false);
   /** Famous site picked from the suggestions; saving stamps it in the 도감. */
-  const [site, setSite] = useState<{ id: string; name: string } | null>(null);
+  const [site, setSite] = useState<{ id: string; name: string } | null>(
+    editLog?.siteId ? { id: editLog.siteId, name: editLog.point } : null,
+  );
   // "현재 위치로": nearby point names from one GPS fix. The fix itself is never kept or sent.
   const [locating, setLocating] = useState(false);
   const [nearby, setNearby] = useState<NearbyPoint[] | null>(null);
   const [locMsg, setLocMsg] = useState("");
-  const [buddy, setBuddy] = useState("");
-  const [weather, setWeather] = useState<string[]>([]);
-  const [dayNight, setDayNight] = useState<"day" | "night">("day");
-  const [num, setNum] = useState<Record<string, string>>({});
-  const [chips, setChips] = useState<Chips>({ weightType: ["벨트"], suit: ["웻수트"], gear: ["컴퓨터"], type: ["바다"] });
-  const [memo, setMemo] = useState("");
-  const [snorkel, setSnorkel] = useState({ when: "낮", vis: "맑음" });
-  const [condition, setCondition] = useState(4);
+  const [buddy, setBuddy] = useState(initial?.buddy ?? "");
+  const [weather, setWeather] = useState<string[]>(initial?.weather ?? []);
+  const [dayNight, setDayNight] = useState<"day" | "night">(initial?.dayNight ?? "day");
+  const [num, setNum] = useState<Record<string, string>>(initial?.num ?? {});
+  const [chips, setChips] = useState<Chips>(initial?.chips ?? { weightType: ["벨트"], suit: ["웻수트"], gear: ["컴퓨터"], type: ["바다"] });
+  const [memo, setMemo] = useState(initial?.memo ?? "");
+  const [snorkel, setSnorkel] = useState(initial?.snorkel ?? { when: "낮", vis: "맑음" });
+  const [condition, setCondition] = useState(initial?.condition ?? 4);
   const [submitted, setSubmitted] = useState(false);
 
   const setN = (k: string) => (v: string) => setNum((s) => ({ ...s, [k]: v }));
@@ -172,7 +208,7 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
 
   const save = (thenDiary: boolean, draftOnly = false) => {
     setSubmitted(true);
-    if (requiredDone < 3 || create.isPending) return;
+    if (requiredDone < 3 || busy) return;
     const m = date.trim().match(DATE_RE)!;
     const iso = `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}`;
     const details =
@@ -189,6 +225,43 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
               buddy,
               memo,
             };
+    const attachPhotos = (logId: string) => {
+      // The photos were saved before this log existed (or while editing it): attach them to it now.
+      if (!metFromPhotos.length) return;
+      void Promise.allSettled(
+        metFromPhotos.map((m) => api(`/v1/observations/${m.observationId}`, { method: "PATCH", body: { dive_log_id: logId } })),
+      ).then(() => {
+        for (const k of [keys.logs, keys.collection, ["observations"]]) void qc.invalidateQueries({ queryKey: k });
+      });
+    };
+    if (editLog) {
+      // 수정: keep keys this form doesn't manage (e.g. dive-computer profile), replace the rest.
+      const kept = Object.fromEntries(Object.entries(editLog.details ?? {}).filter(([k]) => !FORM_DETAIL_KEYS.includes(k)));
+      const siteId = site?.id ?? null;
+      update.mutate(
+        {
+          id: editLog.id,
+          patch: {
+            dive_date: iso,
+            region_label: region.trim(),
+            point_label: point.trim(),
+            title: memo.trim().slice(0, 24) || null,
+            details: { ...kept, ...details },
+            // 수정 완료 also finishes a log that was left as 임시저장.
+            is_draft: false,
+            ...(siteId !== (editLog.siteId ?? null) ? { site_id: siteId } : {}),
+          },
+        },
+        {
+          onSuccess: () => {
+            attachPhotos(editLog.id);
+            if (router.canGoBack()) router.back();
+            else router.replace({ pathname: "/log/[id]", params: { id: editLog.id } });
+          },
+        },
+      );
+      return;
+    }
     create.mutate(
       {
         key: saveKey.current,
@@ -200,23 +273,17 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
           title: memo.trim().slice(0, 24) || null,
           details,
           site_id: site?.id ?? null,
-          is_draft: thenDiary || draftOnly,
+          // Only 임시저장 keeps a log "작성 중"; going on to the 그림일기 already counts as saved.
+          is_draft: draftOnly,
         },
       },
       {
         onSuccess: (log) => {
           saveKey.current = newIdempotencyKey("log");
-          // The photos were saved before this log existed: attach them to it now.
-          if (metFromPhotos.length) {
-            void Promise.allSettled(
-              metFromPhotos.map((m) => api(`/v1/observations/${m.observationId}`, { method: "PATCH", body: { dive_log_id: log.id } })),
-            ).then(() => {
-              for (const k of [keys.logs, keys.collection, ["observations"]]) void qc.invalidateQueries({ queryKey: k });
-            });
-          }
-          if (draftOnly) router.replace("/log");
+          attachPhotos(log.id);
+          if (draftOnly) goToLogbook(router);
           else if (thenDiary) router.replace({ pathname: "/diary/[logId]/write", params: { logId: log.id } });
-          else router.replace({ pathname: "/log/[id]", params: { id: log.id } });
+          else router.replace({ pathname: "/log/[id]", params: { id: log.id, from: "saved" } });
         },
       },
     );
@@ -232,16 +299,19 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
         </Pressable>
         <View style={{ alignItems: "center" }}>
           <Txt accessibilityRole="header" size={16} weight="black">
-            {kind === "snorkel" ? "새 스노클링 기록" : "새 다이빙 기록"}
+            {editing ? "기록 수정" : kind === "snorkel" ? "새 스노클링 기록" : "새 다이빙 기록"}
           </Txt>
-          <Txt size={11} color={colors.ink3}>
-            {kind === "snorkel" ? "30초면 끝, 그다음 그림일기" : "로그를 먼저 작성하고, 그림일기로 넘어가요"}
-          </Txt>
+          {editing ? null : (
+            <Txt size={11} color={colors.ink3}>
+              {kind === "snorkel" ? "30초면 끝, 그다음 그림일기" : "로그를 먼저 작성하고, 그림일기로 넘어가요"}
+            </Txt>
+          )}
         </View>
+        {editing ? <View style={styles.headerBtn} /> : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="임시저장하고 나중에 이어 쓰기"
-          disabled={create.isPending}
+          disabled={busy}
           onPress={() => save(false, true)}
           style={[styles.headerBtn, { alignItems: "flex-end" }]}
         >
@@ -249,28 +319,29 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
             임시저장
           </Txt>
         </Pressable>
+        )}
       </View>
       <View style={styles.progress} accessibilityLabel="진행 단계 1/2">
         <View style={[styles.progressBar, { backgroundColor: colors.oceanBlue }]} />
         <View style={styles.progressBar} />
       </View>
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 150 + insets.bottom }]} keyboardShouldPersistTaps="handled">
-          <KindToggle value={kind} onChange={setKind} />
+      <KeyboardAwareScrollView style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingBottom: 150 + insets.bottom }]}>
+          {/* 종류(스쿠버·프리·스노클)는 기록 번호가 따로 매겨져서 수정할 때는 바꾸지 않는다. */}
+          {editing ? null : <KindToggle value={kind} onChange={setKind} />}
 
           <Section title="기본 정보" note="* 3개만 필수">
             <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
               {kind !== "snorkel" ? (
-                <View style={styles.diveNo} accessibilityLabel={`기록 번호 ${nextLabel(kind, logData?.counts)}`}>
+                <View style={styles.diveNo} accessibilityLabel={`기록 번호 ${(editLog?.label ?? nextLabel(kind, logData?.counts))}`}>
                   <View style={styles.diveNoHead}>
                     <Txt size={11} weight="bold" color={colors.white} align="center">
-                      {kind === "free" ? "세션" : `${nextLabel(kind, logData?.counts).replace("#", "")}번째`}
+                      {kind === "free" ? "세션" : `${(editLog?.label ?? nextLabel(kind, logData?.counts)).replace("#", "")}번째`}
                     </Txt>
                   </View>
                   <View style={styles.diveNoBody}>
                     <Txt size={28} weight="black">
-                      {nextLabel(kind, logData?.counts).replace("#", "")}
+                      {(editLog?.label ?? nextLabel(kind, logData?.counts)).replace("#", "")}
                     </Txt>
                   </View>
                 </View>
@@ -569,8 +640,7 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
               <Field label="메모" value={memo} onChangeText={setMemo} multiline placeholder="강사·가이드에게 남길 말이나 특이사항" style={{ minHeight: 48 }} />
             </Section>
           ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
 
       <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
         <View style={styles.footerInfo}>
@@ -586,6 +656,18 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
             {errorMessage(create.error)} 같은 내용으로 다시 눌러도 기록이 두 번 생기지 않아요.
           </Txt>
         ) : null}
+        {update.isError ? (
+          <Txt size={12} weight="bold" color={colors.coral} accessibilityLiveRegion="assertive">
+            {errorMessage(update.error)}
+          </Txt>
+        ) : null}
+        {editing ? (
+          <Pressable accessibilityRole="button" disabled={busy} onPress={() => save(false)} style={[styles.primary, { flex: 0 }]}>
+            <Txt size={15} weight="black" color={colors.white}>
+              {update.isPending ? "저장 중…" : "수정 완료"}
+            </Txt>
+          </Pressable>
+        ) : (
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Pressable accessibilityRole="button" onPress={() => save(false)} style={styles.secondary}>
             <Txt size={14} weight="bold">
@@ -599,6 +681,7 @@ export function LogFormScreen({ initialKind = "scuba" }: { initialKind?: LogKind
             <ChevronRight color={colors.white} />
           </Pressable>
         </View>
+        )}
       </View>
     </SafeAreaView>
   );

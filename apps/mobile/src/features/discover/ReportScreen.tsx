@@ -7,8 +7,6 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -18,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
+import { KeyboardSafeView } from "../../components/ui/KeyboardAware";
 import { api } from "../../api/client";
 import { colors, fonts } from "../../theme/tokens";
 
@@ -76,7 +75,7 @@ export function ReportScreen() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+      <KeyboardSafeView style={{ flex: 1 }}>
         {/* Nav */}
         <View style={styles.nav}>
           <Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={goBack} style={styles.backBtn}>
@@ -159,7 +158,7 @@ export function ReportScreen() {
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafeView>
     </SafeAreaView>
   );
 }

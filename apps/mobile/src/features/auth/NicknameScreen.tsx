@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ChevronLeft } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
+import { KeyboardSafeView } from "../../components/ui/KeyboardAware";
 import { useAuth } from "../../api/auth";
 import { colors } from "../../theme/tokens";
 
@@ -62,7 +63,7 @@ export function NicknameScreen({ mode }: { mode: "setup" | "edit" }) {
         </View>
       ) : null}
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.body}>
+      <KeyboardSafeView style={styles.body}>
         <View style={styles.content}>
           {mode === "setup" ? (
             <>
@@ -129,7 +130,7 @@ export function NicknameScreen({ mode }: { mode: "setup" | "edit" }) {
             </Pressable>
           ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardSafeView>
     </SafeAreaView>
   );
 }

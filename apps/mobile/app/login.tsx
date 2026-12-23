@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -8,6 +8,7 @@ import { Txt } from "../src/components/ui/Txt";
 import { useAuth } from "../src/api/auth";
 import { GoogleLogo, KakaoLogo } from "../src/features/auth/ProviderLogos";
 import { colors } from "../src/theme/tokens";
+import { KeyboardAwareScrollView } from "../src/components/ui/KeyboardAware";
 import {
   coolDownOAuthBrowser,
   isAppleSignInAvailable,
@@ -16,11 +17,26 @@ import {
 
 const MOLA_LOGO = require("../assets/icon.png");
 
+/**
+ * 이메일 로그인 칸 상태를 화면 밖에 잠깐 보관한다. 키보드·자동완성(비밀번호 채우기) 중에 화면이
+ * 다시 그려지거나 다시 열려도 열어 둔 이메일 칸과 입력한 이메일이 사라지지 않게. 비밀번호는 보관하지 않는다.
+ */
+const emailDraft = { open: false, email: "" };
+
 export default function LoginScreen() {
   const router = useRouter();
   const { signInWith, signInWithApple, signInWithPassword, startGuest } = useAuth();
-  const [emailOpen, setEmailOpen] = useState(false);
-  const [email, setEmail] = useState("");
+  const [emailOpen, setEmailOpenState] = useState(emailDraft.open);
+  const [email, setEmailState] = useState(emailDraft.email);
+  const setEmailOpen = (open: boolean) => {
+    emailDraft.open = open;
+    setEmailOpenState(open);
+  };
+  const setEmail = (v: string) => {
+    emailDraft.email = v;
+    setEmailState(v);
+  };
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [password, setPassword] = useState("");
   const [oauthBusy, setOauthBusy] = useState<null | "google" | "kakao" | "apple" | "email">(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
@@ -64,7 +80,11 @@ export default function LoginScreen() {
   };
 
   const signInEmail = async () => {
-    if (oauthBusy || !email.trim() || !password) return;
+    if (oauthBusy) return;
+    if (!email.trim() || !password) {
+      setError("이메일과 비밀번호를 모두 입력해 주세요.");
+      return;
+    }
     setOauthBusy("email");
     setError(null);
     try {
@@ -93,7 +113,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <View style={styles.body}>
+      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardGap={72} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <Image
             source={MOLA_LOGO}
@@ -154,15 +174,19 @@ export default function LoginScreen() {
           </Pressable>
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setEmailOpen((v) => !v)}
-            style={{ alignItems: "center", paddingVertical: 8 }}
-          >
-            <Txt size={13} weight="bold" color={colors.ink2}>
-              이메일로 로그인 (기존 계정)
-            </Txt>
-          </Pressable>
+          {/* 한 번 열면 닫지 않는다: 예전엔 같은 글자를 다시 누르면 칸이 닫혀서, 키보드를 내리려고
+              위쪽을 누르다 입력하던 칸이 사라졌다. */}
+          {emailOpen ? null : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setEmailOpen(true)}
+              style={{ alignItems: "center", paddingVertical: 8 }}
+            >
+              <Txt size={13} weight="bold" color={colors.ink2}>
+                이메일로 로그인 (기존 계정)
+              </Txt>
+            </Pressable>
+          )}
           {emailOpen ? (
             <View style={[styles.socialColumn, { gap: 8 }]}>
               <TextInput
@@ -173,19 +197,31 @@ export default function LoginScreen() {
                 autoCorrect={false}
                 keyboardType="email-address"
                 textContentType="username"
+                autoComplete="email"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                accessibilityLabel="이메일"
                 style={styles.input}
               />
               <TextInput
+                ref={passwordRef}
                 value={password}
                 onChangeText={setPassword}
                 placeholder="비밀번호"
                 secureTextEntry
                 autoCapitalize="none"
+                autoCorrect={false}
                 textContentType="password"
+                autoComplete="current-password"
+                returnKeyType="go"
+                onSubmitEditing={() => void signInEmail()}
+                accessibilityLabel="비밀번호"
                 style={styles.input}
               />
               <Pressable
                 accessibilityRole="button"
+                disabled={!!oauthBusy}
                 onPress={() => void signInEmail()}
                 style={[styles.social, { backgroundColor: colors.navy }, oauthBusy && { opacity: 0.6 }]}
               >
@@ -230,14 +266,14 @@ export default function LoginScreen() {
             회원탈퇴는 로그인 후 '설정'에서 언제든 할 수 있어요.
           </Txt>
         </View>
-      </View>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
-  body: { flex: 1, justifyContent: "center", paddingHorizontal: 24, gap: 48 },
+  body: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 24, gap: 48 },
   hero: { alignItems: "center" },
   logo: { width: 120, height: 120, borderRadius: 12 },
   buttons: { gap: 12 },

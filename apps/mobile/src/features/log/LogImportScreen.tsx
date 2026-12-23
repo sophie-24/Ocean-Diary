@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { File } from "expo-file-system";
 import { CheckIcon, ChevronDown, ChevronRight, DownloadIcon, InfoIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
+import { useKeyboardAwareScroll } from "../../components/ui/KeyboardAware";
 import { colors } from "../../theme/tokens";
 import { errorMessage } from "../../api/client";
 import { newIdempotencyKey, useCreateDiveLog, useDiveLogs, useDiveSites } from "../../api/queries";
@@ -14,6 +15,7 @@ import { KIND_LABEL } from "./logStore";
 import { DepthProfile, readProfile } from "./DepthProfile";
 import { ImportError, parseDiveFile, type ImportedDive } from "./import/index.ts";
 import { buildItems, isReady, setPlace, summary, type ImportItem } from "./import/plan.ts";
+import { goToLogbook } from "../../lib/nav";
 
 /** Biggest file we read into memory. A full Subsurface log of a few hundred dives is ~5–15 MB. */
 const MAX_BYTES = 30 * 1024 * 1024;
@@ -40,6 +42,8 @@ function matchSite(sites: ApiSite[] | undefined, point: string) {
 export function LogImportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // 다이브 카드의 지역·포인트 칸이 키보드에 가리지 않게.
+  const kb = useKeyboardAwareScroll<FlatList<ImportItem>>();
   const { data: logData } = useDiveLogs();
   const { data: sites } = useDiveSites();
   const create = useCreateDiveLog();
@@ -166,7 +170,7 @@ export function LogImportScreen() {
           <Txt size={14} color={colors.ink2} align="center">
             로그북에서 생물·그림일기를 더하거나 내용을 고칠 수 있어요.
           </Txt>
-          <Pressable accessibilityRole="button" onPress={() => router.replace("/log")} style={[styles.primary, { alignSelf: "stretch", marginTop: 12 }]}>
+          <Pressable accessibilityRole="button" onPress={() => goToLogbook(router)} style={[styles.primary, { alignSelf: "stretch", marginTop: 12 }]}>
             <Txt size={15} weight="black" color={colors.white}>
               로그북으로
             </Txt>
@@ -267,11 +271,13 @@ export function LogImportScreen() {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       {header}
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <FlatList
+      <FlatList
+          ref={kb.ref}
+          {...kb.scrollProps}
+          style={{ flex: 1 }}
           data={items}
           keyExtractor={(i) => i.key}
-          keyboardShouldPersistTaps="handled"
+          ListFooterComponent={<View style={{ height: kb.spacer }} />}
           contentContainerStyle={[styles.content, { paddingBottom: 150 + insets.bottom }]}
           ListHeaderComponent={
             <View style={{ gap: 8 }}>
@@ -310,7 +316,6 @@ export function LogImportScreen() {
             />
           )}
         />
-      </KeyboardAvoidingView>
       <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
         {showErrors && sum.missing ? (
           <Txt size={12} weight="bold" color={colors.coral} accessibilityLiveRegion="assertive">{`지역·포인트가 빈 다이브가 ${sum.missing}개 있어요`}</Txt>

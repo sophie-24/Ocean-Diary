@@ -64,6 +64,20 @@ function suggestedNickname(session: Session | null): string {
   return typeof raw === "string" ? raw.trim().slice(0, 12) : "";
 }
 
+/**
+ * 이메일 로그인 실패 이유를 구분해서 보여 준다. 예전엔 무엇이든 "이메일 또는 비밀번호를 확인해 주세요"라서
+ * 인증 안 된 계정·네트워크 문제·요청 제한을 비밀번호 오류로 착각하기 쉬웠다.
+ */
+function passwordErrorMessage(error: { code?: string; status?: number; message?: string; name?: string }): string {
+  const code = error.code ?? "";
+  if (code === "email_not_confirmed") return "이메일 인증이 끝나지 않은 계정이에요. 관리자에게 계정 확인을 요청해 주세요.";
+  if (code === "invalid_credentials") return "이메일 또는 비밀번호가 맞지 않아요.";
+  if (code === "user_banned") return "사용이 중지된 계정이에요.";
+  if (code === "over_request_rate_limit" || error.status === 429) return "로그인 시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.";
+  if (error.name === "AuthRetryableFetchError" || !error.status) return "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.";
+  return `로그인하지 못했어요 (${code || error.status}).`;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(supabaseEnabled);
@@ -148,8 +162,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signInWithPassword(email, password) {
         if (!supabase) throw new Error("로그인 설정이 아직 없어요.");
-        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw new Error("이메일 또는 비밀번호를 확인해 주세요.");
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+        if (error) throw new Error(passwordErrorMessage(error));
         setSession(data.session);
       },
       async signInWith(provider) {

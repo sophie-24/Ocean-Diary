@@ -23,6 +23,8 @@ export type DiveLog = {
   point: string;
   /** Country of the linked 명소, when the log has one (Korean name, as in countries.ts). */
   siteCountry?: string;
+  /** Linked 명소 id (stamp), when the log has one. */
+  siteId?: string;
   title: string;
   summary: string;
   coverKind: CritterKind;

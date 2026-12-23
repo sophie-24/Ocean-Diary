@@ -590,16 +590,17 @@ def admin_identifications(
             WHERE o.media_asset_id = j.media_asset_id AND o.deleted_at IS NULL
             ORDER BY o.created_at DESC LIMIT 1
         ) o ON true
-        LEFT JOIN LATERAL (
-            SELECT c.species_id FROM identification_candidates c WHERE c.job_id = j.id ORDER BY c.rank LIMIT 1
-        ) c1 ON true
     """
     outcome_sql = """
         CASE
             WHEN o.identified_by IS NULL THEN 'undecided'
             WHEN o.identified_by = 'unidentified' THEN 'unidentified'
             WHEN o.identified_by = 'user_selected' THEN 'manual'
-            WHEN o.species_id = c1.species_id THEN 'correct'
+            -- A photo can hold several organisms: the choice is correct when it was any organism's 1st candidate.
+            WHEN EXISTS (
+                SELECT 1 FROM identification_candidates c
+                WHERE c.job_id = j.id AND c.rank = 1 AND c.species_id = o.species_id
+            ) THEN 'correct'
             ELSE 'other'
         END
     """
@@ -619,10 +620,22 @@ def admin_identifications(
                    o.identified_by, os.common_name_ko AS chosen_name, ({outcome_sql}) AS outcome,
                    (
                        SELECT json_agg(json_build_object('rank', c.rank, 'name', coalesce(s.common_name_ko, c.label_raw),
-                                                         'confidence', c.confidence_band) ORDER BY c.rank)
-                       FROM identification_candidates c LEFT JOIN species s ON s.id = c.species_id
+                                                         'confidence', c.confidence_band,
+                                                         'organism', coalesce(d.position, 1),
+                                                         'group', d.group_label)
+                                       ORDER BY coalesce(d.position, 1), c.rank)
+                       FROM identification_candidates c
+                       LEFT JOIN species s ON s.id = c.species_id
+                       LEFT JOIN identification_detections d ON d.id = c.detection_id
                        WHERE c.job_id = j.id
                    ) AS candidates,
+                   (
+                       SELECT json_agg(json_build_object('position', d.position, 'group', d.group_label, 'count', d.count,
+                                                         'box', CASE WHEN d.box_ymin IS NULL THEN NULL
+                                                                     ELSE json_build_array(d.box_ymin, d.box_xmin, d.box_ymax, d.box_xmax) END)
+                                       ORDER BY d.position)
+                       FROM identification_detections d WHERE d.job_id = j.id
+                   ) AS organisms,
                    ev.props AS timing
             {base}
             LEFT JOIN auth.users u ON u.id = j.user_id
@@ -684,6 +697,7 @@ def admin_identifications(
                 ),
                 "photo_url": _media_url(r.storage_key) if r.media_status == "ready" else None,
                 "candidates": r.candidates or [],
+                "organisms": r.organisms or [],
                 "outcome": r.outcome,
                 "chosen_species": r.chosen_name,
                 "wait_ms": _ms(r.timing, "wait_ms"),

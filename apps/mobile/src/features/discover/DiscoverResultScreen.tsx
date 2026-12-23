@@ -8,13 +8,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Critter } from "../../components/Critter";
 import { CheckIcon, ChevronLeft, PinIcon, SearchIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
+import { KeyboardAwareScrollView } from "../../components/ui/KeyboardAware";
 import { isCritterKind } from "../../data/illustrations";
 import { errorMessage } from "../../api/client";
-import { discoverError, localDate, saveObservation, searchSpecies } from "../../api/discover";
+import { discoverError, localDate, organismsOf, saveObservation, searchSpecies } from "../../api/discover";
+import type { Organism } from "../../api/discover";
 import { keys, useCollection, useDiveLogs } from "../../api/queries";
 import type { ApiSpecies } from "../../api/types";
 import { colors, fonts } from "../../theme/tokens";
 import { discoverStore, matchLog, recentSaves, useDiscover } from "./discoverStore";
+import type { SavedFriend } from "./discoverStore";
 import { LogPickerSheet } from "./LogPickerSheet";
 import { runPhoto } from "./photoRunner";
 import { track } from "../../lib/analytics";
@@ -35,6 +38,72 @@ function SpeciesArt({ sp, w, h }: { sp: ApiSpecies; w: number; h: number }) {
   );
 }
 
+const MEDIA_H = 420;
+
+/** Short name for an organism chip / box: its top species, else its group. */
+function orgName(o: Organism | undefined): string {
+  return o?.candidates[0]?.species.common_name_ko ?? o?.group_label ?? "이름 모를 친구";
+}
+
+/**
+ * Numbered boxes over the photo (drawn with contentFit "contain", so every box is on screen),
+ * one per animal the AI found. Tapping a box switches the sheet to that animal.
+ */
+function BoxOverlay({
+  organisms,
+  active,
+  done,
+  frame,
+  img,
+  onPick,
+}: {
+  organisms: Organism[];
+  active: number;
+  done: Record<number, unknown>;
+  frame: { w: number; h: number };
+  img: { w: number; h: number } | null;
+  onPick: (i: number) => void;
+}) {
+  if (!img || img.w <= 0 || img.h <= 0) return null;
+  const scale = Math.min(frame.w / img.w, frame.h / img.h);
+  const dw = img.w * scale;
+  const dh = img.h * scale;
+  const ox = (frame.w - dw) / 2;
+  const oy = (frame.h - dh) / 2;
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {organisms.map((o, i) => {
+        if (!o.box) return null;
+        const [ymin, xmin, ymax, xmax] = o.box;
+        const left = ox + (xmin / 1000) * dw;
+        const top = oy + (ymin / 1000) * dh;
+        const width = Math.max(24, ((xmax - xmin) / 1000) * dw);
+        const height = Math.max(24, ((ymax - ymin) / 1000) * dh);
+        const on = i === active;
+        const finished = i in done;
+        return (
+          <Pressable
+            key={o.position}
+            accessibilityRole="button"
+            accessibilityLabel={`${i + 1}번 친구, ${orgName(o)}${finished ? ", 확인함" : ""}`}
+            onPress={() => onPick(i)}
+            style={[
+              styles.orgBox,
+              { left, top, width, height, borderColor: on ? colors.sunny : "rgba(255,255,255,0.85)", borderWidth: on ? 3 : 1.5, opacity: finished && !on ? 0.45 : 1 },
+            ]}
+          >
+            <View style={[styles.orgBadge, { backgroundColor: on ? colors.sunny : "rgba(9,25,56,0.7)" }]}>
+              <Txt size={12} weight="black" color={on ? colors.navy : colors.white}>
+                {finished ? "✓" : String(i + 1)}
+              </Txt>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /**
  * One photo's slide: its picture, the AI candidates and the confirm buttons. Every photo of a run
  * has its own slide, analysed in parallel in the background (photoRunner), so the diver swipes
@@ -51,7 +120,15 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
   const manual = w?.manual ?? null;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const candidates = useMemo(() => w?.candidates ?? [], [w]);
+  // Every animal the AI found; the sheet confirms one at a time, the boxes show where each is.
+  const organisms = useMemo(() => (w ? organismsOf(w) : []), [w]);
+  const multi = organisms.length > 1;
+  const orgIndex = Math.min(w?.org ?? 0, Math.max(0, organisms.length - 1));
+  const organism = organisms[orgIndex];
+  const orgDone = useMemo(() => w?.orgDone ?? {}, [w]);
+  const candidates = useMemo(() => organism?.candidates ?? [], [organism]);
+  const hasBox = organisms.some((o) => !!o.box);
+  const [img, setImg] = useState<{ w: number; h: number } | null>(photo?.width && photo?.height ? { w: photo.width, h: photo.height } : null);
   const { data: collection } = useCollection();
   const { data: logData } = useDiveLogs();
   const [searchOpen, setSearchOpen] = useState(candidates.length === 0);
@@ -82,9 +159,16 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
   }, [active, ready, id, w]);
 
   useEffect(() => {
-    if (ready && !w?.manual) setSearchOpen((w?.candidates?.length ?? 0) === 0);
+    if (ready && !w?.manual) setSearchOpen(candidates.length === 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, [ready, orgIndex]);
+
+  const selectOrg = (i: number) => {
+    if (i === orgIndex) return;
+    discoverStore.patchWork(id, { org: i, picked: 0, manual: null });
+    setQ("");
+    setError(null);
+  };
 
   const report = (outcome: "ai_top" | "ai_other" | "manual" | "unidentified" | "skipped") => {
     const cur = discoverStore.get().work[id];
@@ -95,6 +179,8 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
       job: cur?.jobId ?? null,
       outcome,
       rank: outcome === "ai_top" || outcome === "ai_other" ? pickedCandidate + 1 : null,
+      organism: organism?.position ?? null,
+      organisms: organisms.length,
       wait_ms: Math.max(0, shown - seen),
       dwell_ms: Math.max(0, now - Math.max(seen, shown)),
       photos: total,
@@ -109,6 +195,34 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
     .join(", ");
   const chosen: ApiSpecies | null = manual ?? candidates[pickedCandidate]?.species ?? null;
   const met = (sp: ApiSpecies) => (sp.catalog_no ? collection?.get(sp.catalog_no) : undefined);
+
+  /**
+   * Close the current animal (saved or skipped). The sheet moves to the next open one; when every
+   * animal of the photo is decided, the photo counts as saved (or skipped if none was recorded).
+   */
+  const finishOrg = (result: SavedFriend | "skipped") => {
+    const cur = discoverStore.get().work[id];
+    const done: Record<number, SavedFriend | "skipped"> = { ...(cur?.orgDone ?? {}), [orgIndex]: result };
+    const after = organisms.map((_, i) => i).filter((i) => !(i in done));
+    const nextOrg = after.find((i) => i > orgIndex) ?? after[0];
+    if (nextOrg !== undefined) {
+      discoverStore.patchWork(id, { orgDone: done, org: nextOrg, picked: 0, manual: null });
+      setQ("");
+      return;
+    }
+    const friends = Object.keys(done)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((k) => done[k])
+      .filter((x): x is SavedFriend => x !== "skipped");
+    discoverStore.patchWork(id, friends.length ? { orgDone: done, saved: friends[0], extra: friends.slice(1) } : { orgDone: done, skipped: true });
+    onDone();
+  };
+
+  const skipOrg = () => {
+    report("skipped");
+    finishOrg("skipped");
+  };
 
   const save = async (unidentified = false) => {
     if (!photo || !w?.mediaId || (!unidentified && !chosen)) return;
@@ -125,12 +239,18 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
           region_label: log?.region ?? null,
           dive_log_id: log?.id ?? null,
         },
-        w.saveKey,
+        // Each animal of a photo is its own observation, so each needs its own idempotency key.
+        multi && organism ? `${w.saveKey}:o${organism.position}` : w.saveKey,
       );
-      discoverStore.patchWork(id, { saved: { ...res, species: unidentified ? null : chosen } });
-      recentSaves.add({ observationId: res.observation.id, species: unidentified ? null : chosen, photoUri: photo.uri, at: Date.now() });
+      const friend: SavedFriend = { ...res, species: unidentified ? null : chosen };
+      recentSaves.add({ observationId: res.observation.id, species: friend.species, photoUri: photo.uri, at: Date.now() });
       report(unidentified ? "unidentified" : manual ? "manual" : pickedCandidate === 0 ? "ai_top" : "ai_other");
       for (const k of [keys.collection, keys.summary, keys.logs, keys.places, ["observations"]]) void qc.invalidateQueries({ queryKey: k });
+      if (multi) {
+        finishOrg(friend);
+        return;
+      }
+      discoverStore.patchWork(id, { saved: friend });
       onDone();
     } catch (e) {
       setError(errorMessage(e));
@@ -164,7 +284,11 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
                 ✓
               </Txt>
               <Txt size={19} weight="black" align="center">
-                {savedSp ? `${savedSp.common_name_ko}(으)로 기록했어요` : "사진만 기록했어요"}
+                {savedSp
+                  ? w.extra?.length
+                    ? `${savedSp.common_name_ko} 외 ${w.extra.length}종을 기록했어요`
+                    : `${savedSp.common_name_ko}(으)로 기록했어요`
+                  : "사진만 기록했어요"}
               </Txt>
               <Txt size={13} color={colors.ink2} align="center">
                 옆으로 넘겨 다른 사진도 확인해 보세요
@@ -215,8 +339,18 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
     <View style={[styles.root, { width, height }]}>
       {/* Photo preview */}
       <View style={styles.media}>
-        {photo ? <Image source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-        {top ? (
+        {photo ? (
+          <Image
+            source={{ uri: photo.uri }}
+            style={StyleSheet.absoluteFill}
+            contentFit={hasBox ? "contain" : "cover"}
+            onLoad={(e) => setImg({ w: e.source.width, h: e.source.height })}
+          />
+        ) : null}
+        {hasBox ? (
+          <BoxOverlay organisms={organisms} active={orgIndex} done={orgDone} frame={{ w: width, h: MEDIA_H }} img={img} onPick={selectOrg} />
+        ) : null}
+        {top && !multi ? (
           <View style={styles.boxLabel}>
             <Txt size={13} weight="black">
               {top.species.common_name_ko}, 일치도 {BAND[top.confidence_band]?.label ?? "—"}
@@ -241,10 +375,47 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
       {/* Candidate sheet */}
       <View style={styles.sheet}>
         <View style={styles.grabber} />
-        <ScrollView contentContainerStyle={{ paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
-          <Txt accessibilityRole="header" size={21} weight="black" style={{ marginTop: 14 }}>
-            {candidates.length ? "이 친구가 맞나요?" : "AI가 확실한 후보를 찾지 못했어요"}
+        <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 12 }}>
+          {multi ? (
+            <>
+              <Txt size={13} weight="bold" color={colors.oceanBlue} style={{ marginTop: 12 }}>
+                {`이 사진에서 친구 ${organisms.length}종을 찾았어요`}
+              </Txt>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+                {organisms.map((o, i) => {
+                  const on = i === orgIndex;
+                  const state = orgDone[i];
+                  return (
+                    <Pressable
+                      key={o.position}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={`${i + 1}번 친구 ${orgName(o)}${state ? (state === "skipped" ? ", 건너뜀" : ", 기록함") : ""}`}
+                      onPress={() => selectOrg(i)}
+                      style={[styles.chip, on ? styles.chipOn : styles.chipOff]}
+                    >
+                      <Txt size={13} weight="black" color={on ? colors.white : colors.navy}>
+                        {`${state ? (state === "skipped" ? "–" : "✓") : i + 1} ${orgName(o)}${o.count > 1 ? ` ×${o.count}` : ""}`}
+                      </Txt>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </>
+          ) : null}
+          <Txt accessibilityRole="header" size={21} weight="black" style={{ marginTop: multi ? 6 : 14 }}>
+            {(multi ? `${orgIndex + 1}번 ` : "") +
+              (candidates.length
+                ? "이 친구가 맞나요?"
+                : organism?.group_label
+                  ? `${organism.group_label} 같아요. 이름으로 찾아볼까요?`
+                  : "AI가 확실한 후보를 찾지 못했어요")}
           </Txt>
+          {organism && organism.count > 1 ? (
+            <Txt size={13} color={colors.ink2}>
+              {`사진에 ${organism.count}마리쯤 보여요`}
+            </Txt>
+          ) : null}
           <View style={styles.ctxRow}>
             <PinIcon />
             <Txt size={13} color={colors.ink2} style={{ flex: 1 }}>
@@ -374,17 +545,25 @@ function ResultPage({ id, width, height, active, total, onDone }: { id: string; 
               </Txt>
             </Pressable>
           )}
-          <Pressable accessibilityRole="button" disabled={saving} onPress={() => void save(true)} style={styles.manual}>
-            <Txt size={13} weight="bold" color={colors.ink2}>
-              이름은 모르지만 사진만 기록할게요
-            </Txt>
-          </Pressable>
+          {multi ? (
+            <Pressable accessibilityRole="button" disabled={saving} onPress={skipOrg} style={styles.manual}>
+              <Txt size={13} weight="bold" color={colors.ink2}>
+                {`${orgIndex + 1}번 친구는 건너뛸게요`}
+              </Txt>
+            </Pressable>
+          ) : (
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => void save(true)} style={styles.manual}>
+              <Txt size={13} weight="bold" color={colors.ink2}>
+                이름은 모르지만 사진만 기록할게요
+              </Txt>
+            </Pressable>
+          )}
           {error ? (
             <Txt size={13} color={colors.coral} align="center">
               {error}
             </Txt>
           ) : null}
-        </ScrollView>
+        </KeyboardAwareScrollView>
         <View style={[styles.actions, { paddingBottom: 12 + insets.bottom }]}>
           <Pressable accessibilityRole="button" onPress={() => setSearchOpen(true)} style={styles.noBtn}>
             <Txt size={15} weight="bold">
@@ -505,7 +684,13 @@ export function DiscoverResultScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.deepSea },
   row: { flexDirection: "row", alignItems: "center" },
-  media: { height: 420, backgroundColor: "#1B4F86", overflow: "hidden" },
+  media: { height: MEDIA_H, backgroundColor: "#1B4F86", overflow: "hidden" },
+  orgBox: { position: "absolute", borderRadius: 8 },
+  orgBadge: { position: "absolute", left: -2, top: -2, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  chips: { gap: 8, paddingVertical: 8 },
+  chip: { height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1.5, justifyContent: "center" },
+  chipOn: { backgroundColor: colors.oceanBlue, borderColor: colors.oceanBlue },
+  chipOff: { backgroundColor: colors.white, borderColor: colors.line },
   glare: { position: "absolute", top: -60, width: 90, height: 520, backgroundColor: "rgba(255,255,255,0.08)", transform: [{ rotate: "18deg" }] },
   box: { position: "absolute", left: 16, right: 18, top: 120, height: 176, borderWidth: 2.5, borderColor: colors.sunny, borderRadius: 10 },
   boxLabel: { position: "absolute", left: 16, bottom: 44, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 4, backgroundColor: colors.sunny },

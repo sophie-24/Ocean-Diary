@@ -57,6 +57,9 @@ class Settings:
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-6-luna")
     # Empty = provider default. "low" is much faster for picking from the catalog list.
     openai_reasoning_effort: str = os.getenv("OPENAI_REASONING_EFFORT", "low")
+    # How many found organisms (low confidence or small in the frame) get a second, cropped look.
+    # Each one is one more provider call; 0 turns the close-up pass off.
+    identification_recheck_max: int = int(os.getenv("IDENTIFICATION_RECHECK_MAX", "3"))
     admin_secret: str = os.getenv("ADMIN_SECRET", "")
 
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { goToLogbook } from "../../lib/nav";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import * as Sharing from "expo-sharing";
@@ -205,6 +206,9 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
   const [brushWidth, setBrushWidth] = useState(4);
   const [eraserSize, setEraserSize] = useState(ERASER_SIZES[1]);
   const autosave = useUpdateDiveLog();
+  /** 완성본 보기: after 완료 (or after 글 고치기), show the finished page read-only; 완료 there → 로그북. */
+  const [preview, setPreview] = useState(false);
+  const { show } = useLocalSearchParams<{ show?: string }>();
   const savedLayout = useRef(layout);
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -408,6 +412,11 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
     router.push({ pathname: "/diary/[logId]/write", params: { logId, mode: "edit" } });
   };
 
+  const showFinished = () => {
+    setSelected(null);
+    setTool("sticker");
+    setPreview(true);
+  };
   const done = () => {
     if (update.isPending) return;
     update.mutate(
@@ -415,11 +424,18 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
       {
         onSuccess: () => {
           savedLayout.current = layout;
-          openLog();
+          showFinished();
         },
       },
     );
   };
+  // Back from 글 고치기 → 고치기 완료 (DiaryWriteScreen passes show=done): show the finished version.
+  useEffect(() => {
+    if (show !== "done") return;
+    showFinished();
+    router.setParams({ show: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show]);
 
   const [saved, setSaved] = useState(false);
 
@@ -461,7 +477,11 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="돌아가기" onPress={() => {
+        <Pressable accessibilityRole="button" accessibilityLabel={preview ? "다시 꾸미기" : "돌아가기"} onPress={() => {
+          if (preview) {
+            setPreview(false);
+            return;
+          }
           persistLayout();
           if (router.canGoBack()) router.back();
           else openLog();
@@ -495,7 +515,7 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           <Pressable accessibilityRole="button" accessibilityLabel="이미지로 공유하기" onPress={share} style={styles.hit}>
             <ShareIcon />
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={done} style={[styles.hit, { width: 52 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={preview ? "완료, 로그북으로" : "완료"} onPress={preview ? () => goToLogbook(router) : done} style={[styles.hit, { width: 52 }]}>
             <Txt size={15} weight="black" color={colors.oceanBlue}>
               {update.isPending ? "저장…" : "완료"}
             </Txt>
@@ -529,7 +549,7 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
             </Txt>
           </View>
           <View style={[styles.drawing, { height: DRAW_H * drawScale + 4 }]}>
-            <View style={{ width: DRAW_W, height: DRAW_H, transform: [{ scale: drawScale }], transformOrigin: "top left" }}>
+            <View pointerEvents={preview ? "none" : "auto"} style={{ width: DRAW_W, height: DRAW_H, transform: [{ scale: drawScale }], transformOrigin: "top left" }}>
               <Pressable accessible={false} onPress={() => setSelected(null)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
               {layout
                 .filter((it) => it.type !== "brush")
@@ -574,7 +594,7 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
                 </GestureDetector>
               )}
             </View>
-            {layout.length === 0 ? (
+            {layout.length === 0 && !preview ? (
               <View pointerEvents="none" style={styles.emptyHint}>
                 <Txt size={13} weight="bold" color={colors.ink3}>
                   {tool === "brush" ? "손가락으로 그림을 그려 보세요" : tool === "eraser" ? "지울 붓 그림이 없어요" : "아래에서 스티커를 눌러 붙여 보세요"}
@@ -587,6 +607,29 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           </View>
         </View>
       </View>
+      {preview ? (
+        <View style={[styles.finishedBar, { paddingBottom: 12 + insets.bottom }]}>
+          <Txt size={15} weight="black" align="center">
+            그림일기를 저장했어요
+          </Txt>
+          <Txt size={12} color={colors.ink2} align="center">
+            위의 저장·공유 버튼으로 사진첩에 남길 수 있어요
+          </Txt>
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+            <Pressable accessibilityRole="button" onPress={() => setPreview(false)} style={styles.finishedSecondary}>
+              <Txt size={14} weight="bold">
+                다시 꾸미기
+              </Txt>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="완료, 로그북으로" onPress={() => goToLogbook(router)} style={styles.finishedPrimary}>
+              <Txt size={15} weight="black" color={colors.white}>
+                완료
+              </Txt>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <>
       {selItem && !update.isError && tool === "sticker" ? (
         <View style={styles.sizeBar}>
           <Txt size={12} weight="bold" color={colors.ink2}>
@@ -750,6 +793,8 @@ function DiaryDecorateInner({ log }: { log: DiveLog }) {
           </View>
         )}
       </View>
+        </>
+      )}
     </SafeAreaView>
   );
 }
@@ -771,6 +816,9 @@ const styles = StyleSheet.create({
   emptyHint: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   selBox: { position: "absolute", top: -4, left: -4, right: -4, bottom: -4, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.oceanBlue, borderRadius: 6 },
   delete: { position: "absolute", right: -12, top: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
+  finishedBar: { marginTop: "auto", paddingTop: 16, paddingHorizontal: 16, gap: 4, backgroundColor: colors.white, borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  finishedSecondary: { flex: 1, height: 52, borderRadius: 10, borderWidth: 1.5, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
+  finishedPrimary: { flex: 2, height: 52, borderRadius: 10, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
   tray: { marginTop: "auto", paddingTop: 8, backgroundColor: colors.white, borderTopLeftRadius: 12, borderTopRightRadius: 12 },
   grabber: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line },
   cats: { gap: 6, paddingHorizontal: 20, paddingTop: 10 },

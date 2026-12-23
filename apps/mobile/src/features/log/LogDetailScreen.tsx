@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { Critter } from "../../components/Critter";
 import { CheckIcon, ChevronLeft, CloseIcon } from "../../components/icons";
 import { Txt } from "../../components/ui/Txt";
@@ -12,6 +12,7 @@ import { useDeleteDiveLog, useDiveLog } from "../../api/queries";
 import { errorMessage } from "../../api/client";
 import { StateView } from "../../components/ui/StateView";
 import { DepthProfile, readProfile } from "./DepthProfile";
+import { goToLogbook } from "../../lib/nav";
 
 const SPECIES_NAME: Record<string, string> = {};
 SPECIES.forEach((sp) => {
@@ -38,12 +39,16 @@ export function LogDetailScreen({ id }: { id: string }) {
   // Opened right after finishing/leaving the picture diary: show a clear "닫기" that leaves the whole flow.
   const { from } = useLocalSearchParams<{ from?: string }>();
   const fromDiary = from === "diary";
-  const close = () => (router.canDismiss() ? router.dismissAll() : router.navigate("/log"));
+  // Opened right after saving a new log: show "완료" that leaves the writing flow for the logbook list.
+  const fromSaved = from === "saved";
+  const insets = useSafeAreaInsets();
+  const close = () => goToLogbook(router);
+  const finish = () => goToLogbook(router);
   const remove = useDeleteDiveLog();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const doDelete = () =>
     remove.mutate(id, {
-      onSuccess: () => router.replace("/log"),
+      onSuccess: () => goToLogbook(router),
       onError: (e) => setDeleteError(errorMessage(e)),
     });
   const confirmDelete = () => {
@@ -83,25 +88,42 @@ export function LogDetailScreen({ id }: { id: string }) {
   return (
     <SafeAreaView edges={["top"]} style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel={fromDiary ? "닫기" : "로그북 목록으로"} onPress={fromDiary ? close : goBack} style={styles.hit}>
-          {fromDiary ? <CloseIcon /> : <ChevronLeft />}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={fromDiary || fromSaved ? "닫기" : "로그북 목록으로"}
+          onPress={fromSaved ? finish : fromDiary ? close : goBack}
+          style={styles.hit}
+        >
+          {fromDiary || fromSaved ? <CloseIcon /> : <ChevronLeft />}
         </Pressable>
         <Txt size={16} weight="bold" numberOfLines={1} style={{ flex: 1, textAlign: "center" }}>
           다이빙 기록
         </Txt>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="이 로그의 그림일기"
-          onPress={() => router.push({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } })}
-          style={[styles.hit, { width: 64, alignItems: "flex-end" }]}
-        >
-          <Txt size={14} weight="bold" color={colors.ink2}>
-            그림일기
-          </Txt>
-        </Pressable>
+        <View style={{ flexDirection: "row" }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="이 기록 수정"
+            onPress={() => router.push(`/log/edit/${log.id}` as Href)}
+            style={[styles.hit, { width: 44 }]}
+          >
+            <Txt size={14} weight="bold" color={colors.oceanBlue}>
+              수정
+            </Txt>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="이 로그의 그림일기"
+            onPress={() => router.push({ pathname: "/diary/[logId]/decorate", params: { logId: log.id } })}
+            style={[styles.hit, { width: 64, alignItems: "flex-end" }]}
+          >
+            <Txt size={14} weight="bold" color={colors.ink2}>
+              그림일기
+            </Txt>
+          </Pressable>
+        </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, fromSaved && { paddingBottom: 120 + insets.bottom }]}>
         <View style={{ paddingHorizontal: 2, paddingTop: 4 }}>
           <View style={styles.row8}>
             <Txt size={13} weight="black" color={colors.oceanBlue}>
@@ -174,6 +196,11 @@ export function LogDetailScreen({ id }: { id: string }) {
                 </View>
               ) : null}
             </View>
+            {["maxDepth", "avgDepth", "bottom", "waterTemp", "vis", "timeIn", "timeOut", "barIn", "barOut", "safety"].some((k) => d(k)) ? null : (
+              <Txt size={13} color={colors.ink3}>
+                수심·시간은 아직 비어 있어요
+              </Txt>
+            )}
           </Card>
         ) : null}
 
@@ -297,6 +324,22 @@ export function LogDetailScreen({ id }: { id: string }) {
           </Txt>
         ) : null}
       </ScrollView>
+
+      {fromSaved ? (
+        <View style={[styles.doneBar, { paddingBottom: 12 + insets.bottom }]}>
+          <View style={styles.savedNote} accessibilityLiveRegion="polite">
+            <CheckIcon size={16} color={colors.success} />
+            <Txt size={13} weight="bold" color={colors.success}>
+              로그북에 저장했어요
+            </Txt>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="완료, 로그북으로" onPress={finish} style={styles.doneBtn}>
+            <Txt size={16} weight="black" color={colors.white}>
+              완료
+            </Txt>
+          </Pressable>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -413,6 +456,9 @@ function Stat({ label, value, unit }: { label: string; value?: string; unit?: st
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mist },
+  doneBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: 10, paddingHorizontal: 16, gap: 8, backgroundColor: colors.mist, borderTopWidth: 1, borderTopColor: colors.line },
+  savedNote: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  doneBtn: { height: 54, borderRadius: 12, backgroundColor: colors.oceanBlue, alignItems: "center", justifyContent: "center" },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8 },
   hit: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   tabs: { flexDirection: "row", padding: 3, borderRadius: 10, backgroundColor: colors.line },

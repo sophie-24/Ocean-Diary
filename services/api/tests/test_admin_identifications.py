@@ -103,3 +103,25 @@ def test_admin_identifications_outcomes_and_timing(admin):
 
     only_manual = client.get("/v1/admin/identifications?outcome=manual", headers=auth).json()
     assert [i["id"] for i in only_manual["items"]] == [manual]
+
+
+def test_admin_counts_second_organism_top_pick_as_correct(admin):
+    client, auth, created = admin
+    with SessionLocal.begin() as s:
+        a, b = (_species(s, created, n) for n in ("쏠배감펭", "나비고기"))
+        job = _job(s, created, [], b, "ai_confirmed")
+        for position, sp in ((1, a), (2, b)):
+            did = uuid4()
+            s.execute(
+                text("INSERT INTO identification_detections (id, job_id, position, group_label, count) VALUES (:i, :j, :p, :g, 1)"),
+                {"i": did, "j": job, "p": position, "g": f"g{position}"},
+            )
+            s.execute(
+                text("INSERT INTO identification_candidates (id, job_id, detection_id, species_id, rank, confidence_band) "
+                     "VALUES (:i, :j, :d, :s, 1, 'high')"),
+                {"i": uuid4(), "j": job, "d": did, "s": sp},
+            )
+    item = {i["id"]: i for i in client.get("/v1/admin/identifications", headers=auth).json()["items"]}[job]
+    assert item["outcome"] == "correct"
+    assert [(c["organism"], c["name"]) for c in item["candidates"]] == [(1, "쏠배감펭"), (2, "나비고기")]
+    assert [o["position"] for o in item["organisms"]] == [1, 2]
